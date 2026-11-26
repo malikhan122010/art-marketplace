@@ -1,0 +1,102 @@
+"use client";
+
+import Link from "next/link";
+import { Suspense, useEffect, useState } from "react";
+import { Heart, Menu, Search, ShoppingBag, User } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { sellLink } from "@/lib/navigation";
+import { cn } from "@/lib/cn";
+import { Logo } from "./Logo";
+import { MobileMenu } from "./MobileMenu";
+import { NavLinks, NavLinksFallback } from "./NavLinks";
+
+/*
+  Header — sticks to the top of the screen.
+  At the very top of a page it is transparent (so the hero's colour flows
+  behind it). Once you scroll, it gains a soft paper background and a hairline.
+
+  Desktop (≥1280px): logo · main links · icons · Sell Your Artwork
+  Smaller screens:   logo · search · bag · menu button (opens MobileMenu)
+*/
+
+function IconLink({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      className="grid size-10 place-items-center rounded-full text-current/80 transition-colors duration-300 hover:bg-ink/[0.06] hover:text-current"
+    >
+      {children}
+    </Link>
+  );
+}
+
+const ICON = { size: 19, strokeWidth: 1.6 } as const;
+
+export function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <>
+      <header
+        className={cn(
+          "sticky top-0 z-40 h-18 border-b transition-[background-color,border-color,backdrop-filter] duration-500 ease-gallery",
+          scrolled ? "border-ink/10 bg-paper/85 backdrop-blur-md" : "border-transparent bg-transparent",
+        )}
+      >
+        <Container className="flex h-full items-center justify-between gap-6">
+          <Logo />
+
+          <nav aria-label="Main" className="hidden xl:block">
+            <Suspense fallback={<NavLinksFallback />}>
+              <NavLinks />
+            </Suspense>
+          </nav>
+
+          <div className="flex items-center gap-1">
+            <IconLink href="/search" label="Search">
+              <Search {...ICON} />
+            </IconLink>
+            <span className="hidden sm:contents">
+              <IconLink href="/wishlist" label="Wishlist">
+                <Heart {...ICON} />
+              </IconLink>
+            </span>
+            <IconLink href="/cart" label="Shopping bag">
+              <ShoppingBag {...ICON} />
+            </IconLink>
+            <span className="hidden xl:contents">
+              <IconLink href="/account" label="Account">
+                <User {...ICON} />
+              </IconLink>
+              <Button href={sellLink.href} variant="accent" className="ml-3 h-10! px-5! text-sm!">
+                {sellLink.label}
+              </Button>
+            </span>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              className="ml-1 grid size-10 place-items-center rounded-full text-current transition-colors duration-300 hover:bg-ink/[0.06] xl:hidden"
+            >
+              <Menu size={22} strokeWidth={1.6} />
+            </button>
+          </div>
+        </Container>
+      </header>
+
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+    </>
+  );
+}

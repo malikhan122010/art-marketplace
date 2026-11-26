@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600">
+  <!-- Placeholder artwork (original, made for the styleguide): anime-style fox mask illustration -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1035"/>
+      <stop offset="1" stop-color="#3b1a4d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".45" r=".5">
+      <stop offset="0" stop-color="#ff6fa0" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#ff6fa0" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="tone" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="1.6" fill="#fff" opacity=".18"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="1600" fill="url(#bg)"/>
+  <rect width="1200" height="1600" fill="url(#tone)"/>
+  <circle cx="600" cy="720" r="560" fill="url(#glow)"/>
+  <!-- mask -->
+  <g transform="translate(600 760)">
+    <path d="M-300 -260 L-200 -520 L-80 -300 Z" fill="#fff8f0" stroke="#111" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M300 -260 L200 -520 L80 -300 Z" fill="#fff8f0" stroke="#111" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M-240 -300 L-200 -440 L-130 -310Z M240 -300 L200 -440 L130 -310Z" fill="#e5243b"/>
+    <path d="M-330 -220 C-330 -330 330 -330 330 -220 C330 0 120 280 0 360 C-120 280 -330 0 -330 -220Z" fill="#fff8f0" stroke="#111" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M-250 -110 C-200 -170 -110 -160 -80 -100 C-140 -110 -200 -100 -250 -110Z" fill="#111"/>
+    <path d="M250 -110 C200 -170 110 -160 80 -100 C140 -110 200 -100 250 -110Z" fill="#111"/>
+    <path d="M-250 -110 C-260 -50 -230 10 -180 40" stroke="#e5243b" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M250 -110 C260 -50 230 10 180 40" stroke="#e5243b" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M0 -300 C-20 -240 -20 -180 0 -140 C20 -180 20 -240 0 -300Z" fill="#e5243b"/>
+    <path d="M-20 300 L0 340 L20 300Z" fill="#111"/>
+    <path d="M-60 360 C-20 390 20 390 60 360" stroke="#111" stroke-width="8" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- tassels & petals -->
+  <g fill="#ff9ec0" opacity=".9">
+    <path d="M180 300 c20 -20 50 -10 40 20 c-10 20 -40 20 -40 -20Z"/>
+    <path d="M980 420 c20 -20 50 -10 40 20 c-10 20 -40 20 -40 -20Z"/>
+    <path d="M1020 1180 c20 -20 50 -10 40 20 c-10 20 -40 20 -40 -20Z"/>
+    <path d="M140 1260 c20 -20 50 -10 40 20 c-10 20 -40 20 -40 -20Z"/>
+  </g>
+  <path d="M600 1120 L600 1440" stroke="#e5243b" stroke-width="14"/>
+  <path d="M570 1440 L630 1440 L615 1520 L585 1520Z" fill="#e5243b"/>
+</svg>

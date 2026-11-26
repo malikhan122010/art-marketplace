@@ -46,4 +46,29 @@ export interface Artwork {
   isOriginal: boolean;
   codAvailable: boolean;
   customOrders: boolean;
+  /** When the listing went live (ISO date) — drives "Recently added". */
+  listedAt: string;
+}
+
+export interface Category {
+  slug: CategorySlug;
+  name: string;
+  /** One line shown on category tiles */
+  blurb: string;
+  /** Which studio theme (styles/studios.css) the category uses */
+  studio: CategorySlug;
+  /** Artwork used as the tile's cover */
+  coverArtworkId: string;
+}
+
+export interface ArtistStory {
+  slug: string;
+  name: string;
+  city: string;
+  discipline: string;
+  /** Short pull-quote in the artist's words */
+  quote: string;
+  story: string;
+  featuredArtworkId: string;
+  yearsPractising: number;
 }

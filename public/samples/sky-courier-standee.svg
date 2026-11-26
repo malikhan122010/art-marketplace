@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <!-- Placeholder artwork (original, made for the styleguide): cardboard standee photographed in studio -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ece7df"/>
+      <stop offset="1" stop-color="#cfc6b8"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c49a6c"/>
+      <stop offset="1" stop-color="#a87d50"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="1500" fill="url(#bg)"/>
+  <ellipse cx="500" cy="1360" rx="300" ry="34" fill="#000" opacity=".18"/>
+  <!-- base -->
+  <path d="M300 1360 L700 1360 L660 1300 L340 1300Z" fill="url(#card)"/>
+  <!-- cardboard outline (white die-cut border) -->
+  <g transform="translate(500 760)">
+    <path d="M-150 560 L-170 300 L-260 160 L-240 -60 L-150 -150 L-140 -300 C-140 -420 140 -420 140 -300 L150 -150 L280 -40 L300 120 L200 300 L170 560Z" fill="#fbf8f2" stroke="#b9ad99" stroke-width="4"/>
+    <!-- character -->
+    <path d="M-120 540 L-140 300 L-220 170 L-200 -40 L-110 -120 L110 -120 L250 -20 L265 120 L180 290 L140 540Z" fill="#24306a"/>
+    <path d="M-110 -120 L110 -120 L80 60 L-80 60Z" fill="#e9a23b"/>
+    <path d="M-80 60 L80 60 L100 300 L-100 300Z" fill="#1e8c8a"/>
+    <circle cx="0" cy="-260" r="110" fill="#f2c9a0"/>
+    <path d="M-115 -280 C-110 -380 110 -380 115 -280 C80 -320 -60 -330 -115 -280Z" fill="#1d1d1d"/>
+    <path d="M-120 -300 L-200 -360 L-150 -290Z" fill="#1d1d1d"/>
+    <circle cx="-38" cy="-255" r="12" fill="#1d1d1d"/><circle cx="38" cy="-255" r="12" fill="#1d1d1d"/>
+    <path d="M-25 -205 C-10 -195 10 -195 25 -205" stroke="#1d1d1d" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <!-- scarf blowing -->
+    <path d="M-90 -140 C-200 -170 -260 -120 -330 -160 C-280 -90 -200 -100 -100 -110Z" fill="#d4607a"/>
+    <!-- parcel -->
+    <rect x="150" y="40" width="110" height="90" fill="#c49a6c" stroke="#7a5a3a" stroke-width="4"/>
+    <path d="M150 85 L260 85 M205 40 L205 130" stroke="#7a5a3a" stroke-width="4"/>
+  </g>
+</svg>

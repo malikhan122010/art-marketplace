@@ -58,6 +58,16 @@
   --studio-mat: #ffffff;
 }
 
+/* Handmade Crafts — henna, terracotta and truck-art warmth */
+[data-studio="crafts"] {
+  --studio-bg: #f1e2d2;
+  --studio-surface: #e8d2bc;
+  --studio-ink: #2a1a12;
+  --studio-muted: #6b4f3f;
+  --studio-accent: var(--color-henna);
+  --studio-mat: #fbf6ef;
+}
+
 /* Sculptures & Figures — neutral stone, studio light */
 [data-studio="sculpture"] {
   --studio-bg: #dcd8d1;

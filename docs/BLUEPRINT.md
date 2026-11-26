@@ -1,6 +1,6 @@
 # Project Blueprint — Pakistani Art & Handmade Marketplace
 
-> Status: **v1.2 — Stage 1 built (design system + `/styleguide`), waiting for your review.**
+> Status: **v1.3 — Stages 1–2 built (design system, header/menu/footer, homepage with sample data). Stage 2 waiting for your review.**
 > Brand name: **TBD** (we call it "the Marketplace" until you choose).
 > Decisions marked **🟡 DECISION** need your answer before the stage that depends on them.
 
@@ -233,7 +233,7 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 |---|---|---|
 | **0** | Install tools, approve this blueprint, answer decisions | — |
 | **1** ✅ built | Project setup + design system + `/styleguide` page (colours, fonts, buttons, `ArtworkFrame`) | see and approve the visual language |
-| **2** | Header, mobile nav, footer, homepage sections with sample artwork | scroll the full homepage (no opening animation yet) |
+| **2** ✅ built | Header, mobile nav, footer, homepage sections with sample artwork | scroll the full homepage (no opening animation yet) |
 | **3** | Homepage opening (brush → splash → reveal) + transition system | experience the opening and page transitions |
 | **4** | Category studio pages (5 themes + others) | walk between studios |
 | **5** | Artwork detail page (viewer, zoom), artist profiles, Explore + filters | browse like a real customer |

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500">
+  <!-- Placeholder artwork (original, made for the styleguide): truck-art inspired painted panel -->
+  <defs>
+    <pattern id="border" width="80" height="80" patternUnits="userSpaceOnUse">
+      <rect width="80" height="80" fill="#a3302a"/>
+      <circle cx="40" cy="40" r="22" fill="#e9a23b"/>
+      <circle cx="40" cy="40" r="11" fill="#1e8c8a"/>
+      <circle cx="40" cy="40" r="4" fill="#fdf3dc"/>
+      <path d="M0 0 L16 0 L0 16Z M80 0 L64 0 L80 16Z M0 80 L16 80 L0 64Z M80 80 L64 80 L80 64Z" fill="#fdf3dc"/>
+    </pattern>
+    <g id="petal"><path d="M0 0 C-30 -40 -20 -90 0 -120 C20 -90 30 -40 0 0Z"/></g>
+    <g id="flower">
+      <use href="#petal" fill="#d4607a"/>
+      <use href="#petal" fill="#d4607a" transform="rotate(60)"/>
+      <use href="#petal" fill="#d4607a" transform="rotate(120)"/>
+      <use href="#petal" fill="#d4607a" transform="rotate(180)"/>
+      <use href="#petal" fill="#d4607a" transform="rotate(240)"/>
+      <use href="#petal" fill="#d4607a" transform="rotate(300)"/>
+      <circle r="38" fill="#e9a23b"/>
+      <circle r="18" fill="#a3302a"/>
+    </g>
+  </defs>
+  <rect width="1200" height="1500" fill="url(#border)"/>
+  <rect x="80" y="80" width="1040" height="1340" fill="#1b2150"/>
+  <rect x="104" y="104" width="992" height="1292" fill="none" stroke="#e9a23b" stroke-width="6"/>
+  <!-- peacock body -->
+  <g transform="translate(600 760)">
+    <g fill="none" stroke-linecap="round">
+      <path d="M0 120 C-220 40 -360 -200 -300 -420" stroke="#1e8c8a" stroke-width="26"/>
+      <path d="M0 120 C-120 -20 -160 -260 -90 -470" stroke="#1e8c8a" stroke-width="26"/>
+      <path d="M0 120 C120 -20 160 -260 90 -470" stroke="#1e8c8a" stroke-width="26"/>
+      <path d="M0 120 C220 40 360 -200 300 -420" stroke="#1e8c8a" stroke-width="26"/>
+    </g>
+    <g>
+      <ellipse cx="-300" cy="-430" rx="62" ry="80" fill="#93b37c"/><ellipse cx="-300" cy="-430" rx="34" ry="46" fill="#24306a"/><circle cx="-300" cy="-430" r="14" fill="#e9a23b"/>
+      <ellipse cx="-90" cy="-480" rx="62" ry="80" fill="#93b37c"/><ellipse cx="-90" cy="-480" rx="34" ry="46" fill="#24306a"/><circle cx="-90" cy="-480" r="14" fill="#e9a23b"/>
+      <ellipse cx="90" cy="-480" rx="62" ry="80" fill="#93b37c"/><ellipse cx="90" cy="-480" rx="34" ry="46" fill="#24306a"/><circle cx="90" cy="-480" r="14" fill="#e9a23b"/>
+      <ellipse cx="300" cy="-430" rx="62" ry="80" fill="#93b37c"/><ellipse cx="300" cy="-430" rx="34" ry="46" fill="#24306a"/><circle cx="300" cy="-430" r="14" fill="#e9a23b"/>
+    </g>
+    <path d="M-70 260 C-120 120 -60 20 0 10 C60 20 120 120 70 260Z" fill="#2a63b5"/>
+    <path d="M-20 30 C-40 -60 -20 -140 20 -170 C40 -140 30 -90 10 -60 C30 -20 20 20 -20 30Z" fill="#2a63b5"/>
+    <circle cx="16" cy="-150" r="7" fill="#fdf3dc"/>
+    <path d="M30 -160 L70 -150 L30 -140Z" fill="#e9a23b"/>
+    <path d="M10 -175 L0 -230 M20 -175 L24 -232 M30 -172 L46 -226" stroke="#e9a23b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-40 260 L-50 330 M40 260 L50 330" stroke="#e9a23b" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <use href="#flower" transform="translate(250 1220) scale(.8)"/>
+  <use href="#flower" transform="translate(950 1220) scale(.8)"/>
+  <use href="#flower" transform="translate(600 1250) scale(.55)"/>
+  <use href="#flower" transform="translate(240 260) scale(.5)"/>
+  <use href="#flower" transform="translate(960 260) scale(.5)"/>
+</svg>

@@ -9,4 +9,6 @@ export const site = {
   description:
     "A gallery-marketplace where verified Pakistani artists sell original paintings, sketches, woodwork, sculpture, manga art and handmade creations.",
   currency: "PKR",
+  /* Fixed rather than "current year" so pages can be fully pre-rendered. */
+  copyrightYear: 2026,
 } as const;
