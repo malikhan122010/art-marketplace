@@ -82,8 +82,8 @@ docs/  this blueprint and later decision notes
   - Selected sections get rich colour: paint-mixing gradients, soft colour transitions, subtle canvas/paper textures. Different sections use different colour combinations — no single palette repeated everywhere.
   - Balanced with calm neutral space so text stays highly readable.
   - **Artwork always sits on a neutral "mat"** (soft ivory, stone or charcoal — chosen per piece) between the art and any colour, so a black-and-white sketch, a realistic portrait or a wooden carving keeps its true colours and never looks tinted.
-  - *Proposal for Stage 1:* at upload we extract each artwork's main colours and use them to gently tint the section/gradient around it, so the surroundings *complement* the art. Neutral works (sketches, B&W manga) get neutral surroundings automatically.
-- **Typography:** an elegant display serif for headings + a clean modern sans for body/UI/prices. Candidates (free, high quality): *Fraunces* or *Instrument Serif* for display; *Inter* / *Geist* / *Manrope* for UI. Final pick shown side-by-side in Stage 1.
+  - **Decided (D13):** at upload we extract each artwork's main colours and use them to gently tint the section/gradient around it, so the surroundings *complement* the art. Neutral works (sketches, B&W manga) get neutral surroundings automatically. (`lib/color.ts → washFromPalette`)
+- **Typography (D11, D12, decided):** Fraunces for display/headings, Manrope for body, prices and interface. Noto Nastaliq Urdu reserved for Urdu later.
 - **Type scale:** fluid (grows with screen size), large confident headings, comfortable 16–18px body.
 - **Spacing:** 4px base grid; section spacing is generous (96–160px on desktop).
 - **Corners & surfaces:** minimal rounding, hairline borders, no heavy drop shadows — "museum label", not "app card".
@@ -262,6 +262,10 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | D8 | Commission settlement: how artists pay owed commission, and what happens if a balance is overdue (e.g. pause listings above a limit) | Stage 10 | open |
 | D9 | Custom-order deposit default (30% / 50%) and cancellation rules | Stage 11 | open |
 | D10 | Returns/refund policy for original art | before launch | open |
+| D11 | Heading font | Stage 2 | **decided:** Fraunces |
+| D12 | Body/interface font | Stage 2 | **decided:** Manrope |
+| D13 | Tint each artwork's surroundings from its own colours | Stage 5 | **decided:** yes (extract palette at upload; monochrome art gets neutral surroundings) |
+| D14 | Overall colour direction | Stage 2 | **confirmed:** varied colour combinations per section, balanced with calm off-white/neutral space; never overly colourful; art prominent and true to colour; excellent readability; premium gallery, not a shop |
 
 ### Things to be aware of (not decisions yet)
 - **COD commission risk:** with COD, cash goes to the artist, so the platform must collect commission afterwards. A clear rule for overdue balances (D8) protects the business.

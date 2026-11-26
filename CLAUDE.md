@@ -27,7 +27,8 @@ No separate Express backend — use Server Components, Server Actions, and Route
 - Artwork is the hero: large, **never cropped** (`object-fit: contain`, real aspect ratio from stored width/height).
 - No generic e-commerce templates, cheap cards, tiny images, clutter, or text over artwork.
 - Featured/trending/recent rows: 3 large works side by side on desktop.
-- The gallery is colourful (paint-mixing gradients, textures, varied palettes per section) balanced with neutral space; artwork always sits on a neutral mat and keeps its true colours.
+- The gallery is colourful (paint-mixing gradients, textures) but **never overly colourful**: use a different colour combination per section, and alternate colourful sections with calm off-white/neutral ones. Artwork always sits on a neutral mat and keeps its true colours. Text readability is non-negotiable. It must feel like a premium art gallery, not a standard shop.
+- Fonts: Fraunces (headings) + Manrope (body/UI/prices). Artwork pages tint surroundings from the artwork's palette (`washFromPalette`).
 - Each category has its own studio theme (colour variables + texture + signature transition).
 - Animations: purposeful, ~3 per category page, navigation 400–700ms, animate only transform/opacity, never cover artwork, always respect `prefers-reduced-motion`.
 

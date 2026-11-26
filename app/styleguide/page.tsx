@@ -12,7 +12,7 @@ import { washFromPalette } from "@/lib/color";
 import { getArtworks } from "@/lib/data/artworks";
 import { cn } from "@/lib/cn";
 import { site } from "@/lib/site";
-import { cormorant, geist, instrumentSerif, nastaliq } from "./fonts";
+import { nastaliq } from "./fonts";
 import { MatPicker } from "./MatPicker";
 
 export const metadata: Metadata = {
@@ -68,7 +68,7 @@ const toc = [
   ["studios", "Studios"],
   ["components", "Components"],
   ["motion", "Motion"],
-  ["decide", "Your decisions"],
+  ["decide", "Decided"],
 ] as const;
 
 /* ---------- small layout helpers ---------- */
@@ -141,7 +141,7 @@ export default async function StyleguidePage() {
                 See artwork display
               </Button>
               <Button href="#decide" variant="outline" size="lg">
-                Decisions for you
+                Agreed direction
               </Button>
             </div>
           </div>
@@ -247,35 +247,20 @@ export default async function StyleguidePage() {
           </dl>
         </div>
 
-        <h3 className="text-eyebrow mt-24 text-ink/55">Compare heading fonts. Pick one.</h3>
-        <div className="mt-6 grid gap-px overflow-hidden rounded-[2px] border border-ink/10 bg-ink/10 md:grid-cols-3">
-          {[
-            { label: "A · Fraunces (current)", cls: "font-display", note: "Warm, artistic, slightly playful." },
-            { label: "B · Instrument Serif", cls: instrumentSerif.className, note: "Sleek, fashion-editorial, high contrast." },
-            { label: "C · Cormorant Garamond", cls: cormorant.className, note: "Classical, museum-like, very refined." },
-          ].map((f) => (
-            <div key={f.label} className="bg-paper p-8 lg:p-10">
-              <p className="text-eyebrow text-ink/50">{f.label}</p>
-              <p className={cn("mt-6 text-5xl leading-[1.02] tracking-[-0.02em]", f.cls)}>
-                Your art deserves <em>to be seen</em>
-              </p>
-              <p className="mt-6 text-sm text-ink/60">{f.note}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-px grid gap-px overflow-hidden rounded-[2px] border border-ink/10 bg-ink/10 md:grid-cols-2">
-          {[
-            { label: "1 · Manrope (current)", cls: "font-sans" },
-            { label: "2 · Geist", cls: geist.className },
-          ].map((f) => (
-            <div key={f.label} className={cn("bg-paper p-8 lg:p-10", f.cls)}>
-              <p className="text-eyebrow text-ink/50">{f.label}</p>
-              <p className="mt-5 text-2xl font-semibold tracking-tight">Hand-carved walnut · Rs 145,000</p>
-              <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-ink/70">
-                Carved over six weeks by Ustad Karim Bakhsh in Chiniot, using techniques passed down three generations.
-              </p>
-            </div>
-          ))}
+        <div className="mt-24 grid gap-px overflow-hidden rounded-[2px] border border-ink/10 bg-ink/10 md:grid-cols-2">
+          <div className="bg-paper p-8 lg:p-12">
+            <p className="text-eyebrow text-ink/50">Headline in use</p>
+            <p className="mt-6 font-display text-5xl leading-[1.02] tracking-[-0.02em] lg:text-6xl">
+              Your art deserves <em>to be seen</em>
+            </p>
+          </div>
+          <div className="bg-paper p-8 lg:p-12">
+            <p className="text-eyebrow text-ink/50">Detail text in use</p>
+            <p className="mt-6 text-2xl font-semibold tracking-tight">Hand-carved walnut · Rs 145,000</p>
+            <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-ink/70">
+              Carved over six weeks by Ustad Karim Bakhsh in Chiniot, using techniques passed down three generations.
+            </p>
+          </div>
         </div>
       </Section>
 
@@ -327,9 +312,9 @@ export default async function StyleguidePage() {
 
       {/* 7. COMPLEMENTARY SURROUNDINGS */}
       <Section id="surroundings" className="bg-paper-deep">
-        <SectionHeading eyebrow="06 · Proposal" title="Surroundings that answer the artwork">
-          My suggestion: when an artist uploads a piece, we pick out its main colours and use them to softly tint
-          the space around it on the artwork page. Colourful art gets a matching glow. Monochrome art (like the
+        <SectionHeading eyebrow="06 · Surroundings" title="Surroundings that answer the artwork">
+          When an artist uploads a piece, we pick out its main colours and use them to softly tint the space around
+          it on the artwork page. Colourful art gets a matching glow. Monochrome art (like the
           sketch below) automatically gets calm, neutral surroundings.
         </SectionHeading>
         <div className="mt-16 grid gap-6 lg:grid-cols-3">
@@ -349,7 +334,7 @@ export default async function StyleguidePage() {
             </Reveal>
           ))}
         </div>
-        <Note>This is a proposal. Tell me if you like it; otherwise artwork pages will use our standard washes.</Note>
+        <Note>Approved. Artwork pages will use this from Stage 5.</Note>
       </Section>
 
       {/* 8. STUDIOS */}
@@ -451,12 +436,15 @@ export default async function StyleguidePage() {
       {/* 11. DECISIONS */}
       <section id="decide" className="wash-pista-garden texture-grain scroll-mt-20 py-24 lg:py-36">
         <Container>
-          <SectionHeading eyebrow="10 · Your decisions" title="Three choices before Stage 2" />
+          <SectionHeading eyebrow="10 · Decided" title="The direction we agreed" />
           <ol className="mt-14 grid gap-6 lg:grid-cols-3">
             {[
-              ["Heading font", "A · Fraunces, B · Instrument Serif or C · Cormorant Garamond? And body font: 1 · Manrope or 2 · Geist?"],
-              ["Surroundings proposal", "Tint the space around each artwork with its own colours (section 06): yes or no?"],
-              ["Overall direction", "Does this colour world, with art on neutral mats, feel right? Anything too much, or not enough?"],
+              ["Fonts", "Fraunces for headings, Manrope for body text, prices and buttons."],
+              ["Surroundings", "Artwork pages are softly tinted with each piece's own colours; monochrome art stays neutral."],
+              [
+                "Colour balance",
+                "A different colour combination in each section, alternating with calm off-white space. Never overly colourful, always readable: a gallery, not a shop.",
+              ],
             ].map(([t, d], i) => (
               <li key={t} className="rounded-[2px] bg-paper/80 p-8 backdrop-blur-sm">
                 <p className="font-display text-5xl text-ink/25">{i + 1}</p>
