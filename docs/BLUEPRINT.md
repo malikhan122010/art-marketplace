@@ -1,0 +1,269 @@
+# Project Blueprint — Pakistani Art & Handmade Marketplace
+
+> Status: **v1.2 — Stage 1 built (design system + `/styleguide`), waiting for your review.**
+> Brand name: **TBD** (we call it "the Marketplace" until you choose).
+> Decisions marked **🟡 DECISION** need your answer before the stage that depends on them.
+
+This document is the master plan. Every stage we build will follow it, and we will update it whenever a decision changes. Plain-language explanations are in *italics*.
+
+---
+
+## 1. What we are building (in one paragraph)
+
+A premium online gallery-marketplace where verified Pakistani artists sell original art and handmade work. Customers browse a site that feels like walking through a gallery: each category has its own "studio" look, artwork is always shown large and uncropped, and animations are short and purposeful. Artists sell directly (they are the seller, they ship); the platform connects them with buyers, supports Cash on Delivery, and records a configurable commission (proposed 5%).
+
+---
+
+## 2. Technology and architecture
+
+| Layer | Choice | *What it does, simply* |
+|---|---|---|
+| Framework | **Next.js** (App Router, latest stable) | *Builds the pages, handles URLs, and runs our server code. No separate backend needed.* |
+| Language | **TypeScript** | *JavaScript with "spell-check" for data — catches mistakes before the site runs.* |
+| UI | **React** | *Lets us build the site from reusable blocks (components).* |
+| Styling | **Tailwind CSS v4** + CSS variables | *Styling written next to the component. CSS variables let each category swap its whole colour palette at once.* |
+| UI animation | **Framer Motion** | *Hover effects, staggered entrances, image gallery transitions.* |
+| Scroll & timeline animation | **GSAP + ScrollTrigger** | *Scroll-linked reveals and the homepage opening sequence. GSAP is now free, including its plugins.* |
+| Brush/paint effects | **SVG masks + Canvas** | *Draws the brush stroke and paint splash that reveal the gallery.* |
+| Database, login, image storage | **Supabase** (Postgres + Auth + Storage) | *One service for our data, user accounts and uploaded photos.* |
+| Hosting | **Vercel** | *Puts the site online; every change can get its own preview link.* |
+
+### How server work happens (no Express)
+- **Server Components** read data directly from Supabase when a page loads (fast, good for SEO).
+- **Server Actions** handle form submissions: register, upload artwork, place order, approve artist.
+- **Route Handlers** (`app/api/...`) only where an outside service needs a URL to call — e.g. payment-gateway webhooks, courier callbacks.
+- **Row Level Security (RLS)** in Supabase is our safety net: even if a bug slips through, the database itself refuses to show an artist another artist's orders.
+
+### Folder structure (planned)
+
+```
+app/
+  (shop)/                    ← customer-facing pages, share the main header/footer
+    page.tsx                 ← Homepage
+    explore/                 ← all artwork, filters, search
+    category/[slug]/         ← category "studio" pages
+    artwork/[slug]/          ← artwork detail page
+    artists/ , artists/[slug]/
+    cart/ , checkout/ , wishlist/ , account/
+  sell/                      ← "Sell Your Artwork" landing page
+  (auth)/login, register/
+  dashboard/                 ← artist area (shop, artworks, orders, commission)
+  admin/                     ← admin area (approvals, listings, settings, ledger)
+  api/                       ← webhooks only
+components/
+  ui/                        ← buttons, inputs, badges (design-system primitives)
+  artwork/                   ← ArtworkFrame, ArtworkCard, ArtworkGrid, ImageViewer
+  layout/                    ← Header, Footer, MobileNav
+  motion/                    ← Reveal, Stagger, TransitionLink, BrushReveal
+  studio/                    ← per-category theme decorations
+lib/
+  supabase/                  ← database clients (browser + server)
+  data/                      ← functions that fetch data (one place to change later)
+  money.ts, validation/      ← PKR formatting, form validation (Zod)
+styles/  tokens + category themes
+supabase/ migrations/ (database changes as files), seed.sql
+docs/  this blueprint and later decision notes
+```
+
+*Why this matters for you: every kind of thing has one obvious home, so when you ask Claude to "change the artwork card", there is exactly one file to change.*
+
+---
+
+## 3. Design system
+
+### 3.1 Principles
+1. **Art first.** UI is quiet; artwork is loud. Neutral frames, generous whitespace.
+2. **Never crop art.** Images use their true aspect ratio (`object-fit: contain`). We store every image's width and height at upload so the layout reserves the exact space (no jumping).
+3. **One gallery, many studios.** The site "shell" (header, footer, typography) is constant; each category swaps palette, texture and motion style through a theme.
+4. **Motion serves art.** Nothing moves *over* artwork after it is revealed.
+
+### 3.2 Tokens (starting proposal — to be refined in Stage 1)
+- **Colour — gallery shell (D2, decided):** *a colourful world that never overpowers the art.*
+  - Selected sections get rich colour: paint-mixing gradients, soft colour transitions, subtle canvas/paper textures. Different sections use different colour combinations — no single palette repeated everywhere.
+  - Balanced with calm neutral space so text stays highly readable.
+  - **Artwork always sits on a neutral "mat"** (soft ivory, stone or charcoal — chosen per piece) between the art and any colour, so a black-and-white sketch, a realistic portrait or a wooden carving keeps its true colours and never looks tinted.
+  - *Proposal for Stage 1:* at upload we extract each artwork's main colours and use them to gently tint the section/gradient around it, so the surroundings *complement* the art. Neutral works (sketches, B&W manga) get neutral surroundings automatically.
+- **Typography:** an elegant display serif for headings + a clean modern sans for body/UI/prices. Candidates (free, high quality): *Fraunces* or *Instrument Serif* for display; *Inter* / *Geist* / *Manrope* for UI. Final pick shown side-by-side in Stage 1.
+- **Type scale:** fluid (grows with screen size), large confident headings, comfortable 16–18px body.
+- **Spacing:** 4px base grid; section spacing is generous (96–160px on desktop).
+- **Corners & surfaces:** minimal rounding, hairline borders, no heavy drop shadows — "museum label", not "app card".
+- **Price format:** `Rs 10,000` (PKR, whole rupees).
+
+### 3.3 Category studio themes
+Each theme = colour variables + background texture + one signature transition + its own motion style.
+
+| Studio | Palette | Texture | Signature transition |
+|---|---|---|---|
+| Paintings | vibrant accents on canvas off-white | canvas weave | brushstroke wipe |
+| Sketches | black / white / greys | paper grain, graphite | pencil-hatch reveal |
+| Woodwork | walnut, coffee, warm amber light | wood grain | carved-line / grain slide |
+| Manga & Anime | black & white + one hot accent | halftone dots, speed lines | panel-slash cut |
+| Sculptures & Figures | neutral stone/greige | soft studio light gradient | spotlight fade with depth |
+| Crafts, Clay & Resin, Standees, Custom | defined in Stage 4 | — | — |
+
+### 3.4 Artwork display rules
+- Featured / Trending / Recent rows: **3 large artworks side by side on desktop**, 2 on tablet, 1 (swipeable) on mobile.
+- Each card: image in a neutral "mat" area sized to the image's real proportions, then title, artist, price beneath (museum-label style). No text on top of art.
+- Hover: very subtle lift/light change on the frame, never zooming or covering the art.
+
+---
+
+## 4. Page map
+
+| Page | Route | Key contents |
+|---|---|---|
+| Home | `/` | opening animation → featured masterpieces → categories → trending → artist stories → custom artwork → recently added → closing + footer |
+| Explore | `/explore` | all artwork, filters (category, price, city, size, availability, custom-order), sort, search |
+| Category studio | `/category/[slug]` | themed hero, curated rows, filterable grid |
+| Artwork detail | `/artwork/[slug]` | hybrid layout from brief §6 (gallery + zoom left, details/actions right; story, process, related, reviews below) |
+| Artists | `/artists`, `/artists/[slug]` | artist directory; artist profile = story, city, works, custom-order info |
+| Sell Your Artwork | `/sell` | 7 sections from brief §7 |
+| Cart / Checkout | `/cart`, `/checkout` | COD + (later) online payment, phone confirmation |
+| Account | `/account` | orders, wishlist, addresses, custom requests |
+| Artist dashboard | `/dashboard/*` | shop profile, artworks, orders, custom requests, commission balance |
+| Admin | `/admin/*` | artist approvals, listing review, orders overview, commission ledger, settings, COD-abuse records |
+| Legal | `/terms`, `/privacy`, `/artist-agreement`, `/shipping-returns` | required before launch |
+
+---
+
+## 5. Reusable components (core list)
+
+- **Layout:** `Header` (desktop nav + icons: search, wishlist, bag, account; prominent *Sell Your Artwork*), `MobileNav`, `Footer`, `SectionHeading`.
+- **Artwork:** `ArtworkFrame` (uncropped image with reserved ratio), `ArtworkCard`, `ArtworkRow` (3-up), `ArtworkGrid`, `ImageViewer` (thumbnails + zoom + fullscreen), `PriceTag`, `AvailabilityBadge`, `AuthenticityNote`.
+- **Artist:** `ArtistCard`, `ArtistStory`, `VerifiedBadge`.
+- **Motion:** `Reveal`, `Stagger`, `TransitionLink` (plays the studio transition then navigates), `BrushReveal` (homepage), `StudioBackdrop`.
+- **Commerce:** `AddToCartButton`, `WishlistButton`, `CartDrawer`, `CheckoutForm`, `OrderStatusTimeline`.
+- **Forms/UI:** `Button`, `Input`, `Select`, `Textarea`, `ImageUploader`, `Dialog`, `Toast`, `Tabs`.
+
+---
+
+## 6. Animation plan
+
+**Global rules:** reduced-motion users get instant/fade-only versions everywhere. Navigation transitions 400–700ms. Only `transform` and `opacity` are animated (smooth on phones).
+
+### 6.1 Homepage opening (≈2–2.5s total, never blocks)
+1. **Brush (0–0.8s):** an SVG brush stroke paints across the hero.
+2. **Splash (0.6–1.4s):** paint blooms outward from the stroke (canvas/SVG blobs).
+3. **Reveal (1.2–2.2s):** the paint becomes a mask that opens onto the featured artwork / hero gallery.
+- Plays fully **once per visit**; later visits get a 600ms short version.
+- A "Skip" control appears immediately; header and scrolling work from the first moment.
+- Hero artwork image loads in parallel, so the reveal never waits on an empty frame.
+
+### 6.2 Category transitions (≈550ms)
+Clicking a category plays that studio's signature transition as a full-screen overlay (brush wipe, pencil hatch, grain slide, panel slash, spotlight), the new page loads underneath, then the overlay clears. Built with a `TransitionLink` + overlay so it works reliably with Next.js routing.
+
+### 6.3 About three meaningful animations per category page
+1. Entry transition (above).
+2. Hero signature effect (e.g. pencil lines drawing the heading in Sketches; speed lines behind the title in Manga).
+3. Staggered artwork entrance on scroll (art fades/rises in once, then stays still).
+
+### 6.4 Everywhere else
+Subtle hover states, image-viewer crossfades, cart drawer slide. Nothing loops forever around artwork.
+
+---
+
+## 7. Database plan (Supabase / Postgres)
+
+*Think of each table as a spreadsheet tab. Money is stored as whole rupees (integers) so there are no rounding errors.*
+
+| Table | Purpose / key fields |
+|---|---|
+| `profiles` | every user: name, phone, `role` (customer / artist / admin) |
+| `artist_profiles` | shop name, slug, city, bio, story, avatar/cover, `verification_status` (pending / approved / rejected / suspended), custom-order settings |
+| `categories` | name, slug, theme key, sort order |
+| `artworks` | artist, category, title, slug, description, story, `type` (original / print / handmade / custom-sample), price_pkr, dimensions, materials, year, quantity, `status` (draft / pending_review / published / rejected / sold / archived), cod_allowed, custom_available, shipping fee & ships-from city |
+| `artwork_images` | artwork, storage path, **width, height**, `kind` (main / detail / process / in-room), sort order, alt text |
+| `carts`, `cart_items`, `wishlist_items` | shopping state |
+| `checkouts` | one customer checkout (may contain work from several artists) |
+| `orders` | **one per artist per checkout** (each artist ships separately): status, payment method, subtotal, shipping, commission rate *snapshot*, tracking number, courier, buyer address & phone, phone_confirmed |
+| `order_items` | artwork, price at purchase time, quantity |
+| `order_events` | status history (placed → confirmed → dispatched → delivered / refused / cancelled) |
+| `commission_ledger` | per completed order: amount owed, rate used, `status` (owed / settled / waived) |
+| `settlements` | artist payments of commission: amount, method, reference, verified by admin |
+| `custom_requests` | buyer brief, references, budget, deadline, deposit %, deposit paid, status, agreed terms |
+| `reviews` | verified-purchase reviews: rating, text, photos |
+| `cod_records` | per phone/customer: verified refusals and notes; drives COD restrictions with human review |
+| `platform_settings` | commission rate, COD rules, deposit range — **configurable by admin, no code change** |
+| `admin_actions` | audit log of approvals, rejections, suspensions |
+
+Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-references`).
+
+---
+
+## 8. Accounts, roles and permissions
+
+| Role | Can do |
+|---|---|
+| Visitor | browse, search, add to cart/wishlist (saved in browser) |
+| Customer | checkout, track orders, review purchases, request custom work |
+| Artist — pending | build shop profile, prepare drafts; nothing is public |
+| Artist — approved | publish (each listing still reviewed), manage orders, custom requests, see commission balance |
+| Admin | approve/reject artists and listings, manage settings, ledger, COD records, suspensions |
+
+- Login: Supabase Auth — email + password and/or phone OTP (🟡 DECISION at Stage 7, SMS has a per-message cost).
+- Protected areas: `/dashboard` (approved/pending artists), `/admin` (admins) — checked on the server **and** enforced by RLS.
+- An artist is also a customer (one account, extra artist profile).
+
+---
+
+## 9. Marketplace flows
+
+**Artist onboarding:** register → create shop profile (CNIC/ID verification method 🟡 DECISION) → admin reviews → approved → upload artwork → each listing reviewed → published.
+
+**COD order (ready-made art):**
+1. Customer places order, confirms phone (OTP or call).
+2. Artist (or platform) confirms with the buyer before dispatch.
+3. Artist packs, books courier, enters tracking number → *dispatched*.
+4. Courier collects cash and pays the artist directly.
+5. Marked *delivered* → commission entry created as **owed** (e.g. Rs 10,000 → Rs 500 owed).
+6. Artist settles owed commission through the agreed process; admin verifies → *settled*.
+- *Refused:* artist reports refusal → admin verifies → `cod_records` updated. One refusal ≠ punishment; repeated verified misuse → COD restricted / advance shipping fee required / suspension (admin decides).
+
+**Online payment (at launch, D4):** payment held by gateway → artist dispatches → commission deducted at settlement. Gateway choice 🟡 DECISION.
+
+**Custom artwork:** buyer request → artist quote (price, deadline, deposit 30–50%) → buyer accepts terms → deposit paid → progress updates → final payment/COD for balance → delivery. Cancellation rules shown before acceptance.
+
+---
+
+## 10. Build stages
+
+*We build the look first with sample (mock) data, so you can see and approve the design early. Then we connect the real database. Each stage ends with something you can open in the browser and test.*
+
+| Stage | What gets built | You will be able to… |
+|---|---|---|
+| **0** | Install tools, approve this blueprint, answer decisions | — |
+| **1** ✅ built | Project setup + design system + `/styleguide` page (colours, fonts, buttons, `ArtworkFrame`) | see and approve the visual language |
+| **2** | Header, mobile nav, footer, homepage sections with sample artwork | scroll the full homepage (no opening animation yet) |
+| **3** | Homepage opening (brush → splash → reveal) + transition system | experience the opening and page transitions |
+| **4** | Category studio pages (5 themes + others) | walk between studios |
+| **5** | Artwork detail page (viewer, zoom), artist profiles, Explore + filters | browse like a real customer |
+| **6** | Sell Your Artwork landing page | review the artist pitch |
+| **7** | Supabase: database, login, roles, security rules, seed data; replace sample data | log in; real data on pages |
+| **8** | Artist dashboard: registration, shop, upload artwork & images | act as an artist |
+| **9** | Admin panel: approvals, listing review, commission settings | act as admin |
+| **10** | Cart, checkout with COD **and online payment** (gateway test mode), order management, commission ledger | place and fulfil test orders both ways |
+| **11** | Custom requests (incl. online deposits), reviews, wishlist, account area | full customer journey |
+| **12** | Phone OTP, COD-abuse controls, payment go-live checks | run real payments safely |
+| **13** | Performance, accessibility, SEO, legal pages, launch on Vercel | go live |
+
+---
+
+## 11. Open decisions
+
+| # | Decision | Needed by | Status |
+|---|---|---|---|
+| D1 | Brand name | Stage 1 | **decided:** placeholder name for now, one config value to change later |
+| D2 | Gallery shell look | Stage 1 | **decided:** colourful artistic world, balanced with neutral space; art on neutral mats (see §3.2) |
+| D3 | Language | Stage 1 | **decided:** English at launch, Urdu-ready structure (all text in one place, RTL-safe layout) |
+| D4 | Payments at launch | Stage 10 | **decided:** COD **and** online payment at launch |
+| D5 | Online gateway (e.g. Safepay, PayFast, JazzCash, Easypaisa) — **urgent because of D4**: gateways need a registered business and approval can take weeks | start onboarding now; integrate in Stage 10 | open |
+| D6 | Phone verification: SMS OTP provider vs manual call confirmation | Stage 7/10 | open |
+| D7 | Artist ID verification method (CNIC upload, video call, portfolio check) | Stage 8 | open |
+| D8 | Commission settlement: how artists pay owed commission, and what happens if a balance is overdue (e.g. pause listings above a limit) | Stage 10 | open |
+| D9 | Custom-order deposit default (30% / 50%) and cancellation rules | Stage 11 | open |
+| D10 | Returns/refund policy for original art | before launch | open |
+
+### Things to be aware of (not decisions yet)
+- **COD commission risk:** with COD, cash goes to the artist, so the platform must collect commission afterwards. A clear rule for overdue balances (D8) protects the business.
+- **Image costs:** high-resolution art means large files. We'll pick an image-resizing approach in Stage 7 that fits free/low-cost plans.
+- **Legal:** terms, artist agreement and privacy policy should be reviewed by someone qualified in Pakistan before launch.

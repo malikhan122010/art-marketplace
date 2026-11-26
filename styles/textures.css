@@ -1,0 +1,76 @@
+/* ==========================================================================
+   TEXTURES
+   --------------------------------------------------------------------------
+   Subtle surface textures (canvas, paper, wood, halftone…) drawn with tiny
+   inline SVGs and CSS gradients — no image files to download.
+   Use with a class, e.g. <section class="wash-hunza-dawn texture-grain">.
+   Textures sit BEHIND content, so they never cover artwork.
+   ========================================================================== */
+
+:root {
+  /* fine film grain — gives flat colour a painted, physical feel */
+  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* soft, blotchy paper fibres */
+  --texture-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .05' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .27 0 0 0 0 .22 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+
+  /* stretched turbulence = wood grain */
+  --texture-wood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .09' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .06 0 0 0 0 .02 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+
+  /* woven canvas */
+  --texture-canvas:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.04) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.035) 0 1px, transparent 1px 3px);
+
+  /* manga halftone dots */
+  --texture-halftone: radial-gradient(rgb(0 0 0 / 0.16) 1px, transparent 1.5px);
+}
+
+@layer components {
+  /* Every texture class works the same way: the texture is painted on a
+     ::before layer behind the content (z-index -1 inside an isolated box). */
+  .texture-grain,
+  .texture-paper,
+  .texture-wood,
+  .texture-canvas,
+  .texture-halftone {
+    position: relative;
+    isolation: isolate;
+  }
+  .texture-grain::before,
+  .texture-paper::before,
+  .texture-wood::before,
+  .texture-canvas::before,
+  .texture-halftone::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  .texture-grain::before {
+    background-image: var(--texture-grain);
+    opacity: 0.32;
+    mix-blend-mode: multiply;
+  }
+  .texture-paper::before {
+    background-image: var(--texture-paper), var(--texture-grain);
+    opacity: 0.6;
+    mix-blend-mode: multiply;
+  }
+  .texture-wood::before {
+    background-image: var(--texture-wood);
+    background-size: 900px 260px;
+    opacity: 0.85;
+    mix-blend-mode: multiply;
+  }
+  .texture-canvas::before {
+    background-image: var(--texture-canvas);
+  }
+  .texture-halftone::before {
+    background-image: var(--texture-halftone);
+    background-size: 7px 7px;
+    opacity: 0.7;
+  }
+}

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000">
+  <!-- Placeholder artwork (original, made for the styleguide): graphite skyline -->
+  <defs>
+    <filter id="paper">
+      <feTurbulence type="fractalNoise" baseFrequency=".03 .05" numOctaves="4" seed="9"/>
+      <feColorMatrix values="0 0 0 0 .55  0 0 0 0 .54  0 0 0 0 .52  0 0 0 .18 0"/>
+    </filter>
+    <filter id="graphite" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="5" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="3.5"/>
+    </filter>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <line x1="0" y1="0" x2="0" y2="9" stroke="#3a3a3a" stroke-width="1.3" opacity=".55"/>
+    </pattern>
+    <pattern id="hatch2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-50)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#2a2a2a" stroke-width="1.1" opacity=".5"/>
+    </pattern>
+  </defs>
+  <rect width="1500" height="1000" fill="#f3f1ec"/>
+  <rect width="1500" height="1000" filter="url(#paper)"/>
+  <g filter="url(#graphite)" fill="none" stroke="#2b2b2b" stroke-linecap="round" stroke-linejoin="round">
+    <!-- horizon -->
+    <path d="M60 760 C400 752 1100 768 1440 758" stroke-width="2.4" opacity=".7"/>
+    <!-- central dome & platform -->
+    <path d="M520 760 L520 600 L980 600 L980 760" stroke-width="2.6"/>
+    <path d="M560 600 L560 520 L940 520 L940 600" stroke-width="2.2"/>
+    <path d="M610 520 C610 380 890 380 890 520" stroke-width="2.8"/>
+    <path d="M750 400 L750 326" stroke-width="2.2"/>
+    <circle cx="750" cy="378" r="7" stroke-width="2"/>
+    <circle cx="750" cy="356" r="5" stroke-width="2"/>
+    <rect x="560" y="520" width="380" height="80" fill="url(#hatch)" stroke="none"/>
+    <path d="M630 520 C640 430 860 430 870 520Z" fill="url(#hatch2)" stroke="none" opacity=".6"/>
+    <!-- arches -->
+    <path d="M580 760 L580 680 C580 640 640 640 640 680 L640 760 M680 760 L680 670 C680 620 820 620 820 670 L820 760 M860 760 L860 680 C860 640 920 640 920 680 L920 760" stroke-width="2"/>
+    <path d="M690 760 L690 672 C690 632 810 632 810 672 L810 760Z" fill="url(#hatch2)" stroke="none"/>
+    <!-- side domes -->
+    <path d="M470 600 C470 540 520 540 520 600 M980 600 C980 540 1030 540 1030 600" stroke-width="2.2"/>
+    <!-- minarets -->
+    <path d="M360 760 L366 330 L394 330 L400 760 M354 330 L406 330 L398 300 L362 300Z M380 300 L380 250 M352 480 L408 480 M350 620 L410 620" stroke-width="2.3"/>
+    <path d="M1100 760 L1106 330 L1134 330 L1140 760 M1094 330 L1146 330 L1138 300 L1102 300Z M1120 300 L1120 250 M1092 480 L1148 480 M1090 620 L1150 620" stroke-width="2.3"/>
+    <rect x="368" y="480" width="14" height="280" fill="url(#hatch)" stroke="none"/>
+    <rect x="1124" y="480" width="14" height="280" fill="url(#hatch)" stroke="none"/>
+    <!-- foreground: water reflection strokes -->
+    <path d="M200 820 L520 822 M600 840 L980 842 M300 870 L700 872 M820 880 L1260 882 M460 910 L820 912" stroke-width="1.6" opacity=".55"/>
+    <!-- birds -->
+    <path d="M1180 180 q14 -12 28 0 q14 -12 28 0 M1260 230 q10 -9 20 0 q10 -9 20 0 M240 200 q12 -10 24 0 q12 -10 24 0" stroke-width="1.8" opacity=".8"/>
+  </g>
+</svg>

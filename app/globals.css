@@ -1,0 +1,182 @@
+/* ==========================================================================
+   GLOBAL DESIGN SYSTEM
+   --------------------------------------------------------------------------
+   This file holds the "design tokens" — the named colours, fonts and sizes
+   the whole site is built from. Change a value here and it changes everywhere.
+   Category "studio" themes live in styles/studios.css.
+   ========================================================================== */
+
+@import "tailwindcss";
+@import "../styles/textures.css";
+@import "../styles/studios.css";
+
+/* --------------------------------------------------------------------------
+   1. TOKENS — Tailwind turns each of these into classes.
+      e.g. --color-saffron  →  bg-saffron, text-saffron, border-saffron
+   -------------------------------------------------------------------------- */
+@theme {
+  /* Neutrals: the calm space that lets art breathe */
+  --color-ink: #16130f;          /* main text — warm near-black */
+  --color-ink-soft: #4a443c;     /* secondary text */
+  --color-ink-faint: #8a8276;    /* captions, hints */
+  --color-paper: #f7f2e9;        /* default page background */
+  --color-paper-deep: #eee6d8;   /* alternate section background */
+  --color-line: #ddd3c3;         /* hairline borders */
+
+  /* Mats: the neutral surround that sits between art and colour */
+  --color-mat-ivory: #fbf8f3;
+  --color-mat-stone: #e4ded3;
+  --color-mat-charcoal: #1f1d1b;
+
+  /* Pigments: our colour world, named after Pakistani colour traditions */
+  --color-saffron: #e9a23b;      /* zafran — truck art, spice markets */
+  --color-rose: #d4607a;         /* Mughal rose */
+  --color-multani: #1e8c8a;      /* Multani blue-pottery turquoise */
+  --color-indigo: #24306a;       /* Ajrak indigo */
+  --color-madder: #a3302a;       /* Ajrak madder red */
+  --color-henna: #b8612f;        /* mehndi & terracotta */
+  --color-pista: #93b37c;        /* pistachio green */
+
+  /* Fonts (loaded in app/layout.tsx) */
+  --font-display: var(--font-fraunces), "Times New Roman", serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+
+  /* Motion: one shared "feel" for every animation */
+  --ease-gallery: cubic-bezier(0.22, 1, 0.36, 1);   /* soft, confident ease-out */
+  --ease-brush: cubic-bezier(0.65, 0, 0.35, 1);      /* for wipes & transitions */
+}
+
+/* Studio tokens become classes too: bg-studio-bg, text-studio-ink, etc. */
+@theme inline {
+  --color-studio-bg: var(--studio-bg);
+  --color-studio-surface: var(--studio-surface);
+  --color-studio-ink: var(--studio-ink);
+  --color-studio-muted: var(--studio-muted);
+  --color-studio-accent: var(--studio-accent);
+  --color-studio-mat: var(--studio-mat);
+}
+
+/* --------------------------------------------------------------------------
+   2. TYPE SCALE — fluid sizes that grow smoothly with the screen
+   -------------------------------------------------------------------------- */
+@utility text-display-2xl {
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 1.6rem + 6.4vw, 8rem);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  font-weight: 380;
+}
+@utility text-display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 1.6rem + 3.8vw, 5.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+}
+@utility text-display-lg {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.4rem + 2.2vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  font-weight: 420;
+}
+@utility text-display-md {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  font-weight: 450;
+}
+@utility text-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+@utility text-lead {
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+  line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   3. PAINT WASHES — colourful section backgrounds inspired by mixing paint.
+      Each uses a different pigment combination, so sections never repeat.
+   -------------------------------------------------------------------------- */
+@utility wash-hunza-dawn {
+  background:
+    radial-gradient(55% 75% at 8% 18%, rgb(233 162 59 / 0.8), transparent 62%),
+    radial-gradient(50% 70% at 92% 26%, rgb(212 96 122 / 0.62), transparent 66%),
+    radial-gradient(70% 60% at 55% 112%, rgb(146 128 204 / 0.5), transparent 70%),
+    #f4e4d0;
+}
+@utility wash-multan-tile {
+  background:
+    radial-gradient(50% 70% at 12% 80%, rgb(30 140 138 / 0.62), transparent 64%),
+    radial-gradient(48% 62% at 88% 12%, rgb(36 48 106 / 0.5), transparent 66%),
+    radial-gradient(40% 50% at 55% 45%, rgb(251 248 243 / 0.9), transparent 70%),
+    #d9e8e3;
+}
+@utility wash-henna-clay {
+  background:
+    radial-gradient(55% 70% at 85% 80%, rgb(184 97 47 / 0.6), transparent 64%),
+    radial-gradient(45% 60% at 12% 15%, rgb(233 162 59 / 0.55), transparent 66%),
+    radial-gradient(40% 55% at 50% 50%, rgb(163 48 42 / 0.18), transparent 70%),
+    #efdcc9;
+}
+@utility wash-pista-garden {
+  background:
+    radial-gradient(55% 70% at 15% 30%, rgb(147 179 124 / 0.7), transparent 64%),
+    radial-gradient(45% 60% at 90% 75%, rgb(30 140 138 / 0.4), transparent 66%),
+    radial-gradient(35% 45% at 70% 10%, rgb(233 162 59 / 0.35), transparent 70%),
+    #e6eedb;
+}
+@utility wash-truck-night {
+  color: var(--color-paper);
+  background:
+    radial-gradient(45% 65% at 10% 20%, rgb(233 162 59 / 0.55), transparent 62%),
+    radial-gradient(40% 60% at 92% 30%, rgb(212 96 122 / 0.5), transparent 64%),
+    radial-gradient(55% 60% at 60% 115%, rgb(30 140 138 / 0.55), transparent 70%),
+    #1b2150;
+}
+
+/* --------------------------------------------------------------------------
+   4. BASE STYLES
+   -------------------------------------------------------------------------- */
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--color-saffron);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
+
+/* Respect people who ask their device for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Scroll reveals (components/motion/Reveal.tsx): keep the fade, drop the movement */
+  [data-reveal] {
+    transform: none !important;
+  }
+}

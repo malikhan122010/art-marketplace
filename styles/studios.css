@@ -1,0 +1,69 @@
+/* ==========================================================================
+   STUDIO THEMES
+   --------------------------------------------------------------------------
+   Each category is a different "studio". Put data-studio="…" on a wrapper and
+   everything inside switches palette: bg-studio-bg, text-studio-ink,
+   text-studio-accent, bg-studio-mat, etc.
+   Stage 1 defines the palettes; Stage 4 adds each studio's signature motion.
+   ========================================================================== */
+
+/* The main gallery (homepage and general pages) */
+:root,
+[data-studio="gallery"] {
+  --studio-bg: var(--color-paper);
+  --studio-surface: var(--color-paper-deep);
+  --studio-ink: var(--color-ink);
+  --studio-muted: var(--color-ink-soft);
+  --studio-accent: var(--color-saffron);
+  --studio-mat: var(--color-mat-ivory);
+}
+
+/* Paintings — vibrant colour on canvas */
+[data-studio="paintings"] {
+  --studio-bg: #f6efe2;
+  --studio-surface: #efe3cf;
+  --studio-ink: #1b1611;
+  --studio-muted: #5a4f42;
+  --studio-accent: var(--color-rose);
+  --studio-mat: #fcf9f3;
+}
+
+/* Sketches — graphite, charcoal and paper */
+[data-studio="sketches"] {
+  --studio-bg: #efedea;
+  --studio-surface: #e3e0db;
+  --studio-ink: #1a1a1a;
+  --studio-muted: #5c5c5c;
+  --studio-accent: #1a1a1a;
+  --studio-mat: #f8f7f5;
+}
+
+/* Woodwork — walnut, coffee, warm lamplight */
+[data-studio="woodwork"] {
+  --studio-bg: #2a1d14;
+  --studio-surface: #3a281b;
+  --studio-ink: #f3e6d4;
+  --studio-muted: #c4ab8f;
+  --studio-accent: #e0a458;
+  --studio-mat: #efe4d3;
+}
+
+/* Manga & Anime — ink black and white, one hot accent */
+[data-studio="manga"] {
+  --studio-bg: #fafafa;
+  --studio-surface: #ededed;
+  --studio-ink: #0b0b0b;
+  --studio-muted: #4b4b4b;
+  --studio-accent: #e5243b;
+  --studio-mat: #ffffff;
+}
+
+/* Sculptures & Figures — neutral stone, studio light */
+[data-studio="sculpture"] {
+  --studio-bg: #dcd8d1;
+  --studio-surface: #cfcac2;
+  --studio-ink: #1c1b19;
+  --studio-muted: #55524c;
+  --studio-accent: #8a7a63;
+  --studio-mat: #ece9e4;
+}

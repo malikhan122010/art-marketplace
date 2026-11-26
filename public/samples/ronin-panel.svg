@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500">
+  <!-- Placeholder artwork (original, made for the styleguide): manga-style panel -->
+  <defs>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="2.6" fill="#0b0b0b"/>
+    </pattern>
+    <radialGradient id="fade" cx=".5" cy=".42" r=".55">
+      <stop offset=".35" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="dotmask">
+      <rect width="1000" height="1500" fill="#fff"/>
+      <rect width="1000" height="1500" fill="url(#fade)"/>
+    </mask>
+  </defs>
+  <rect width="1000" height="1500" fill="#fdfdfb"/>
+  <!-- speed lines: one dashed circle with a huge stroke makes radiating rays -->
+  <circle cx="500" cy="620" r="700" fill="none" stroke="#0b0b0b" stroke-width="1100" stroke-dasharray="3 22" opacity=".9"/>
+  <circle cx="500" cy="620" r="330" fill="#fdfdfb"/>
+  <rect width="1000" height="1500" fill="url(#dots)" mask="url(#dotmask)" opacity=".35"/>
+  <!-- red sun -->
+  <circle cx="500" cy="560" r="230" fill="#e5243b"/>
+  <!-- figure silhouette: wide hat, cloak, blade -->
+  <path d="M290 600 C380 560 620 560 710 600 C640 610 560 612 500 612 C440 612 360 610 290 600Z" fill="#0b0b0b"/>
+  <path d="M440 600 C445 640 470 668 500 668 C530 668 555 640 560 600Z" fill="#0b0b0b"/>
+  <path d="M470 660 L380 820 L330 1180 L420 1200 L470 980 L500 1210 L530 980 L580 1200 L670 1180 L620 820 L530 660Z" fill="#0b0b0b"/>
+  <path d="M620 760 L860 470" stroke="#0b0b0b" stroke-width="14" stroke-linecap="round"/>
+  <path d="M640 736 L668 760" stroke="#0b0b0b" stroke-width="22" stroke-linecap="round"/>
+  <path d="M380 820 C300 900 240 960 160 980 C230 920 300 860 360 790Z" fill="#0b0b0b"/>
+  <!-- ground -->
+  <rect y="1200" width="1000" height="300" fill="#0b0b0b"/>
+  <path d="M0 1200 L1000 1200" stroke="#fdfdfb" stroke-width="6"/>
+  <path d="M80 1260 L360 1260 M520 1300 L940 1300 M140 1350 L620 1350 M700 1400 L960 1400" stroke="#fdfdfb" stroke-width="3" opacity=".6"/>
+  <!-- panel border -->
+  <rect x="18" y="18" width="964" height="1464" fill="none" stroke="#0b0b0b" stroke-width="14"/>
+</svg>
