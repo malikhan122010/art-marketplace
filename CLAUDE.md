@@ -35,6 +35,10 @@ Premium Pakistani art & handmade marketplace. The master plan is **docs/BLUEPRIN
 - Explore `/explore` and category pages use `components/browse/BrowseGrid.tsx` (inside Suspense, reads/writes filters in the URL via `lib/browse.ts`). Search everywhere matches `searchText` built in `lib/data/artworks.ts`. Header search: `components/layout/SearchPanel.tsx` (index passed from the shop layout).
 - Full-screen layers inside page content (lightbox, filter sheet) must render via createPortal to <body>: animated ancestors (#main, rv reveals) otherwise trap them under the header.
 
+## Sell page (Stage 6)
+- `app/(shop)/sell/page.tsx`: 9 sections (D24–D27). Copy in `lib/data/sell-content.ts`; commission rate from `getPlatformSettings()` in `lib/data/settings.ts` (use `formatRate` / `commissionOn`, never type "5%").
+- `components/sell/EarningsCalculator.tsx` (client) and `JoinButton.tsx` ("Registration opens soon" note until Stage 7–8). Footer anchors: #how-it-works, #commission, #faq.
+
 ## The owner
 - A beginner in coding. Explain what you did and why in plain language; define jargon the first time.
 - Build in stages (BLUEPRINT §10). Finish, test and show one stage before starting the next.

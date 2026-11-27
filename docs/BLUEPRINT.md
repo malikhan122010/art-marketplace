@@ -119,7 +119,7 @@ Each theme = colour variables + background texture + one signature transition + 
 | Category studio (the category's shop) | `/category/[slug]` — paintings, sketches, manga, truck-art, sculpture, crafts | themed hero, search + filters + sorting, product grid, collector's notes, next studio. `/category/woodwork` redirects to `/category/crafts?craft=woodwork` |
 | Artwork detail | `/artwork/[slug]` | hybrid layout from brief §6 (gallery + zoom left, details/actions right; story, process, related, reviews below) |
 | Artists | `/artists`, `/artists/[slug]` | artist directory; artist profile = story, city, works, custom-order info |
-| Sell Your Artwork | `/sell` | 7 sections from brief §7 |
+| Sell Your Artwork | `/sell` | Stage 6 (D24–D27): hero → benefits → how it works → what we check → commission + earnings calculator → COD for artists → featured artists → FAQ → Become an Artist CTA |
 | Cart / Checkout | `/cart`, `/checkout` | COD + (later) online payment, phone confirmation |
 | Account | `/account` | orders, wishlist, addresses, custom requests |
 | Artist dashboard | `/dashboard/*` | shop profile, artworks, orders, custom requests, commission balance |
@@ -292,7 +292,7 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | **3** ✅ approved | Homepage opening (brush → splash → reveal) + transition system | experience the opening and page transitions |
 | **4** ✅ approved | Category studio pages (5 themes + others) | walk between studios |
 | **5** ✅ approved | Artwork detail page (viewer, zoom), artist profiles, Explore page, **search panel, filters & sorting** on Explore and category pages, **mobile 1/2-per-row toggle** (§4b) | browse, search and filter like a real customer |
-| **6** | Sell Your Artwork landing page | review the artist pitch |
+| **6** ✅ approved | Sell Your Artwork landing page (D24–D27) | review the artist pitch |
 | **7** (project connected early) | Supabase: database, login, roles, security rules, seed data; replace sample data; **real full-text search** | log in; real data and search |
 | **8** | Artist dashboard: registration, shop, upload artwork & images | act as an artist |
 | **9** | Admin panel: approvals, listing review, commission settings | act as admin |
@@ -330,6 +330,10 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | D21 | Category structure | Stage 5 follow-up | **decided:** six main categories: Paintings, Sketches, Manga & Anime, Truck Art (own studio + shop, current design kept), Sculpture & Figures, Handmade Crafts (new handcrafted look). Woodwork is no longer a main category: it becomes a craft type inside Handmade Crafts, filterable and searchable |
 | D22 | Homepage category chapter | Stage 5 follow-up | **decided:** "Six creative worlds" editorial chapter replaces the six-tile grid (§4a); all other approved homepage sections unchanged |
 | D23 | Desktop category menu | Stage 5 follow-up | **decided:** one "Categories" dropdown with all six worlds (thumbnails + "View all artwork") replaces the separate category links in the desktop menu (§4c) |
+| D24 | Fees shown on the Sell page | Stage 6 | **decided:** 5% commission per completed sale; no joining, monthly or listing fees; shipping separate (Rs 10,000 → Rs 500 commission, Rs 9,500 to the artist). Rate read from one setting (later `platform_settings`), never hard-coded in the page |
+| D25 | "Become an Artist" before accounts exist | Stage 6 | **decided:** shows a "Registration opens soon" note; nothing is collected until Stage 7–8 |
+| D26 | Sell page extras | Stage 6 | **decided:** earnings calculator, "What we check" (verification) section, COD explained for artists |
+| D27 | Sell page mood | Stage 6 | **decided:** "Artist's atelier": saffron & indigo washes and a brushstroke headline; calm paper sections for the facts (fees, FAQ); colour and calm alternate |
 
 ### Things to be aware of (not decisions yet)
 - **COD commission risk:** with COD, cash goes to the artist, so the platform must collect commission afterwards. A clear rule for overdue balances (D8) protects the business.

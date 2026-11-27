@@ -134,6 +134,15 @@
     radial-gradient(35% 45% at 70% 10%, rgb(233 162 59 / 0.35), transparent 70%),
     #e6eedb;
 }
+/* Artist's atelier (Sell page, D27): saffron light pouring in from one side,
+   Ajrak indigo pooled in the other, a breath of rose between. */
+@utility wash-atelier {
+  background:
+    radial-gradient(60% 80% at 6% 14%, rgb(233 162 59 / 0.75), transparent 62%),
+    radial-gradient(55% 75% at 96% 70%, rgb(36 48 106 / 0.42), transparent 66%),
+    radial-gradient(40% 50% at 70% 4%, rgb(212 96 122 / 0.3), transparent 70%),
+    #f3e7d6;
+}
 @utility wash-truck-night {
   color: var(--color-paper);
   background:

@@ -48,6 +48,7 @@ const washes = [
   { cls: "wash-multan-tile", name: "Multan Tile", use: "Explore, categories" },
   { cls: "wash-henna-clay", name: "Henna & Clay", use: "Crafts, artist stories" },
   { cls: "wash-pista-garden", name: "Pista Garden", use: "Custom artwork, sell page" },
+  { cls: "wash-atelier", name: "Artist's Atelier", use: "Sell page hero (saffron + indigo)" },
   { cls: "wash-truck-night", name: "Truck-art Night", use: "Closing sections, footer", dark: true },
 ];
 
