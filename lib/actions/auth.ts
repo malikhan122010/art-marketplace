@@ -3,6 +3,8 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser, safeNext } from "@/lib/auth";
+import { isLeakedPassword } from "@/lib/leaked-password";
+import { missingRules } from "@/lib/password";
 import { createClient } from "@/lib/supabase/server";
 import {
   fieldErrors,
@@ -34,6 +36,9 @@ async function siteOrigin(): Promise<string> {
 
 const text = (fd: FormData, key: string) => String(fd.get(key) ?? "");
 
+const LEAKED =
+  "This password has appeared in a data leak, so it isn't safe to use. Please choose a different one.";
+
 export async function signUp(
   _prev: FormState,
   fd: FormData,
@@ -48,6 +53,8 @@ export async function signUp(
     password: text(fd, "password"),
   });
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
+  if (await isLeakedPassword(parsed.data.password))
+    return { errors: { password: LEAKED }, values };
 
   const next = safeNext(fd.get("next"));
   const supabase = await createClient();
@@ -141,6 +148,18 @@ export async function setNewPassword(
     return {
       message: "This reset link has expired. Please ask for a new one.",
     };
+  const personal = [
+    String(data.user.user_metadata?.full_name ?? ""),
+    data.user.email ?? "",
+  ];
+  if (missingRules(parsed.data.password, personal))
+    return {
+      errors: {
+        password: "Please don't use your name or email in your password.",
+      },
+    };
+  if (await isLeakedPassword(parsed.data.password))
+    return { errors: { password: LEAKED } };
   const { error } = await supabase.auth.updateUser({
     password: parsed.data.password,
   });

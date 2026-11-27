@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { missingRules } from "@/lib/password";
 
 /*
   Form rules for accounts, checked on the SERVER (never trust the browser).
@@ -18,14 +19,15 @@ const email = z
   .toLowerCase()
   .email("Please enter a valid email address.")
   .max(254);
+/* Must be "strong" (lib/password.ts, D33). The name/email rule and the
+   leaked-password check are added where those are known (below / actions). */
 const password = z
   .string()
-  .min(8, "Use at least 8 characters.")
   .max(72, "Please use 72 characters or fewer.")
-  .refine(
-    (p) => /[A-Za-z]/.test(p) && /\d/.test(p),
-    "Use at least one letter and one number.",
-  );
+  .superRefine((p, ctx) => {
+    const missing = missingRules(p);
+    if (missing) ctx.addIssue({ code: "custom", message: missing });
+  });
 const fullName = z
   .string()
   .trim()
@@ -46,7 +48,18 @@ const phone = z
     return n;
   });
 
-export const signUpSchema = z.object({ fullName, email, phone, password });
+export const signUpSchema = z
+  .object({ fullName, email, phone, password })
+  .superRefine((v, ctx) => {
+    // checked here because only now do we know the name and email
+    const missing = missingRules(v.password, [v.fullName, v.email]);
+    if (missing && !missingRules(v.password))
+      ctx.addIssue({
+        code: "custom",
+        path: ["password"],
+        message: "Please don't use your name or email in your password.",
+      });
+  });
 export const logInSchema = z.object({
   email,
   password: z.string().min(1, "Please enter your password.").max(72),

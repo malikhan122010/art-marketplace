@@ -296,7 +296,7 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | **4** ✅ approved | Category studio pages (5 themes + others) | walk between studios |
 | **5** ✅ approved | Artwork detail page (viewer, zoom), artist profiles, Explore page, **search panel, filters & sorting** on Explore and category pages, **mobile 1/2-per-row toggle** (§4b) | browse, search and filter like a real customer |
 | **6** ✅ approved | Sell Your Artwork landing page (D24–D27) | review the artist pitch |
-| **7** (project connected early) | Supabase in four steps (D28–D31): **7a** catalogue tables + RLS + sample seed, `lib/data` reads Supabase; **7b** real full-text search; **7c** accounts (email + Google), roles, locked `/dashboard` and `/admin`; **7d** security tests | log in; real data and search |
+| **7** ✅ built (awaiting review) | Supabase in four steps (D28–D31): **7a** catalogue tables + RLS + sample seed, `lib/data` reads Supabase; **7b** real full-text search; **7c** accounts (email + Google), roles, locked `/dashboard` and `/admin`; **7d** security tests | log in; real data and search |
 | **8** | Artist dashboard: registration, shop, upload artwork & images | act as an artist |
 | **9** | Admin panel: approvals, listing review, commission settings | act as admin |
 | **10** | Cart, checkout with COD **and online payment** (gateway test mode), order management, commission ledger | place and fulfil test orders both ways |
@@ -341,6 +341,8 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | D29 | Applying database changes | Stage 7 | **decided:** Supabase CLI; the owner logs in once in their own terminal, migrations live in `supabase/migrations/` |
 | D30 | Starting data | Stage 7 | **decided:** load the current sample artists and artworks, flagged `is_sample`, removable with one command before launch |
 | D31 | First admin | Stage 7 | **decided:** the owner's own account, given the admin role by a database command; no way to become admin from the website |
+| D32 | Security review (7d) | Stage 7 | **done:** Supabase advisor clean except Supabase leaked-password protection (Pro plan only; replaced by our own check, D33); rule helpers moved to a private schema; one RLS policy per table/action; safety headers added (full CSP at Stage 13); no secrets in code or history |
+| D33 | Password rules | Stage 7 | **decided:** passwords must be **strong**: 10+ characters with a capital, a small letter, a number and a symbol, not containing the person's name or email, and not in known data leaks (free Have I Been Pwned k-anonymity check on our server: only 5 characters of a SHA-1 hash are sent). Live weak/medium/strong meter on sign-up and new-password forms (`lib/password.ts`, `lib/leaked-password.ts`) |
 
 ### Things to be aware of (not decisions yet)
 - **COD commission risk:** with COD, cash goes to the artist, so the platform must collect commission afterwards. A clear rule for overdue balances (D8) protects the business.

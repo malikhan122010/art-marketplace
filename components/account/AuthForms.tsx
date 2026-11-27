@@ -12,6 +12,7 @@ import {
 import type { FormState } from "@/lib/validation/auth";
 import { Field, FormMessage, OrDivider, SubmitButton } from "./FormBits";
 import { GoogleButton } from "./GoogleButton";
+import { PasswordWithMeter } from "./PasswordMeter";
 
 /*
   The account forms. Each one sends its fields to a server action
@@ -122,14 +123,10 @@ export function SignUpForm() {
           error={state.errors?.phone}
           hint="For delivery updates. We'll confirm it by SMS at your first Cash on Delivery order."
         />
-        <Field
+        <PasswordWithMeter
           label="Password"
           name="password"
-          type="password"
-          autoComplete="new-password"
-          required
           error={state.errors?.password}
-          hint="At least 8 characters, with a letter and a number."
         />
         <SubmitButton pendingText="Creating your account…">
           Create account
@@ -183,14 +180,10 @@ export function NewPasswordForm() {
   return (
     <form action={action} className="grid gap-5" noValidate>
       <FormMessage>{state.message}</FormMessage>
-      <Field
+      <PasswordWithMeter
         label="New password"
         name="password"
-        type="password"
-        autoComplete="new-password"
-        required
         error={state.errors?.password}
-        hint="At least 8 characters, with a letter and a number."
       />
       <Field
         label="Type it again"
