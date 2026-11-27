@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { Minus, Plus } from "lucide-react";
-import { commissionOn, formatRate } from "@/lib/data/settings";
+import { commissionOn, formatRate } from "@/lib/commission";
 import { formatPKR } from "@/lib/money";
 import { cn } from "@/lib/cn";
 

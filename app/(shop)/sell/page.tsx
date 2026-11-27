@@ -33,11 +33,8 @@ import {
   sellFaqs,
   sellSteps,
 } from "@/lib/data/sell-content";
-import {
-  commissionOn,
-  formatRate,
-  getPlatformSettings,
-} from "@/lib/data/settings";
+import { commissionOn, formatRate } from "@/lib/commission";
+import { getPlatformSettings } from "@/lib/data/settings";
 import { formatPKR } from "@/lib/money";
 
 export const metadata: Metadata = {

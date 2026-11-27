@@ -1,45 +1,258 @@
-import type { Artwork, ArtistProfile, ArtistStory, ArtworkDetail, Category, Review } from "@/lib/types";
-import { sampleArtworks } from "./sample-artworks";
-import { sampleArtistStories, sampleCategories } from "./sample-content";
-import { sampleArtists, sampleArtworkDetails, sampleReviews } from "./sample-details";
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { createPublicClient } from "@/lib/supabase/public";
+import type {
+  Artwork,
+  ArtworkDetail,
+  ArtworkKind,
+  ArtistProfile,
+  ArtistStory,
+  Category,
+  CategorySlug,
+  CraftType,
+  MatTone,
+  Review,
+} from "@/lib/types";
 
 /*
-  The ONE place pages get data from.
-  Today: sample data. Stage 7: these functions will query Supabase instead,
-  and no page needs to change.
+  The ONE place pages get gallery data from (Stage 7a: Supabase).
+  Function names and shapes are unchanged from the sample-data version, so no
+  page had to change.
+
+  How it stays fast: loadCatalog() reads the public catalogue once and is
+  cached ("use cache", tagged "catalog"), so gallery pages are built ahead of
+  time. When an admin publishes or edits something (Stage 9), we refresh the
+  "catalog" tag and the pages rebuild with the new data.
+  The database rules (RLS) mean this only ever sees published work by
+  approved artists.
+
+  Later, when the gallery holds thousands of pieces, the heavy lists (Explore,
+  search) move to paged database queries (Stage 7b onwards).
 */
 
-const byId = (id: string) => sampleArtworks.find((a) => a.id === id);
+type Detailed = Artwork & { detail: ArtworkDetail; createdAt: string };
+
+interface Catalog {
+  artworks: Detailed[];
+  categories: Category[];
+  artists: ArtistProfile[];
+  stories: ArtistStory[];
+  reviews: Review[];
+}
+
+const CATEGORY_FIELDS =
+  "slug, name, blurb, studio, headline, intro, notes, story, highlights, sort_order, cover_artwork_id";
+const ARTIST_FIELDS =
+  "id, slug, name, city, discipline, bio, years_practising, custom_orders, commission_time, joined, story_quote, story, story_rank, featured_artwork_id, created_at";
+const ARTWORK_FIELDS =
+  "id, slug, title, category_slug, craft, medium, dimensions, price_pkr, mat, palette, kind, is_original, cod_available, custom_orders, year, description, process, materials, quantity, shipping_fee_pkr, dispatch_days, framing, listed_at, featured_rank, trending_rank, created_at, artist:artist_profiles!artworks_artist_id_fkey!inner(slug, name, city), images:artwork_images(src, width, height, alt, kind, sort_order)";
+
+function fail(what: string, error: { message: string } | null): never {
+  throw new Error(
+    `Could not load ${what} from the database: ${error?.message ?? "unknown error"}`,
+  );
+}
+
+async function loadCatalog(): Promise<Catalog> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("hours");
+
+  const db = createPublicClient();
+  const [cats, artistRows, works, reviewRows] = await Promise.all([
+    db.from("categories").select(CATEGORY_FIELDS).order("sort_order"),
+    db.from("artist_profiles").select(ARTIST_FIELDS).order("created_at"),
+    db.from("artworks").select(ARTWORK_FIELDS).order("created_at"),
+    db
+      .from("reviews")
+      .select("artwork_id, author_name, city, rating, text, reviewed_on")
+      .order("reviewed_on"),
+  ]);
+  if (cats.error) fail("categories", cats.error);
+  if (artistRows.error) fail("artists", artistRows.error);
+  if (works.error) fail("artworks", works.error);
+  if (reviewRows.error) fail("reviews", reviewRows.error);
+
+  const artworks: Detailed[] = works.data.map((w) => {
+    const artist = Array.isArray(w.artist) ? w.artist[0] : w.artist;
+    const images = [...(w.images ?? [])].sort(
+      (a, b) => a.sort_order - b.sort_order,
+    );
+    const main = images.find((i) => i.kind === "main") ?? images[0];
+    return {
+      id: w.id,
+      slug: w.slug,
+      title: w.title,
+      artist: { name: artist.name, slug: artist.slug, city: artist.city },
+      category: w.category_slug as CategorySlug,
+      pricePKR: w.price_pkr,
+      medium: w.medium,
+      dimensions: w.dimensions,
+      image: main
+        ? {
+            src: main.src,
+            width: main.width,
+            height: main.height,
+            alt: main.alt,
+          }
+        : {
+            src: "/samples/dawn-over-hunza.svg",
+            width: 1200,
+            height: 1500,
+            alt: "",
+          },
+      mat: w.mat as MatTone,
+      palette: w.palette ?? [],
+      isOriginal: w.is_original,
+      codAvailable: w.cod_available,
+      customOrders: w.custom_orders,
+      listedAt: w.listed_at ?? w.created_at.slice(0, 10),
+      ...(w.craft ? { craft: w.craft as CraftType } : {}),
+      featuredRank: w.featured_rank,
+      trendingRank: w.trending_rank,
+      createdAt: w.created_at,
+      detail: {
+        kind: w.kind as ArtworkKind,
+        year: w.year ?? new Date(w.created_at).getFullYear(),
+        description: w.description,
+        process: w.process,
+        materials: w.materials ?? [],
+        quantity: w.quantity,
+        shippingFeePKR: w.shipping_fee_pkr,
+        dispatchDays: w.dispatch_days,
+        ...(w.framing ? { framing: w.framing } : {}),
+      },
+    } as Detailed & {
+      featuredRank: number | null;
+      trendingRank: number | null;
+    };
+  });
+  const slugById = new Map(artworks.map((a) => [a.id, a.slug]));
+
+  const categories: Category[] = cats.data.map((c) => ({
+    slug: c.slug as CategorySlug,
+    name: c.name,
+    blurb: c.blurb,
+    studio: c.studio as CategorySlug,
+    coverArtworkId: c.cover_artwork_id ?? "",
+    headline: c.headline,
+    intro: c.intro,
+    notes: (c.notes ?? []) as Category["notes"],
+    story: c.story,
+    highlights: c.highlights ?? [],
+  }));
+
+  const artists: ArtistProfile[] = artistRows.data.map((p) => ({
+    slug: p.slug,
+    name: p.name,
+    city: p.city,
+    discipline: p.discipline,
+    bio: p.bio,
+    yearsPractising: p.years_practising,
+    customOrders: p.custom_orders,
+    ...(p.commission_time ? { commissionTime: p.commission_time } : {}),
+    joined: p.joined,
+  }));
+
+  const stories: ArtistStory[] = artistRows.data
+    .filter(
+      (p) =>
+        p.story_rank !== null &&
+        p.story &&
+        p.featured_artwork_id &&
+        slugById.has(p.featured_artwork_id),
+    )
+    .sort((a, b) => (a.story_rank ?? 0) - (b.story_rank ?? 0))
+    .map((p) => ({
+      slug: p.slug,
+      name: p.name,
+      city: p.city,
+      discipline: p.discipline,
+      quote: p.story_quote ?? "",
+      story: p.story ?? "",
+      featuredArtworkId: p.featured_artwork_id!,
+      yearsPractising: p.years_practising,
+    }));
+
+  const reviews: Review[] = reviewRows.data.map((r) => ({
+    artworkId: r.artwork_id,
+    name: r.author_name,
+    city: r.city ?? "",
+    rating: r.rating,
+    text: r.text,
+    date: r.reviewed_on,
+  }));
+
+  return { artworks, categories, artists, stories, reviews };
+}
+
+/** The public Artwork shape (without the extra detail fields). */
+function toArtwork(a: Detailed): Artwork {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { detail, createdAt, featuredRank, trendingRank, ...artwork } =
+    a as Detailed & {
+      featuredRank: number | null;
+      trendingRank: number | null;
+    };
+  return artwork;
+}
+
+function ranked(
+  list: Detailed[],
+  key: "featuredRank" | "trendingRank",
+): Artwork[] {
+  return list
+    .map((a) => ({
+      a,
+      r: (a as unknown as Record<string, number | null>)[key],
+    }))
+    .filter((x): x is { a: Detailed; r: number } => typeof x.r === "number")
+    .sort((x, y) => x.r - y.r)
+    .map((x) => toArtwork(x.a));
+}
 
 export async function getArtworks(): Promise<Artwork[]> {
-  return sampleArtworks;
+  return (await loadCatalog()).artworks.map(toArtwork);
 }
 
-export async function getArtworkBySlug(slug: string): Promise<Artwork | undefined> {
-  return sampleArtworks.find((a) => a.slug === slug);
+export async function getArtworkBySlug(
+  slug: string,
+): Promise<Artwork | undefined> {
+  const a = (await loadCatalog()).artworks.find((w) => w.slug === slug);
+  return a && toArtwork(a);
 }
 
-/** Hand-picked by the curators (later: an admin "featured" flag). */
+/** Hand-picked by the curators (featured_rank, set by an admin). */
 export async function getFeaturedArtworks(): Promise<Artwork[]> {
-  return ["a1", "a4", "a10"].map(byId).filter((a): a is Artwork => !!a);
+  return ranked((await loadCatalog()).artworks, "featuredRank");
 }
 
-/** Most viewed/wishlisted this week (later: real analytics). */
+/** The "Trending" row (trending_rank; later: real analytics). */
 export async function getTrendingArtworks(): Promise<Artwork[]> {
-  return ["a3", "a6", "a9"].map(byId).filter((a): a is Artwork => !!a);
+  return ranked((await loadCatalog()).artworks, "trendingRank");
 }
 
 /** Newest listings first. */
 export async function getRecentArtworks(limit = 3): Promise<Artwork[]> {
-  return [...sampleArtworks].sort((a, b) => b.listedAt.localeCompare(a.listedAt)).slice(0, limit);
+  const { artworks } = await loadCatalog();
+  return [...artworks]
+    .sort((a, b) => b.listedAt.localeCompare(a.listedAt))
+    .slice(0, limit)
+    .map(toArtwork);
 }
 
-export async function getCategories(): Promise<(Category & { cover: Artwork; count: number })[]> {
-  return sampleCategories.map((c) => ({
-    ...c,
-    cover: byId(c.coverArtworkId)!,
-    count: sampleArtworks.filter((a) => a.category === c.slug).length,
-  }));
+export async function getCategories(): Promise<
+  (Category & { cover: Artwork; count: number })[]
+> {
+  const { categories, artworks } = await loadCatalog();
+  return categories.flatMap((c) => {
+    const inCat = artworks.filter((a) => a.category === c.slug);
+    const cover = artworks.find((a) => a.id === c.coverArtworkId) ?? inCat[0];
+    // a world with nothing on the wall yet is hidden until work arrives
+    return cover
+      ? [{ ...c, cover: toArtwork(cover), count: inCat.length }]
+      : [];
+  });
 }
 
 /** One category with everything its studio page needs. */
@@ -47,16 +260,23 @@ export async function getCategoryBySlug(slug: string) {
   const all = await getCategories();
   const index = all.findIndex((c) => c.slug === slug);
   if (index < 0) return undefined;
+  const { artworks } = await loadCatalog();
   return {
     category: all[index],
-    artworks: sampleArtworks.filter((a) => a.category === slug),
+    artworks: artworks.filter((a) => a.category === slug).map(toArtwork),
     /** the next studio along, for "Continue to the next studio" */
     next: all[(index + 1) % all.length],
   };
 }
 
-export async function getArtistStories(): Promise<(ArtistStory & { artwork: Artwork })[]> {
-  return sampleArtistStories.map((s) => ({ ...s, artwork: byId(s.featuredArtworkId)! }));
+export async function getArtistStories(): Promise<
+  (ArtistStory & { artwork: Artwork })[]
+> {
+  const { stories, artworks } = await loadCatalog();
+  return stories.map((s) => ({
+    ...s,
+    artwork: toArtwork(artworks.find((a) => a.id === s.featuredArtworkId)!),
+  }));
 }
 
 /** Everything the artwork page needs: the piece, its details, artist, reviews and related work. */
@@ -71,28 +291,43 @@ export async function getArtworkPage(slug: string): Promise<
     }
   | undefined
 > {
-  const artwork = sampleArtworks.find((a) => a.slug === slug);
-  if (!artwork) return undefined;
-  const artist = sampleArtists.find((p) => p.slug === artwork.artist.slug)!;
+  const { artworks, artists, reviews, categories } = await loadCatalog();
+  const piece = artworks.find((a) => a.slug === slug);
+  if (!piece) return undefined;
+  const artist = artists.find((p) => p.slug === piece.artist.slug)!;
   // Related: same artist first, then same category, then anything else; never the piece itself
-  const others = sampleArtworks.filter((a) => a.id !== artwork.id);
+  const others = artworks.filter((a) => a.id !== piece.id);
   const related = [
-    ...others.filter((a) => a.artist.slug === artwork.artist.slug),
-    ...others.filter((a) => a.artist.slug !== artwork.artist.slug && a.category === artwork.category),
-    ...others.filter((a) => a.artist.slug !== artwork.artist.slug && a.category !== artwork.category),
-  ].slice(0, 3);
+    ...others.filter((a) => a.artist.slug === piece.artist.slug),
+    ...others.filter(
+      (a) =>
+        a.artist.slug !== piece.artist.slug && a.category === piece.category,
+    ),
+    ...others.filter(
+      (a) =>
+        a.artist.slug !== piece.artist.slug && a.category !== piece.category,
+    ),
+  ]
+    .slice(0, 3)
+    .map(toArtwork);
   return {
-    artwork,
-    detail: sampleArtworkDetails[artwork.id],
+    artwork: toArtwork(piece),
+    detail: piece.detail,
     artist,
-    reviews: sampleReviews.filter((r) => r.artworkId === artwork.id),
+    reviews: reviews.filter((r) => r.artworkId === piece.id),
     related,
-    categoryName: sampleCategories.find((c) => c.slug === artwork.category)!.name,
+    categoryName: categories.find((c) => c.slug === piece.category)?.name ?? "",
   };
 }
 
-export async function getArtists(): Promise<(ArtistProfile & { works: Artwork[] })[]> {
-  return sampleArtists.map((p) => ({ ...p, works: sampleArtworks.filter((a) => a.artist.slug === p.slug) }));
+export async function getArtists(): Promise<
+  (ArtistProfile & { works: Artwork[] })[]
+> {
+  const { artists, artworks } = await loadCatalog();
+  return artists.map((p) => ({
+    ...p,
+    works: artworks.filter((a) => a.artist.slug === p.slug).map(toArtwork),
+  }));
 }
 
 export async function getArtistBySlug(slug: string) {
@@ -101,22 +336,21 @@ export async function getArtistBySlug(slug: string) {
 }
 
 /** The words a piece can be found by, everywhere search is offered (lower case). */
-function searchTextFor(a: Artwork): string {
-  const detail = sampleArtworkDetails[a.id];
-  const artist = sampleArtists.find((p) => p.slug === a.artist.slug);
-  const category = sampleCategories.find((c) => c.slug === a.category);
+function searchTextFor(a: Detailed, catalog: Catalog): string {
+  const artist = catalog.artists.find((p) => p.slug === a.artist.slug);
+  const category = catalog.categories.find((c) => c.slug === a.category);
   return [
     a.title,
     a.artist.name,
     a.artist.city,
     artist?.discipline,
     a.medium,
-    detail.kind,
-    detail.materials.join(" "),
+    a.detail.kind,
+    a.detail.materials.join(" "),
     category?.name,
     category?.blurb,
     a.craft,
-    detail.description,
+    a.detail.description,
   ]
     .filter(Boolean)
     .join(" ")
@@ -125,40 +359,63 @@ function searchTextFor(a: Artwork): string {
 
 /** Artworks with the extra fields browsing, filters and search need. */
 export async function getBrowseItems() {
-  return sampleArtworks.map((a) => ({ ...a, kind: sampleArtworkDetails[a.id].kind, searchText: searchTextFor(a) }));
+  const catalog = await loadCatalog();
+  return catalog.artworks.map((a) => ({
+    ...toArtwork(a),
+    kind: a.detail.kind,
+    searchText: searchTextFor(a, catalog),
+  }));
 }
 export type BrowseItem = Awaited<ReturnType<typeof getBrowseItems>>[number];
 
 /** The choices offered in the filter bar: categories, artists and cities that have work on the wall. */
 export async function getBrowseOptions() {
-  const artistMap = new Map(sampleArtworks.map((a) => [a.artist.slug, a.artist.name]));
+  const { categories, artworks } = await loadCatalog();
+  const artistMap = new Map(
+    artworks.map((a) => [a.artist.slug, a.artist.name]),
+  );
   return {
-    categories: sampleCategories.map((c) => ({ slug: c.slug, name: c.name })),
-    artists: [...artistMap].map(([slug, name]) => ({ slug, name })).sort((a, b) => a.name.localeCompare(b.name)),
-    cities: [...new Set(sampleArtworks.map((a) => a.artist.city))].sort(),
+    categories: categories.map((c) => ({ slug: c.slug, name: c.name })),
+    artists: [...artistMap]
+      .map(([slug, name]) => ({ slug, name }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    cities: [...new Set(artworks.map((a) => a.artist.city))].sort(),
   };
 }
 
 /** A small list the header search panel uses for instant suggestions. */
 export async function getSearchIndex() {
+  const catalog = await loadCatalog();
+  const { artworks, artists, categories } = catalog;
   return {
-    artworks: sampleArtworks.map((a) => ({
+    artworks: artworks.map((a) => ({
       slug: a.slug,
       title: a.title,
       artist: a.artist.name,
       city: a.artist.city,
       medium: a.medium,
       image: a.image.src,
-      searchText: searchTextFor(a),
+      searchText: searchTextFor(a, catalog),
     })),
-    artists: sampleArtists.map((p) => ({ slug: p.slug, name: p.name, discipline: p.discipline, city: p.city })),
-    categories: sampleCategories.map((c) => {
-      const cover = byId(c.coverArtworkId);
+    artists: artists.map((p) => ({
+      slug: p.slug,
+      name: p.name,
+      discipline: p.discipline,
+      city: p.city,
+    })),
+    categories: categories.map((c) => {
+      const cover = artworks.find((a) => a.id === c.coverArtworkId);
       return {
         slug: c.slug,
         name: c.name,
         blurb: c.blurb,
-        cover: cover ? { src: cover.image.src, width: cover.image.width, height: cover.image.height } : undefined,
+        cover: cover
+          ? {
+              src: cover.image.src,
+              width: cover.image.width,
+              height: cover.image.height,
+            }
+          : undefined,
       };
     }),
   };

@@ -255,7 +255,8 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | Artist — approved | publish (each listing still reviewed), manage orders, custom requests, see commission balance |
 | Admin | approve/reject artists and listings, manage settings, ledger, COD records, suspensions |
 
-- Login: Supabase Auth — email + password and/or phone OTP (🟡 DECISION at Stage 7, SMS has a per-message cost).
+- Login (D28): Supabase Auth with **email + password** and **Continue with Google**. Phone number is collected at sign-up and **verified by SMS code only when it matters**: first Cash on Delivery order (Stage 10) and artist application (Stage 8), so SMS costs only come from real buyers and sellers. SMS provider = D6.
+- Becoming a seller (D28): customers sign up simply; the artist application (Stage 8) asks for the extra details: shop name, city, art form, portfolio, verified phone, identity check (D7) and payout details.
 - Protected areas: `/dashboard` (approved/pending artists), `/admin` (admins) — checked on the server **and** enforced by RLS.
 - An artist is also a customer (one account, extra artist profile).
 
@@ -293,7 +294,7 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | **4** ✅ approved | Category studio pages (5 themes + others) | walk between studios |
 | **5** ✅ approved | Artwork detail page (viewer, zoom), artist profiles, Explore page, **search panel, filters & sorting** on Explore and category pages, **mobile 1/2-per-row toggle** (§4b) | browse, search and filter like a real customer |
 | **6** ✅ approved | Sell Your Artwork landing page (D24–D27) | review the artist pitch |
-| **7** (project connected early) | Supabase: database, login, roles, security rules, seed data; replace sample data; **real full-text search** | log in; real data and search |
+| **7** (project connected early) | Supabase in four steps (D28–D31): **7a** catalogue tables + RLS + sample seed, `lib/data` reads Supabase; **7b** real full-text search; **7c** accounts (email + Google), roles, locked `/dashboard` and `/admin`; **7d** security tests | log in; real data and search |
 | **8** | Artist dashboard: registration, shop, upload artwork & images | act as an artist |
 | **9** | Admin panel: approvals, listing review, commission settings | act as admin |
 | **10** | Cart, checkout with COD **and online payment** (gateway test mode), order management, commission ledger | place and fulfil test orders both ways |
@@ -334,6 +335,10 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | D25 | "Become an Artist" before accounts exist | Stage 6 | **decided:** shows a "Registration opens soon" note; nothing is collected until Stage 7–8 |
 | D26 | Sell page extras | Stage 6 | **decided:** earnings calculator, "What we check" (verification) section, COD explained for artists |
 | D27 | Sell page mood | Stage 6 | **decided:** "Artist's atelier": saffron & indigo washes and a brushstroke headline; calm paper sections for the facts (fees, FAQ); colour and calm alternate |
+| D28 | Login and verification | Stage 7 | **decided:** email + password and Google sign-in; phone collected at sign-up, SMS-verified at first COD order and artist application; sellers give extra details in the Stage 8 application (§8) |
+| D29 | Applying database changes | Stage 7 | **decided:** Supabase CLI; the owner logs in once in their own terminal, migrations live in `supabase/migrations/` |
+| D30 | Starting data | Stage 7 | **decided:** load the current sample artists and artworks, flagged `is_sample`, removable with one command before launch |
+| D31 | First admin | Stage 7 | **decided:** the owner's own account, given the admin role by a database command; no way to become admin from the website |
 
 ### Things to be aware of (not decisions yet)
 - **COD commission risk:** with COD, cash goes to the artist, so the platform must collect commission afterwards. A clear rule for overdue balances (D8) protects the business.

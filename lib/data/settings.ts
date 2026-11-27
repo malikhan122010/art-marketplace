@@ -1,8 +1,14 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { createPublicClient } from "@/lib/supabase/public";
+
 /*
-  PLATFORM SETTINGS — values the admin will be able to change without code
-  (BLUEPRINT D24). Until the database arrives (Stage 7) they live here; then
-  this function reads the `platform_settings` table instead. Pages must get
-  the commission rate from here, never type "5%" themselves.
+  PLATFORM SETTINGS — values the admin can change without code (BLUEPRINT D24).
+  Stored in the `platform_settings` table (one row). Pages must get the
+  commission rate from here, never type "5%" themselves (maths helpers live in
+  lib/commission.ts).
+  Cached and tagged "settings": when the admin saves a new rate (Stage 9) we
+  refresh the tag and every page shows the new figure.
 */
 
 export interface PlatformSettings {
@@ -11,15 +17,15 @@ export interface PlatformSettings {
 }
 
 export async function getPlatformSettings(): Promise<PlatformSettings> {
-  return { commissionRate: 0.05 };
-}
-
-/** 0.05 → "5%" */
-export function formatRate(rate: number): string {
-  return `${Math.round(rate * 1000) / 10}%`;
-}
-
-/** Commission on a price in whole rupees (rounded to the nearest rupee). */
-export function commissionOn(pricePKR: number, rate: number): number {
-  return Math.round(pricePKR * rate);
+  "use cache";
+  cacheTag("settings");
+  cacheLife("hours");
+  const { data, error } = await createPublicClient()
+    .from("platform_settings")
+    .select("commission_rate")
+    .eq("id", 1)
+    .single();
+  if (error)
+    throw new Error(`Could not load platform settings: ${error.message}`);
+  return { commissionRate: Number(data.commission_rate) };
 }

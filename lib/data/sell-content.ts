@@ -1,4 +1,4 @@
-import { commissionOn, formatRate } from "@/lib/data/settings";
+import { commissionOn, formatRate } from "@/lib/commission";
 import { formatPKR } from "@/lib/money";
 
 /*
