@@ -14,6 +14,7 @@ import { cn } from "@/lib/cn";
 import { site } from "@/lib/site";
 import { nastaliq } from "./fonts";
 import { MatPicker } from "./MatPicker";
+import { StudioPreview, studioTexture } from "@/components/studio/StudioPreview";
 
 export const metadata: Metadata = {
   title: "Design System",
@@ -51,11 +52,12 @@ const washes = [
 ];
 
 const studios = [
-  { key: "paintings", name: "Paintings", texture: "texture-canvas", feel: "Vibrant colour, canvas weave, brushstroke wipes", art: 0 },
-  { key: "sketches", name: "Sketches", texture: "texture-paper", feel: "Graphite greys, paper grain, pencil-line reveals", art: 1 },
-  { key: "woodwork", name: "Woodwork", texture: "texture-wood", feel: "Walnut & coffee, warm lamplight, carved reveals", art: 3 },
-  { key: "manga", name: "Manga & Anime", texture: "texture-halftone", feel: "Ink and halftone, one hot accent, panel cuts", art: 2 },
-  { key: "sculpture", name: "Sculpture & Figures", texture: "texture-grain", feel: "Neutral stone, studio light, depth", art: 5 },
+  { key: "paintings", name: "Paintings", feel: "An artist's colourful workspace: layered pigment washes, brushstrokes, canvas weave", art: 0 },
+  { key: "sketches", name: "Sketches", feel: "Graphite greys, paper grain, pencil-line reveals", art: 1 },
+  { key: "woodwork", name: "Woodwork", feel: "Walnut & coffee, warm lamplight, carved reveals", art: 3 },
+  { key: "manga", name: "Manga & Anime", feel: "Ink and halftone, one hot accent, panel cuts", art: 2 },
+  { key: "sculpture", name: "Sculpture & Figures", feel: "Sandstone, clay & plaster, one overhead spotlight, work shown on a plinth", art: 5 },
+  { key: "crafts", name: "Handmade Crafts", feel: "Truck-art blue, ornamental border band, painted flowers: celebratory and Pakistani", art: 6 },
 ] as const;
 
 const toc = [
@@ -343,25 +345,25 @@ export default async function StyleguidePage() {
           Entering a category should feel like walking into a different artist&rsquo;s studio. Here are their palettes
           and textures. Each studio&rsquo;s signature animation comes in Stage 4.
         </SectionHeading>
-        <div className="mt-16 grid gap-5 md:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-16 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {studios.map((s, i) => (
             <Reveal key={s.key} delay={i * 0.06}>
               <div
                 data-studio={s.key}
-                className={cn("flex h-full flex-col rounded-[2px] bg-studio-bg p-6 text-studio-ink", s.texture)}
+                className={cn("flex h-full flex-col rounded-[2px] bg-studio-bg p-6 text-studio-ink", studioTexture[s.key])}
               >
                 <p className="text-eyebrow text-studio-muted">Studio</p>
                 <p className="mt-3 font-display text-[1.75rem] leading-[1.05]">{s.name}</p>
                 <span className="mt-4 block h-[3px] w-10 bg-studio-accent" />
                 <div className="mt-6">
-                  <ArtworkFrame
-                    image={artworks[s.art].image}
-                    mat={s.key === "woodwork" ? "charcoal" : artworks[s.art].mat}
+                  <StudioPreview
+                    studio={s.key}
+                    artwork={artworks[s.art]}
                     stageRatio={4 / 5}
-                    sizes="(min-width: 1024px) 18vw, 45vw"
+                    sizes="(min-width: 1024px) 28vw, 45vw"
                   />
                 </div>
-                <p className="mt-5 text-sm leading-snug text-studio-muted">{s.feel}</p>
+                <p className={cn("mt-auto pt-5 text-sm leading-snug text-studio-muted", s.key === "crafts" && "pr-20")}>{s.feel}</p>
               </div>
             </Reveal>
           ))}

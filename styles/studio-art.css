@@ -1,0 +1,90 @@
+/* ==========================================================================
+   COLOURFUL STUDIO SURFACES (Paintings, Handmade Crafts / Truck Art)
+   --------------------------------------------------------------------------
+   These two studios are deliberately the most colourful in the gallery.
+   All decoration lives in the BACKGROUND layers (::before / ::after with
+   z-index -1) and around the edges. Artwork always sits on its neutral mat
+   on top, so no pattern or colour ever touches a piece.
+   ========================================================================== */
+
+:root {
+  --texture-brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 420' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3Cfilter id='b' x='-10%' y='-10%' width='120%' height='120%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.015 0.35' numOctaves='2' seed='3'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='16'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23b)' fill='none' stroke-linecap='round'%3E%3Cpath d='M-30 40 C110 0 230 70 350 22' stroke='%23e9a23b' stroke-width='52' stroke-opacity='.5'/%3E%3Cpath d='M430 -20 C480 50 560 60 650 26' stroke='%231e8c8a' stroke-width='44' stroke-opacity='.42'/%3E%3Cpath d='M-40 392 C90 330 210 410 320 352' stroke='%23d4607a' stroke-width='48' stroke-opacity='.42'/%3E%3Cpath d='M370 440 C450 370 540 400 650 330' stroke='%2324306a' stroke-width='38' stroke-opacity='.32'/%3E%3Cpath d='M590 120 C620 190 600 250 640 300' stroke='%233f9b5b' stroke-width='28' stroke-opacity='.38'/%3E%3Cpath d='M-20 150 C10 200 -4 250 24 300' stroke='%23f07b2c' stroke-width='26' stroke-opacity='.38'/%3E%3C/g%3E%3Cg fill-opacity='.45'%3E%3Ccircle cx='520' cy='96' r='5' fill='%23d4607a'/%3E%3Ccircle cx='540' cy='118' r='3' fill='%23d4607a'/%3E%3Ccircle cx='505' cy='122' r='2' fill='%23d4607a'/%3E%3Ccircle cx='70' cy='300' r='4.5' fill='%231e8c8a'/%3E%3Ccircle cx='92' cy='318' r='2.5' fill='%231e8c8a'/%3E%3Ccircle cx='58' cy='326' r='2' fill='%231e8c8a'/%3E%3Ccircle cx='300' cy='402' r='3' fill='%23e9a23b'/%3E%3Ccircle cx='560' cy='300' r='3.5' fill='%23f07b2c'/%3E%3C/g%3E%3C/svg%3E");
+  --texture-bristle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .4' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 -.18'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23s)'/%3E%3C/svg%3E");
+  --motif-truck-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg opacity='.2'%3E%3Cg transform='translate(32 32)'%3E%3Cellipse rx='3.6' ry='8' fill='%23ff5c93'/%3E%3Cellipse rx='3.6' ry='8' fill='%23ff5c93' transform='rotate(60)'/%3E%3Cellipse rx='3.6' ry='8' fill='%23ff5c93' transform='rotate(120)'/%3E%3Ccircle r='3.2' fill='%23ffd23f'/%3E%3C/g%3E%3Ccircle cx='0' cy='0' r='2.4' fill='%232ee0c9'/%3E%3Ccircle cx='64' cy='0' r='2.4' fill='%232ee0c9'/%3E%3Ccircle cx='0' cy='64' r='2.4' fill='%232ee0c9'/%3E%3Ccircle cx='64' cy='64' r='2.4' fill='%232ee0c9'/%3E%3C/g%3E%3C/svg%3E");
+  --motif-truck-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='%23d7261e'/%3E%3Cpath d='M0 0 L9 0 L0 9Z M40 0 L31 0 L40 9Z M0 40 L9 40 L0 31Z M40 40 L31 40 L40 31Z' fill='%232bb24c'/%3E%3Ccircle cx='20' cy='20' r='11' fill='%23ffd23f'/%3E%3Ccircle cx='20' cy='20' r='6.5' fill='%231fb5ad'/%3E%3Ccircle cx='20' cy='20' r='2.4' fill='%23fff6e2'/%3E%3Ccircle cx='20' cy='2.5' r='1.6' fill='%23ff8fb5'/%3E%3Ccircle cx='20' cy='37.5' r='1.6' fill='%23ff8fb5'/%3E%3C/svg%3E");
+  --motif-truck-flourish: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cg fill='%232bb24c'%3E%3Cpath d='M70 120 C40 110 26 86 30 60 C48 72 62 92 70 120Z'/%3E%3Cpath d='M78 118 C104 112 122 92 124 66 C104 74 88 92 78 118Z'/%3E%3Cpath d='M74 124 C70 96 76 70 92 48 C96 76 90 100 74 124Z' fill='%231f9a40'/%3E%3C/g%3E%3Cg transform='translate(44 52)'%3E%3Cg fill='%23ff5c93'%3E%3Cellipse rx='7' ry='16'/%3E%3Cellipse rx='7' ry='16' transform='rotate(60)'/%3E%3Cellipse rx='7' ry='16' transform='rotate(120)'/%3E%3C/g%3E%3Ccircle r='7' fill='%23ffd23f'/%3E%3Ccircle r='3' fill='%23d7261e'/%3E%3C/g%3E%3Cg transform='translate(98 42) scale(.8)'%3E%3Cg fill='%23f07b2c'%3E%3Cellipse rx='7' ry='16'/%3E%3Cellipse rx='7' ry='16' transform='rotate(45)'/%3E%3Cellipse rx='7' ry='16' transform='rotate(90)'/%3E%3Cellipse rx='7' ry='16' transform='rotate(135)'/%3E%3C/g%3E%3Ccircle r='7' fill='%23ffd23f'/%3E%3Ccircle r='3' fill='%231fb5ad'/%3E%3C/g%3E%3Cg transform='translate(78 92) scale(.65)'%3E%3Cg fill='%23d7261e'%3E%3Cellipse rx='7' ry='16'/%3E%3Cellipse rx='7' ry='16' transform='rotate(60)'/%3E%3Cellipse rx='7' ry='16' transform='rotate(120)'/%3E%3C/g%3E%3Ccircle r='7' fill='%23fff6e2'/%3E%3Ccircle r='3' fill='%23ff5c93'/%3E%3C/g%3E%3Ccircle cx='22' cy='96' r='3' fill='%23ffd23f'/%3E%3Ccircle cx='120' cy='96' r='3' fill='%232ee0c9'/%3E%3Ccircle cx='64' cy='20' r='2.5' fill='%232ee0c9'/%3E%3C/svg%3E");
+}
+
+@layer components {
+  /* Paints the studio's layered colour washes (set in styles/studios.css) */
+  .bg-studio-art {
+    background-image: var(--studio-bg-image, none);
+  }
+
+  /* PAINTINGS: sweeping brushstrokes in the corners, bristle marks and a
+     woven canvas surface, all behind the content. */
+  .texture-paint {
+    position: relative;
+    isolation: isolate;
+  }
+  .texture-paint::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: var(--texture-brush), var(--texture-canvas);
+    background-size: cover, auto;
+    background-position: center;
+  }
+  .texture-paint::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: var(--texture-bristle), var(--texture-grain);
+    background-size: 600px 300px, 240px 240px;
+    opacity: 0.35;
+    mix-blend-mode: soft-light;
+  }
+
+  /* TRUCK ART: a deep painted-panel ground scattered with tiny flowers,
+     an ornamental border band around the edge (like the borders painted
+     on Pakistani trucks), and a floral bouquet in one corner. */
+  .texture-truckart {
+    position: relative;
+    isolation: isolate;
+  }
+  .texture-truckart::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image:
+      var(--motif-truck-flourish),
+      radial-gradient(60% 45% at 50% 0%, rgb(255 210 63 / 0.16), transparent 70%),
+      var(--motif-truck-pattern);
+    background-repeat: no-repeat, no-repeat, repeat;
+    background-size: var(--flourish-size, 72px) var(--flourish-size, 72px), auto, 64px 64px;
+    background-position: right 14px bottom 14px, center, center;
+  }
+  .texture-truckart::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    padding: 9px;
+    background: var(--motif-truck-band) 0 0 / 18px 18px repeat;
+    /* show the pattern only as a frame around the edge */
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+}

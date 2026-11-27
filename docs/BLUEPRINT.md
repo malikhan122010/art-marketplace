@@ -94,12 +94,13 @@ Each theme = colour variables + background texture + one signature transition + 
 
 | Studio | Palette | Texture | Signature transition |
 |---|---|---|---|
-| Paintings | vibrant accents on canvas off-white | canvas weave | brushstroke wipe |
+| Paintings (D16) | most vibrant studio: saffron, turquoise, rose, indigo, green & orange washes pooled at the edges, light canvas centre; orange-red accent | brushstrokes + bristle marks + canvas weave (`.texture-paint`) | brushstroke wipe |
 | Sketches | black / white / greys | paper grain, graphite | pencil-hatch reveal |
 | Woodwork | walnut, coffee, warm amber light | wood grain | carved-line / grain slide |
 | Manga & Anime | black & white + one hot accent | halftone dots, speed lines | panel-slash cut |
-| Sculptures & Figures | neutral stone/greige | soft studio light gradient | spotlight fade with depth |
-| Crafts, Clay & Resin, Standees, Custom | defined in Stage 4 | — | — |
+| Sculptures & Figures | warm sandstone, clay & plaster, terracotta accent (D15) | carved-stone mottling + one overhead spotlight and vignette; work shown on a plinth with cast shadow | spotlight fade with depth |
+| Handmade Crafts / Truck Art (D16) | truck-panel blue with cream lettering; vivid red, yellow, turquoise, green & pink details; pink accent | scattered painted flowers, ornamental truck-art border band, corner bouquet (`.texture-truckart`) | defined in Stage 4 |
+| Clay & Resin, Standees, Custom | defined in Stage 4 | — | — |
 
 ### 3.4 Artwork display rules
 - Featured / Trending / Recent rows: **3 large artworks side by side on desktop**, 2 on tablet, 1 (swipeable) on mobile.
@@ -266,6 +267,8 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | D12 | Body/interface font | Stage 2 | **decided:** Manrope |
 | D13 | Tint each artwork's surroundings from its own colours | Stage 5 | **decided:** yes (extract palette at upload; monochrome art gets neutral surroundings) |
 | D14 | Overall colour direction | Stage 2 | **confirmed:** varied colour combinations per section, balanced with calm off-white/neutral space; never overly colourful; art prominent and true to colour; excellent readability; premium gallery, not a shop |
+| D15 | Sculpture & Figures identity | Stage 2 | **decided:** sculptor's workshop / exhibition: warm stone, sand & clay tones, overhead studio light with depth, pieces on plinths. Must stay clearly distinct from Sketches (cool grey paper, wall-hung) |
+| D16 | Paintings & Truck Art identity | Stage 2 | **decided:** the two most colourful studios, clearly more colourful than Sketches and Sculpture. Paintings = an artist's colourful workspace (layered washes, brushstrokes). Crafts = Pakistani truck art (border bands, florals, vivid colours), polished not cluttered. Decoration stays in backgrounds and edges, never over artwork |
 
 ### Things to be aware of (not decisions yet)
 - **COD commission risk:** with COD, cash goes to the artist, so the platform must collect commission afterwards. A clear rule for overdue balances (D8) protects the business.

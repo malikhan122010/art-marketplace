@@ -20,12 +20,21 @@
 
 /* Paintings — vibrant colour on canvas */
 [data-studio="paintings"] {
-  --studio-bg: #f6efe2;
-  --studio-surface: #efe3cf;
+  --studio-bg: #f8efe1;          /* primed canvas */
+  --studio-surface: #f1e1c8;
   --studio-ink: #1b1611;
-  --studio-muted: #5a4f42;
-  --studio-accent: var(--color-rose);
-  --studio-mat: #fcf9f3;
+  --studio-muted: #3f352b;       /* darker than usual: stays readable on colour */
+  --studio-accent: #e4572e;      /* cadmium orange-red */
+  --studio-mat: #fdfaf4;
+  /* Layered pigment washes pooled around the edges, like paint on a
+     palette. The centre stays light so the matted artwork reads clearly. */
+  --studio-bg-image:
+    radial-gradient(42% 38% at 4% 8%, rgb(233 162 59 / 0.7), transparent 70%),
+    radial-gradient(38% 34% at 96% 6%, rgb(30 140 138 / 0.55), transparent 70%),
+    radial-gradient(36% 30% at 100% 52%, rgb(63 155 91 / 0.42), transparent 72%),
+    radial-gradient(40% 34% at 0% 62%, rgb(240 123 44 / 0.42), transparent 72%),
+    radial-gradient(44% 36% at 6% 100%, rgb(212 96 122 / 0.6), transparent 70%),
+    radial-gradient(42% 36% at 98% 100%, rgb(36 48 106 / 0.45), transparent 72%);
 }
 
 /* Sketches — graphite, charcoal and paper */
@@ -58,22 +67,30 @@
   --studio-mat: #ffffff;
 }
 
-/* Handmade Crafts — henna, terracotta and truck-art warmth */
+/* Handmade Crafts / Truck Art — the deep blue of a painted truck panel,
+   lit with truck-art reds, yellows, turquoise, greens and pinks.
+   Decoration (border band, flowers) comes from .texture-truckart. */
 [data-studio="crafts"] {
-  --studio-bg: #f1e2d2;
-  --studio-surface: #e8d2bc;
-  --studio-ink: #2a1a12;
-  --studio-muted: #6b4f3f;
-  --studio-accent: var(--color-henna);
+  --studio-bg: #142a78;          /* truck-panel blue */
+  --studio-surface: #1c3690;
+  --studio-ink: #fff6e2;         /* cream lettering */
+  --studio-muted: #f6dfaa;       /* warm gold, readable on blue */
+  --studio-accent: #ff4f8b;      /* truck-art pink */
   --studio-mat: #fbf6ef;
+  --studio-bg-image:
+    radial-gradient(55% 40% at 50% 0%, rgb(31 181 173 / 0.35), transparent 72%),
+    radial-gradient(50% 40% at 0% 100%, rgb(215 38 30 / 0.3), transparent 70%),
+    radial-gradient(45% 38% at 100% 85%, rgb(255 210 63 / 0.22), transparent 70%);
 }
 
-/* Sculptures & Figures — neutral stone, studio light */
+/* Sculptures & Figures — a sculptor's workshop: warm sandstone, clay and
+   plaster under a single overhead spotlight. Deliberately warm and mid-toned
+   so it never reads like the cool, pale paper of Sketches. */
 [data-studio="sculpture"] {
-  --studio-bg: #dcd8d1;
-  --studio-surface: #cfcac2;
-  --studio-ink: #1c1b19;
-  --studio-muted: #55524c;
-  --studio-accent: #8a7a63;
-  --studio-mat: #ece9e4;
+  --studio-bg: #cfb89c;          /* sandstone */
+  --studio-surface: #bfa483;     /* shadowed stone */
+  --studio-ink: #2b1f16;         /* deep umber */
+  --studio-muted: #5f4836;
+  --studio-accent: #a4573a;      /* fired clay / terracotta */
+  --studio-mat: #efe5d6;         /* plaster */
 }
