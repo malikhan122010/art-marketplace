@@ -79,7 +79,7 @@ export const sampleCategories: Category[] = [
   },
   {
     slug: "crafts",
-    name: "Handmade Crafts",
+    name: "Truck Art & Crafts",
     blurb: "Truck art, resin, standees and more",
     studio: "crafts",
     coverArtworkId: "a7",

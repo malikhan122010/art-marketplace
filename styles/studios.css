@@ -49,10 +49,10 @@
 
 /* Woodwork — walnut, coffee, warm lamplight */
 [data-studio="woodwork"] {
-  --studio-bg: #2a1d14;
-  --studio-surface: #3a281b;
+  --studio-bg: #4a3322;          /* walnut, lightened a touch */
+  --studio-surface: #5a3f2b;
   --studio-ink: #f3e6d4;
-  --studio-muted: #c4ab8f;
+  --studio-muted: #dcc5a7;       /* kept readable on the lighter walnut */
   --studio-accent: #e0a458;
   --studio-mat: #efe4d3;
 }
@@ -67,7 +67,7 @@
   --studio-mat: #ffffff;
 }
 
-/* Handmade Crafts / Truck Art — the deep blue of a painted truck panel,
+/* Truck Art & Crafts — the deep blue of a painted truck panel,
    lit with truck-art reds, yellows, turquoise, greens and pinks.
    Decoration (border band, flowers) comes from .texture-truckart. */
 [data-studio="crafts"] {

@@ -1,5 +1,6 @@
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { getSearchIndex } from "@/lib/data/artworks";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 
@@ -7,10 +8,10 @@ import { Container } from "@/components/ui/Container";
   Shown for any address that doesn't exist yet. During the build stages many
   links (categories, artist pages…) land here until their stage is built.
 */
-export default function NotFound() {
+export default async function NotFound() {
   return (
     <>
-      <Header />
+      <Header searchIndex={await getSearchIndex()} />
       <main id="main" className="wash-multan-tile texture-grain -mt-18 pt-18">
         <Container className="flex min-h-[78dvh] flex-col items-start justify-center py-24">
           <p className="text-eyebrow text-ink/60">Page not found</p>

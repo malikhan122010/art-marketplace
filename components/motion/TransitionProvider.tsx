@@ -223,6 +223,10 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const variant = options.variant;
   const studio = isStudio(variant) ? variant : undefined;
   const isArtwork = variant === "artwork";
+  const isExplore = variant === "explore";
+  // Other pages: a colourful paint wash (a different one from the leading sheet)
+  const surfaceWash = WASHES[(washIndex + 2) % WASHES.length];
+  const darkSurface = !studio && !isArtwork && !isExplore && surfaceWash === "wash-truck-night";
 
   return (
     <TransitionContext.Provider value={value}>
@@ -246,14 +250,20 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         data-studio={studio}
         className={cn(
           "pointer-events-none invisible fixed inset-y-0 -left-[15vw] z-[71] grid w-[130vw] place-items-center",
-          studio ? cn("bg-studio-bg text-studio-ink", studioTexture[studio]) : isArtwork ? "bg-mat-ivory text-ink" : "texture-grain bg-paper text-ink",
+          studio
+            ? cn("bg-studio-bg text-studio-ink", studioTexture[studio])
+            : isArtwork
+              ? "bg-mat-ivory text-ink"
+              : isExplore
+                ? "explore-sheet texture-grain text-ink"
+                : cn("texture-grain", surfaceWash, darkSurface ? "text-paper" : "text-ink"),
         )}
         style={MASK_B}
       >
-        {studio && <SweepMotif key={runId} studio={studio} />}
+        {(studio || isExplore) && <SweepMotif key={runId} studio={isExplore ? "explore" : studio!} />}
         <div ref={labelRef} className="relative flex flex-col items-center px-6 text-center opacity-0">
-          {(studio || isArtwork) && (
-            <p className="text-eyebrow mb-5 opacity-60">{isArtwork ? "Artwork" : "Entering the studio"}</p>
+          {(studio || isArtwork || isExplore) && (
+            <p className="text-eyebrow mb-5 opacity-60">{isArtwork ? "Artwork" : isExplore ? "All studios" : "Entering the studio"}</p>
           )}
           {options.label && (
             <p className={cn("text-display-xl max-w-4xl text-balance", isArtwork && "italic")}>{options.label}</p>

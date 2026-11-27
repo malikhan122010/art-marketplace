@@ -47,6 +47,11 @@ export function InView({
       el.setAttribute("data-inview", "");
       return;
     }
+    // Returning to a page you've already visited: Next.js shows its kept copy
+    // and runs this effect again. Reset the "played" mark so the entrance
+    // plays again every time the page is shown (one frame apart so the
+    // browser notices the change and animates it).
+    el.removeAttribute("data-inview");
     let done = false;
     const show = () => {
       if (done) return;
@@ -68,10 +73,15 @@ export function InView({
       },
       { threshold, rootMargin: "0px 0px -8% 0px" },
     );
-    io.observe(el);
-    window.addEventListener("scroll", check, { passive: true });
-    check();
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        io.observe(el);
+        window.addEventListener("scroll", check, { passive: true });
+        check();
+      });
+    });
     return () => {
+      cancelAnimationFrame(frame);
       io.disconnect();
       window.removeEventListener("scroll", check);
     };

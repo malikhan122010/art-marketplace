@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { BrowseGrid } from "@/components/browse/BrowseGrid";
 import { ArrowRight } from "lucide-react";
 import { ArtworkRow } from "@/components/artwork/ArtworkRow";
 import { InView, Stagger, StaggerItem } from "@/components/motion/Reveal";
@@ -9,7 +11,7 @@ import { StudioMark } from "@/components/studio/StudioPreview";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { SectionIntro } from "@/components/ui/SectionIntro";
-import { getCategories, getCategoryBySlug } from "@/lib/data/artworks";
+import { getBrowseItems, getBrowseOptions, getCategories, getCategoryBySlug } from "@/lib/data/artworks";
 import { studioTexture } from "@/lib/studios";
 import { cn } from "@/lib/cn";
 
@@ -40,6 +42,8 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
   const data = await getCategoryBySlug(slug);
   if (!data) notFound();
   const { category, artworks, next } = data;
+  const [allItems, options] = await Promise.all([getBrowseItems(), getBrowseOptions()]);
+  const browseItems = allItems.filter((a) => a.category === category.slug);
 
   return (
     <div data-studio={category.studio} className="bg-studio-bg text-studio-ink">
@@ -55,7 +59,10 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
           >
             Every piece is an original, sold directly by the artist who made it.
           </SectionIntro>
-          <ArtworkRow artworks={artworks} />
+          {/* Filters & sorting, already set to this studio (BLUEPRINT §4b) */}
+          <Suspense fallback={<ArtworkRow artworks={artworks} />}>
+            <BrowseGrid items={browseItems} options={options} lockedCategory={category.slug} />
+          </Suspense>
 
           <InView className="rv-fade mt-20 rounded-[2px] border border-current/15 p-8 text-center lg:p-10">
             <p className="font-display text-2xl">More work is arriving</p>

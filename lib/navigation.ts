@@ -16,6 +16,7 @@ export const mainNav: NavItem[] = [
   { label: "Sketches", href: "/category/sketches" },
   { label: "Woodwork", href: "/category/woodwork" },
   { label: "Manga & Anime", href: "/category/manga" },
+  { label: "Truck Art", href: "/category/crafts" },
   { label: "Artists", href: "/artists" },
 ];
 
@@ -31,7 +32,7 @@ export const footerNav: { title: string; links: NavItem[] }[] = [
       { label: "Woodwork", href: "/category/woodwork" },
       { label: "Manga & Anime", href: "/category/manga" },
       { label: "Sculpture & Figures", href: "/category/sculpture" },
-      { label: "Handmade Crafts", href: "/category/crafts" },
+      { label: "Truck Art & Crafts", href: "/category/crafts" },
     ],
   },
   {
@@ -68,5 +69,6 @@ export const footerNav: { title: string; links: NavItem[] }[] = [
     category pages, and the link's label shown in the sweep. */
 export function transitionFor(item: NavItem): { label: string; variant?: string } {
   const m = item.href.match(/^\/category\/([a-z-]+)/);
-  return { label: item.label, variant: m ? m[1] : undefined };
+  const label = item.href === "/category/crafts" ? "Truck Art & Crafts" : item.label;
+  return { label, variant: m ? m[1] : item.href === "/explore" ? "explore" : undefined };
 }

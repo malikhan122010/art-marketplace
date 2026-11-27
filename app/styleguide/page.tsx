@@ -57,7 +57,7 @@ const studios = [
   { key: "woodwork", name: "Woodwork", feel: "Walnut & coffee, warm lamplight, carved reveals", art: 3 },
   { key: "manga", name: "Manga & Anime", feel: "Ink and halftone, one hot accent, panel cuts", art: 2 },
   { key: "sculpture", name: "Sculpture & Figures", feel: "Sandstone, clay & plaster, one overhead spotlight, work shown on a plinth", art: 5 },
-  { key: "crafts", name: "Handmade Crafts", feel: "Truck-art blue, ornamental border band, painted flowers: celebratory and Pakistani", art: 6 },
+  { key: "crafts", name: "Truck Art & Crafts", feel: "Truck-art blue, ornamental border band, painted flowers: celebratory and Pakistani", art: 6 },
 ] as const;
 
 const toc = [

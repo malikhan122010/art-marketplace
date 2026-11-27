@@ -3,6 +3,7 @@ import type { CategorySlug } from "@/lib/types";
 /*
   SweepMotif — the studio's signature drawn on the page-transition sheet
   when you enter that studio (TransitionProvider animates it):
+    explore   → six brushstrokes, one in each studio's colour
     paintings → brushstrokes paint across        (.js-sweep-draw)
     sketches  → pencil hatching draws in         (.js-sweep-draw)
     woodwork  → carved grooves run across        (.js-sweep-grow)
@@ -30,8 +31,20 @@ function Draw({ d, color, width, opacity }: { d: string; color: string; width: n
   );
 }
 
-export function SweepMotif({ studio }: { studio: CategorySlug }) {
+export function SweepMotif({ studio }: { studio: CategorySlug | "explore" }) {
   switch (studio) {
+    // Explore covers every studio: one brushstroke in each studio's colour
+    case "explore":
+      return (
+        <svg className="absolute inset-0 size-full" viewBox="0 0 1000 600" preserveAspectRatio="none">
+          <Draw d="M-40 70 C 260 20, 600 130, 1040 60" color="#e9a23b" width={46} opacity={0.55} />
+          <Draw d="M-40 160 C 300 110, 640 210, 1040 150" color="#d4607a" width={40} opacity={0.45} />
+          <Draw d="M-40 250 C 320 210, 660 300, 1040 240" color="#1e8c8a" width={34} opacity={0.35} />
+          <Draw d="M-40 360 C 280 320, 640 410, 1040 350" color="#24306a" width={34} opacity={0.3} />
+          <Draw d="M-40 450 C 300 410, 660 500, 1040 440" color="#93b37c" width={40} opacity={0.45} />
+          <Draw d="M-40 540 C 260 500, 620 590, 1040 530" color="#b8612f" width={46} opacity={0.45} />
+        </svg>
+      );
     case "paintings":
       return (
         <svg className="absolute inset-0 size-full" viewBox="0 0 1000 600" preserveAspectRatio="none">

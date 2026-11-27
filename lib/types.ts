@@ -78,3 +78,46 @@ export interface ArtistStory {
   featuredArtworkId: string;
   yearsPractising: number;
 }
+
+/** What kind of piece it is (shown on the artwork page, used by filters). */
+export type ArtworkKind = "original" | "print" | "handmade";
+
+/** Everything extra the artwork page shows (later: columns in the artworks table). */
+export interface ArtworkDetail {
+  kind: ArtworkKind;
+  year: number;
+  /** About the piece, in the artist's words */
+  description: string;
+  /** How it was made */
+  process: string;
+  materials: string[];
+  /** How many are available (1 for an original) */
+  quantity: number;
+  /** Flat delivery charge, whole rupees (charged separately from the price) */
+  shippingFeePKR: number;
+  /** Working days for the artist to pack and dispatch */
+  dispatchDays: string;
+  framing?: string;
+}
+
+export interface ArtistProfile {
+  slug: string;
+  name: string;
+  city: string;
+  discipline: string;
+  bio: string;
+  yearsPractising: number;
+  customOrders: boolean;
+  /** Typical commission turnaround, if custom orders are open */
+  commissionTime?: string;
+  joined: string;
+}
+
+export interface Review {
+  artworkId: string;
+  name: string;
+  city: string;
+  rating: number;
+  text: string;
+  date: string;
+}

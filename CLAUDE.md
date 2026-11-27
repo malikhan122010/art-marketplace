@@ -29,6 +29,11 @@ Premium Pakistani art & handmade marketplace. The master plan is **docs/BLUEPRIN
 - Dark studios (woodwork, crafts) start below the header so the dark header text stays readable.
 - The preview pane throttles frames (~1 fps); motion-preview test builds disable GSAP lag smoothing so timings stay real.
 
+## Browsing & detail pages (Stage 5)
+- Artwork page `app/(shop)/artwork/[slug]` (ArtworkViewer: views + portal lightbox zoom; PurchaseActions: bag/buy show a "coming soon" note, wishlist in localStorage). Artists: `/artists`, `/artists/[slug]`.
+- Explore `/explore` and category pages use `components/browse/BrowseGrid.tsx` (inside Suspense, reads/writes filters in the URL via `lib/browse.ts`). Search everywhere matches `searchText` built in `lib/data/artworks.ts`. Header search: `components/layout/SearchPanel.tsx` (index passed from the shop layout).
+- Full-screen layers inside page content (lightbox, filter sheet) must render via createPortal to <body>: animated ancestors (#main, rv reveals) otherwise trap them under the header.
+
 ## The owner
 - A beginner in coding. Explain what you did and why in plain language; define jargon the first time.
 - Build in stages (BLUEPRINT §10). Finish, test and show one stage before starting the next.

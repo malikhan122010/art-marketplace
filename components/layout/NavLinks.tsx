@@ -24,7 +24,7 @@ const linkClass =
 export function NavLinks() {
   const pathname = usePathname();
   return (
-    <ul className="flex items-center gap-5 2xl:gap-7">
+    <ul className="flex items-center gap-3.5 min-[1400px]:gap-5 2xl:gap-7">
       {mainNav.map((item) => {
         const active = isActive(pathname, item.href);
         return (
@@ -48,7 +48,7 @@ export function NavLinks() {
 
 export function NavLinksFallback() {
   return (
-    <ul className="flex items-center gap-5 2xl:gap-7">
+    <ul className="flex items-center gap-3.5 min-[1400px]:gap-5 2xl:gap-7">
       {mainNav.map((item) => (
         <li key={item.href}>
           <TransitionLink href={item.href} transition={transitionFor(item)} className={linkClass}>

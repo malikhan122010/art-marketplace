@@ -1,6 +1,6 @@
 # Project Blueprint — Pakistani Art & Handmade Marketplace
 
-> Status: **v1.7 — Stages 1–4 approved. Now building Stage 5 (artwork pages, artists, Explore with search / filters / sorting, mobile layout toggle).**
+> Status: **v1.8 — Stages 1–4 approved; Stage 5 (artwork pages, artists, Explore, search, filters, sorting, mobile layout toggle) built and waiting for your review.**
 > Brand name: **TBD** (we call it "the Marketplace" until you choose).
 > Decisions marked **🟡 DECISION** need your answer before the stage that depends on them.
 
@@ -89,18 +89,19 @@ docs/  this blueprint and later decision notes
 - **Corners & surfaces:** minimal rounding, hairline borders, no heavy drop shadows — "museum label", not "app card".
 - **Price format:** `Rs 10,000` (PKR, whole rupees).
 
-### 3.3 Category studio themes
+### 3.3 Category studio themes — six creative worlds (D21)
+Six main categories, each a studio with its own look: **Paintings · Sketches · Manga & Anime · Truck Art · Sculpture & Figures · Handmade Crafts**.
 Each theme = colour variables + background texture + one signature transition + its own motion style.
 
 | Studio | Palette | Texture | Signature transition |
 |---|---|---|---|
 | Paintings (D16) | most vibrant studio: saffron, turquoise, rose, indigo, green & orange washes pooled at the edges, light canvas centre; orange-red accent | brushstrokes + bristle marks + canvas weave (`.texture-paint`) | brushstroke wipe |
 | Sketches | black / white / greys | paper grain, graphite | pencil-hatch reveal |
-| Woodwork | walnut, coffee, warm amber light | wood grain | carved-line / grain slide |
 | Manga & Anime | black & white + one hot accent | halftone dots, speed lines | panel-slash cut |
 | Sculptures & Figures | warm sandstone, clay & plaster, terracotta accent (D15) | carved-stone mottling + one overhead spotlight and vignette; work shown on a plinth with cast shadow | spotlight fade with depth |
-| Handmade Crafts / Truck Art (D16) | truck-panel blue with cream lettering; vivid red, yellow, turquoise, green & pink details; pink accent | scattered painted flowers, ornamental truck-art border band, corner bouquet (`.texture-truckart`) | defined in Stage 4 |
-| Clay & Resin, Standees, Custom | defined in Stage 4 | — | — |
+| Truck Art (D16, D21) | **unchanged:** truck-panel blue with cream lettering; vivid red, yellow, turquoise, green & pink details; pink accent | scattered painted flowers, ornamental truck-art border band, corner bouquet (`.texture-truckart`) | truck-art flowers bloom |
+| Handmade Crafts (D21, new look) | warm undyed linen / jute, terracotta, one indigo thread accent; muted, no gold | woven linen texture + a stitched (embroidery-style) dashed border | a stitched thread line sews across |
+| *(retired)* Woodwork | folded into Handmade Crafts as a craft type (D21); its walnut theme is no longer used | — | — |
 
 ### 3.4 Artwork display rules
 - Featured / Trending / Recent rows: **3 large artworks side by side on desktop**, 2 on tablet, 1 (swipeable) on mobile.
@@ -113,9 +114,9 @@ Each theme = colour variables + background texture + one signature transition + 
 
 | Page | Route | Key contents |
 |---|---|---|
-| Home | `/` | opening animation → featured masterpieces → categories → trending → artist stories → custom artwork → recently added → closing + footer |
+| Home | `/` | opening animation → featured masterpieces → **"Six creative worlds" chapter (D22)** → trending → artist stories → custom artwork → recently added → closing + footer |
 | Explore | `/explore` | all artwork, filters (category, price, city, size, availability, custom-order), sort, search |
-| Category studio | `/category/[slug]` | themed hero, curated rows, filterable grid |
+| Category studio (the category's shop) | `/category/[slug]` — paintings, sketches, manga, truck-art, sculpture, crafts | themed hero, search + filters + sorting, product grid, collector's notes, next studio. `/category/woodwork` redirects to `/category/crafts?craft=woodwork` |
 | Artwork detail | `/artwork/[slug]` | hybrid layout from brief §6 (gallery + zoom left, details/actions right; story, process, related, reviews below) |
 | Artists | `/artists`, `/artists/[slug]` | artist directory; artist profile = story, city, works, custom-order info |
 | Sell Your Artwork | `/sell` | 7 sections from brief §7 |
@@ -127,6 +128,37 @@ Each theme = colour variables + background texture + one signature transition + 
 
 ---
 
+## 4a. Homepage "Six creative worlds" chapter (D22)
+
+Replaces only the homepage's old six-tile "Step into the studios" grid; every other approved homepage section stays.
+
+- **Chapter opening:** "Six creative worlds", one line of introduction, and a small index of the six names that jumps to each section.
+- **Six full-width editorial sections, in this order:** 01 Paintings · 02 Sketches · 03 Manga & Anime · 04 Truck Art · 05 Sculpture & Figures · 06 Handmade Crafts.
+- **Each section:** a large artwork shown whole (on its mat, or a plinth for Sculpture) · "0N / 06" · heading · 2–3 sentences on the art form's background and culture · three "you'll find" highlights · an "Explore [Category] →" button.
+- **Layout:** image and text swap sides each section; image first on phones; about 80% of a screen tall on desktop.
+- **Look:** each section uses its studio theme (§3.3). Colourful sections (Paintings, Truck Art) alternate with calmer ones (Sketches, Sculpture). Truck Art keeps its current design exactly.
+- **Motion:** one moment per section as it scrolls in: the studio's signature effect, plus the artwork settling onto its mat.
+- **Explore buttons** go straight to that category's shop (`/category/<slug>`) with that studio's page transition; products there open their product pages (`/artwork/<slug>`).
+
+## 4c. Navigation and product changes for the six worlds (D21)
+
+**Top menu (desktop):** Home · Explore · Paintings · Sketches · Manga & Anime · Truck Art · Crafts · Artists, plus the search, wishlist, bag and account icons and Sell Your Artwork. "Woodwork" leaves the menu and "Crafts" (Handmade Crafts) takes its place. Sculpture & Figures stays out of the desktop bar for space, as before; it's in the phone menu, the footer, the homepage chapter, Explore's category filter and search.
+**Phone menu:** all six worlds in the main list, plus Home, Explore and Artists.
+**Footer "Explore" column:** all six worlds, plus "Woodwork" (opens Handmade Crafts filtered to woodwork).
+**Old address:** `/category/woodwork` keeps working and sends visitors to `/category/crafts?craft=woodwork`.
+
+| Sample piece | Was in | Now in |
+|---|---|---|
+| Peacock of the Grand Trunk Road | Truck Art & Crafts | **Truck Art** |
+| Walnut Jharokha Panel | Woodwork | **Handmade Crafts** (craft type: woodwork) |
+| Shoreline Resin Tray | Truck Art & Crafts | **Handmade Crafts** (resin) |
+| Sky Courier Standee | Truck Art & Crafts | **Handmade Crafts** (paper & cardboard) |
+| *New placeholder:* a hand-painted truck-art tea kettle | — | **Truck Art** (so its shop isn't a single piece) |
+| *New placeholder:* a Multani blue-pottery vase | — | **Handmade Crafts** (pottery) |
+| *New placeholder:* a hand-embroidered cushion panel | — | **Handmade Crafts** (embroidery & textiles) |
+
+All other pieces keep their categories. Sample artists are unchanged (the new placeholders are by existing makers).
+
 ## 4b. Browsing: search, filters, sorting, layout (planned — D17, D18)
 
 **Search (Stage 5, real search in Stage 7)**
@@ -136,6 +168,7 @@ Each theme = colour variables + background texture + one signature transition + 
 **Filters & sorting (Stage 5)**
 - **Explore / Shop page:** a filter bar directly above the artwork.
   - Filters: category, price range, artist, city, artwork type (original / print / handmade / custom-ready), size, availability, Cash on Delivery, custom orders open.
+  - **Craft type** (Handmade Crafts, D21): woodwork, pottery, embroidery & textiles, resin, paper & cardboard. Shown on the Crafts page and on Explore when Crafts is chosen; woodwork stays easy to find ("Woodwork" in search, the footer and the Crafts filter).
   - Sort: newest, price low → high, price high → low, most popular (popular needs real data, Stage 7+).
 - **Category studio pages:** the same bar above "on the wall", already set to that studio, so filters never feel like a different system.
 - Active filters show as removable chips with "Clear all", plus a live result count.
@@ -258,7 +291,7 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | **2** ✅ built | Header, mobile nav, footer, homepage sections with sample artwork | scroll the full homepage (no opening animation yet) |
 | **3** ✅ approved | Homepage opening (brush → splash → reveal) + transition system | experience the opening and page transitions |
 | **4** ✅ approved | Category studio pages (5 themes + others) | walk between studios |
-| **5** | Artwork detail page (viewer, zoom), artist profiles, Explore page, **search panel, filters & sorting** on Explore and category pages, **mobile 1/2-per-row toggle** (§4b) | browse, search and filter like a real customer |
+| **5** ✅ built (awaiting review) | Artwork detail page (viewer, zoom), artist profiles, Explore page, **search panel, filters & sorting** on Explore and category pages, **mobile 1/2-per-row toggle** (§4b) | browse, search and filter like a real customer |
 | **6** | Sell Your Artwork landing page | review the artist pitch |
 | **7** (project connected early) | Supabase: database, login, roles, security rules, seed data; replace sample data; **real full-text search** | log in; real data and search |
 | **8** | Artist dashboard: registration, shop, upload artwork & images | act as an artist |
@@ -293,6 +326,9 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | D17 | Search, filters & sorting | Stage 5 | **decided:** header search (artworks, artists, categories); filter bar + sort on Explore and every category page; mobile "Filter & sort" bottom sheet; filters in the URL (§4b) |
 | D18 | Mobile cards per row | Stage 5 | **decided:** toggle on listing pages, 1 per row by default (large images), optional 2 per row with a shortened label; choice remembered (§4b) |
 | D19 | Home in navigation | done | **decided:** "Home" link first in desktop and mobile navigation; logo still links home |
+| D20 | Truck Art | superseded by D21 | "Handmade Crafts" was briefly renamed "Truck Art & Crafts" |
+| D21 | Category structure | Stage 5 follow-up | **decided:** six main categories: Paintings, Sketches, Manga & Anime, Truck Art (own studio + shop, current design kept), Sculpture & Figures, Handmade Crafts (new handcrafted look). Woodwork is no longer a main category: it becomes a craft type inside Handmade Crafts, filterable and searchable |
+| D22 | Homepage category chapter | Stage 5 follow-up | **decided:** "Six creative worlds" editorial chapter replaces the six-tile grid (§4a); all other approved homepage sections unchanged |
 
 ### Things to be aware of (not decisions yet)
 - **COD commission risk:** with COD, cash goes to the artist, so the platform must collect commission afterwards. A clear rule for overdue balances (D8) protects the business.

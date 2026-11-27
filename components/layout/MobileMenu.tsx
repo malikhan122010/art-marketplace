@@ -17,7 +17,6 @@ import { Logo } from "./Logo";
 const primary = mainNav; // includes Home
 const secondary = [
   { label: "Sculpture & Figures", href: "/category/sculpture" },
-  { label: "Handmade Crafts", href: "/category/crafts" },
   { label: "Custom artwork", href: "/custom" },
 ];
 

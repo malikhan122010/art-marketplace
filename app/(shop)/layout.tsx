@@ -1,11 +1,12 @@
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { getSearchIndex } from "@/lib/data/artworks";
 
 /*
   Layout shared by every customer-facing page (the "(shop)" folder name is a
   route group: it organises files without appearing in the URL).
 */
-export default function ShopLayout({ children }: LayoutProps<"/">) {
+export default async function ShopLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <a
@@ -14,7 +15,7 @@ export default function ShopLayout({ children }: LayoutProps<"/">) {
       >
         Skip to content
       </a>
-      <Header />
+      <Header searchIndex={await getSearchIndex()} />
       <main id="main">{children}</main>
       <Footer />
     </>

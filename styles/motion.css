@@ -345,3 +345,39 @@
 .fill-sweep[class*="bg-saffron"]:hover {
   color: var(--color-ink);
 }
+
+/* ---------- 10. Browsing grid (Stage 5) ---------- */
+/* Cards re-enter one by one whenever the results change (search, filter, sort) */
+.js .browse-item {
+  animation: browse-in 0.8s var(--ease-gallery) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes browse-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.98);
+  }
+}
+
+/* Phones, 2 per row: a compact museum label so it stays readable */
+@media (max-width: 639px) {
+  .browse-grid[data-cols="2"] .card-label {
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-top: 0.85rem;
+  }
+  .browse-grid[data-cols="2"] .card-medium,
+  .browse-grid[data-cols="2"] .view-hint {
+    display: none;
+  }
+  .browse-grid[data-cols="2"] .card-label h3 {
+    font-size: 1.0625rem;
+  }
+  .browse-grid[data-cols="2"] .card-label p {
+    font-size: 0.8125rem;
+  }
+  .browse-grid[data-cols="2"] .card-price {
+    text-align: left;
+    padding-top: 0;
+  }
+}

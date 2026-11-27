@@ -1,7 +1,7 @@
 "use client";
 
 import { TransitionLink } from "@/components/motion/TransitionLink";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { Heart, Menu, Search, ShoppingBag, User } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -9,6 +9,8 @@ import { sellLink } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
+import { SearchPanel } from "./SearchPanel";
+import type { SearchIndex } from "@/lib/data/artworks";
 import { NavLinks, NavLinksFallback } from "./NavLinks";
 
 /*
@@ -47,7 +49,9 @@ function IconLink({
 
 const ICON = { size: 19, strokeWidth: 1.6 } as const;
 
-export function Header() {
+export function Header({ searchIndex }: { searchIndex?: SearchIndex }) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -76,9 +80,15 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-1">
-            <IconLink href="/search" label="Search">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search"
+              aria-haspopup="dialog"
+              className="icon-lift grid size-10 place-items-center rounded-full text-current/80 transition-colors duration-300 hover:bg-ink/[0.06] hover:text-current"
+            >
               <Search {...ICON} />
-            </IconLink>
+            </button>
             <span className="hidden sm:contents">
               <IconLink href="/wishlist" label="Wishlist" pop>
                 <Heart {...ICON} />
@@ -91,7 +101,7 @@ export function Header() {
               <IconLink href="/account" label="Account">
                 <User {...ICON} />
               </IconLink>
-              <Button href={sellLink.href} variant="accent" className="ml-3 h-10! px-5! text-sm!">
+              <Button href={sellLink.href} variant="accent" className="ml-2 h-10! px-4! text-sm! min-[1400px]:ml-3 min-[1400px]:px-5!">
                 {sellLink.label}
               </Button>
             </span>
@@ -110,6 +120,7 @@ export function Header() {
       </header>
 
       <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <SearchPanel open={searchOpen} onClose={closeSearch} index={searchIndex} />
     </>
   );
 }

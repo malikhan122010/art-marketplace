@@ -1,5 +1,5 @@
 /* ==========================================================================
-   COLOURFUL STUDIO SURFACES (Paintings, Handmade Crafts / Truck Art)
+   COLOURFUL STUDIO SURFACES (Paintings, Truck Art & Crafts)
    --------------------------------------------------------------------------
    These two studios are deliberately the most colourful in the gallery.
    All decoration lives in the BACKGROUND layers (::before / ::after with
@@ -87,4 +87,16 @@
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
+}
+
+/* Explore transition sheet: every studio's colour pooled around a light centre */
+.explore-sheet {
+  background:
+    radial-gradient(40% 45% at 6% 12%, rgb(233 162 59 / 0.55), transparent 70%),
+    radial-gradient(38% 42% at 94% 10%, rgb(212 96 122 / 0.45), transparent 70%),
+    radial-gradient(40% 45% at 100% 60%, rgb(30 140 138 / 0.4), transparent 70%),
+    radial-gradient(40% 45% at 0% 70%, rgb(147 179 124 / 0.45), transparent 70%),
+    radial-gradient(42% 45% at 20% 105%, rgb(184 97 47 / 0.4), transparent 70%),
+    radial-gradient(42% 45% at 85% 105%, rgb(36 48 106 / 0.35), transparent 70%),
+    var(--color-paper);
 }
