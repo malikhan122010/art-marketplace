@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 import { usePathname } from "next/navigation";
-import { mainNav } from "@/lib/navigation";
+import { mainNav, transitionFor } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 
 /*
@@ -17,7 +17,9 @@ function isActive(pathname: string, href: string) {
 }
 
 const linkClass =
-  "relative py-2 text-[0.875rem] font-semibold tracking-[0.005em] text-current/75 transition-colors duration-300 hover:text-current";
+  "relative py-2 text-[0.875rem] font-semibold tracking-[0.005em] text-current/75 transition-colors duration-300 hover:text-current " +
+  // an underline glides in from the left on hover
+  "before:absolute before:inset-x-0 before:bottom-1 before:h-px before:origin-left before:scale-x-0 before:bg-current/40 before:transition-transform before:duration-400 before:ease-gallery hover:before:scale-x-100";
 
 export function NavLinks() {
   const pathname = usePathname();
@@ -27,7 +29,7 @@ export function NavLinks() {
         const active = isActive(pathname, item.href);
         return (
           <li key={item.href}>
-            <Link href={item.href} aria-current={active ? "page" : undefined} className={cn(linkClass, active && "text-current")}>
+            <TransitionLink href={item.href} transition={transitionFor(item)} aria-current={active ? "page" : undefined} className={cn(linkClass, active && "text-current")}>
               {item.label}
               <span
                 aria-hidden
@@ -36,7 +38,7 @@ export function NavLinks() {
                   active ? "scale-100 opacity-100" : "scale-0 opacity-0",
                 )}
               />
-            </Link>
+            </TransitionLink>
           </li>
         );
       })}
@@ -49,9 +51,9 @@ export function NavLinksFallback() {
     <ul className="flex items-center gap-7">
       {mainNav.map((item) => (
         <li key={item.href}>
-          <Link href={item.href} className={linkClass}>
+          <TransitionLink href={item.href} transition={transitionFor(item)} className={linkClass}>
             {item.label}
-          </Link>
+          </TransitionLink>
         </li>
       ))}
     </ul>

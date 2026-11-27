@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
@@ -8,8 +8,9 @@ import { cn } from "@/lib/cn";
 */
 export function Logo({ className, onClick }: { className?: string; onClick?: () => void }) {
   return (
-    <Link
+    <TransitionLink
       href="/"
+      transition={{ label: "Home" }}
       onClick={onClick}
       aria-label={`${site.name}, home`}
       className={cn("group inline-flex items-baseline gap-1.5 font-display text-[1.375rem] leading-none tracking-[-0.02em]", className)}
@@ -19,6 +20,6 @@ export function Logo({ className, onClick }: { className?: string; onClick?: () 
         aria-hidden
         className="inline-block size-2 rounded-full bg-saffron transition-transform duration-500 ease-gallery group-hover:scale-150"
       />
-    </Link>
+    </TransitionLink>
   );
 }

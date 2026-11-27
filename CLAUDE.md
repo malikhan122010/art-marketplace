@@ -7,12 +7,21 @@ Premium Pakistani art & handmade marketplace. The master plan is **docs/BLUEPRIN
 ## Environment notes
 - Windows + PowerShell. Node/npm/git may need PATH refreshed in the shell: `$env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")`. Use `npm.cmd` / `npx.cmd`.
 - Next.js 16.4 with `cacheComponents` on. Check `node_modules/next/dist/docs/` before using unfamiliar APIs (e.g. `priority` → `preload`/`fetchPriority` on images).
-- Dev server config: `.claude/launch.json` ("web", port 3000).
+- Dev server config: `.claude/launch.json` ("web", port 3000). Phone on same Wi-Fi: http://192.168.18.107:3000 (`allowedDevOrigins` in next.config.ts).
+- GitHub: private repo https://github.com/malikhan122010/art-marketplace (branch `main`). `gh` CLI is at `C:\Program Files\GitHub CLI\gh.exe`.
+- Supabase: project ref `ikdpnkixszzurcojblwk`, region Mumbai. URL + publishable key in `.env.local` (git-ignored; template in `.env.example`). Clients: `lib/supabase/client.ts` (browser), `lib/supabase/server.ts` (server). Never put the secret/service_role key or DB password in chat or in `NEXT_PUBLIC_*` vars. No tables yet — schema is Stage 7.
 
 ## Design system (Stage 1)
 - Tokens, type scale and paint washes: `app/globals.css`. Textures: `styles/textures.css`. Studio themes (`data-studio="…"`): `styles/studios.css`.
 - Living reference: `/styleguide` page. Update it when tokens/components change.
-- Scroll reveals use `components/motion/Reveal.tsx`; reduced motion is handled in CSS via `[data-reveal]` (not `useReducedMotion`, which caused hydration mismatches).
+
+## Motion (Stage 3) — plan in docs/ANIMATION-PLAN.md
+- Scroll entrances: `<InView>` / `Reveal` / `Stagger` in `components/motion/Reveal.tsx` set `data-inview` once; all movement is CSS in `styles/motion.css` (`.rv`, `.rv-fade`, `.rv-left`, `.rv-pop`, `.rv-art`, `.rv-stagger`, `.rv-draw`). Hidden "before" states only apply under `html.js` (set by an inline script in app/layout.tsx).
+- Page transitions: `TransitionProvider` (root layout) + `TransitionLink` (use instead of next/link for internal links). Two layered sheets + new-page entrance on `#main`. `transition={{ label, variant }}`: variant = studio key (studio colours), "artwork" (ivory mat), or none. Nav links use `transitionFor(item)` from lib/navigation. Links to routes that don't exist yet do a full reload (expected).
+- Other motion pieces: `Words` (word-by-word headings, `.rv-words`), `HoverTilt` (card tilt + mat light, mouse only), `Parallax` / `PaintDrops` (GSAP ScrollTrigger scrub, transform only), `HeroStroke` (waits for `introSignal` from lib/intro.ts). Fresh loads fade `#main` in with CSS (`backwards` fill, opacity only, never transform on #main via CSS).
+- Homepage opening: `components/home/OpeningSequence.tsx` (GSAP). Animate SVG dash offsets with `attr:` (GSAP rounds CSS px). Keep SVG numbers rounded (hydration).
+- Reduced motion: check with `prefersReducedMotion()` from `lib/motion.ts`, never `useReducedMotion`. CSS reduced-motion rules are scoped with `:root:not([data-force-motion])`.
+- This PC has Windows animation effects OFF. Preview motion locally with `?force-motion` (dev, or a test build made with `NEXT_PUBLIC_MOTION_PREVIEW=1`; launch config "prod-test" on port 3100). Hidden browser panes pause animations: test with the pane visible.
 
 ## The owner
 - A beginner in coding. Explain what you did and why in plain language; define jargon the first time.

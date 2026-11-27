@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 import { Suspense, useEffect, useState } from "react";
 import { Heart, Menu, Search, ShoppingBag, User } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -20,15 +20,28 @@ import { NavLinks, NavLinksFallback } from "./NavLinks";
   Smaller screens:   logo · search · bag · menu button (opens MobileMenu)
 */
 
-function IconLink({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
+function IconLink({
+  href,
+  label,
+  children,
+  pop,
+}: {
+  href: string;
+  label: string;
+  children: React.ReactNode;
+  pop?: boolean;
+}) {
   return (
-    <Link
+    <TransitionLink
       href={href}
       aria-label={label}
-      className="grid size-10 place-items-center rounded-full text-current/80 transition-colors duration-300 hover:bg-ink/[0.06] hover:text-current"
+      className={cn(
+        "icon-lift grid size-10 place-items-center rounded-full text-current/80 transition-colors duration-300 hover:bg-ink/[0.06] hover:text-current",
+        pop && "icon-pop",
+      )}
     >
       {children}
-    </Link>
+    </TransitionLink>
   );
 }
 
@@ -49,7 +62,7 @@ export function Header() {
     <>
       <header
         className={cn(
-          "sticky top-0 z-40 h-18 border-b transition-[background-color,border-color,backdrop-filter] duration-500 ease-gallery",
+          "site-header sticky top-0 z-40 h-18 border-b transition-[background-color,border-color,backdrop-filter] duration-500 ease-gallery",
           scrolled ? "border-ink/10 bg-paper/85 backdrop-blur-md" : "border-transparent bg-transparent",
         )}
       >
@@ -67,7 +80,7 @@ export function Header() {
               <Search {...ICON} />
             </IconLink>
             <span className="hidden sm:contents">
-              <IconLink href="/wishlist" label="Wishlist">
+              <IconLink href="/wishlist" label="Wishlist" pop>
                 <Heart {...ICON} />
               </IconLink>
             </span>

@@ -1,6 +1,6 @@
 # Project Blueprint — Pakistani Art & Handmade Marketplace
 
-> Status: **v1.3 — Stages 1–2 built (design system, header/menu/footer, homepage with sample data). Stage 2 waiting for your review.**
+> Status: **v1.5 — Stages 1–3 approved (Stage 3 animations: docs/ANIMATION-PLAN.md). Next: Stage 4, category studio pages.**
 > Brand name: **TBD** (we call it "the Marketplace" until you choose).
 > Decisions marked **🟡 DECISION** need your answer before the stage that depends on them.
 
@@ -235,11 +235,11 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | **0** | Install tools, approve this blueprint, answer decisions | — |
 | **1** ✅ built | Project setup + design system + `/styleguide` page (colours, fonts, buttons, `ArtworkFrame`) | see and approve the visual language |
 | **2** ✅ built | Header, mobile nav, footer, homepage sections with sample artwork | scroll the full homepage (no opening animation yet) |
-| **3** | Homepage opening (brush → splash → reveal) + transition system | experience the opening and page transitions |
+| **3** ✅ approved | Homepage opening (brush → splash → reveal) + transition system | experience the opening and page transitions |
 | **4** | Category studio pages (5 themes + others) | walk between studios |
 | **5** | Artwork detail page (viewer, zoom), artist profiles, Explore + filters | browse like a real customer |
 | **6** | Sell Your Artwork landing page | review the artist pitch |
-| **7** | Supabase: database, login, roles, security rules, seed data; replace sample data | log in; real data on pages |
+| **7** (project connected early) | Supabase: database, login, roles, security rules, seed data; replace sample data | log in; real data on pages |
 | **8** | Artist dashboard: registration, shop, upload artwork & images | act as an artist |
 | **9** | Admin panel: approvals, listing review, commission settings | act as admin |
 | **10** | Cart, checkout with COD **and online payment** (gateway test mode), order management, commission ledger | place and fulfil test orders both ways |

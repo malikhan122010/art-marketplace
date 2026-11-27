@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { ArrowRight, Heart, User, X } from "lucide-react";
-import { mainNav, sellLink } from "@/lib/navigation";
+import { mainNav, sellLink, transitionFor } from "@/lib/navigation";
 import { Logo } from "./Logo";
 
 /*
@@ -102,8 +102,9 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
                     show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
                   }}
                 >
-                  <Link
+                  <TransitionLink
                     href={item.href}
+                    transition={transitionFor(item)}
                     onClick={onClose}
                     className="group flex items-center justify-between border-b border-ink/10 py-3.5 font-display text-[2rem] leading-tight tracking-[-0.02em] sm:text-[2.5rem]"
                   >
@@ -113,7 +114,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
                       strokeWidth={1.5}
                       className="text-ink/30 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-ink"
                     />
-                  </Link>
+                  </TransitionLink>
                 </motion.li>
               ))}
             </ul>
@@ -123,9 +124,9 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
               variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.5 } } }}
             >
               {secondary.map((item) => (
-                <Link key={item.href} href={item.href} onClick={onClose} className="hover:text-ink">
+                <TransitionLink key={item.href} href={item.href} transition={transitionFor(item)} onClick={onClose} className="hover:text-ink">
                   {item.label}
-                </Link>
+                </TransitionLink>
               ))}
             </motion.div>
 
@@ -133,12 +134,12 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
               className="mt-6 flex gap-6 text-[0.9375rem] font-semibold text-ink/70"
               variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.5 } } }}
             >
-              <Link href="/wishlist" onClick={onClose} className="inline-flex items-center gap-2 hover:text-ink">
+              <TransitionLink href="/wishlist" onClick={onClose} className="inline-flex items-center gap-2 hover:text-ink">
                 <Heart size={17} strokeWidth={1.7} /> Wishlist
-              </Link>
-              <Link href="/account" onClick={onClose} className="inline-flex items-center gap-2 hover:text-ink">
+              </TransitionLink>
+              <TransitionLink href="/account" onClick={onClose} className="inline-flex items-center gap-2 hover:text-ink">
                 <User size={17} strokeWidth={1.7} /> Account
-              </Link>
+              </TransitionLink>
             </motion.div>
 
             <motion.div
@@ -148,7 +149,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
                 show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
               }}
             >
-              <Link
+              <TransitionLink
                 href={sellLink.href}
                 onClick={onClose}
                 className="flex items-center justify-between rounded-[2px] bg-ink p-6 text-paper"
@@ -160,7 +161,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
                 <span className="grid size-11 place-items-center rounded-full bg-saffron text-ink">
                   <ArrowRight size={20} strokeWidth={1.8} />
                 </span>
-              </Link>
+              </TransitionLink>
             </motion.div>
           </motion.nav>
         </motion.div>

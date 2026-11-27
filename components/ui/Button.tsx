@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
@@ -22,10 +22,11 @@ const base =
   "disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98] motion-reduce:active:scale-100";
 
 const variants: Record<Variant, string> = {
+  // primary & accent: a colour fill sweeps in from the left on hover
   primary:
-    "rounded-full bg-ink text-paper hover:bg-[#2c2721] shadow-[0_1px_0_rgb(255_255_255/0.08)_inset,0_8px_20px_-10px_rgb(22_19_15/0.6)]",
+    "fill-sweep overflow-hidden rounded-full bg-ink text-paper [--sweep:var(--color-indigo)] shadow-[0_1px_0_rgb(255_255_255/0.08)_inset,0_8px_20px_-10px_rgb(22_19_15/0.6)]",
   accent:
-    "rounded-full bg-saffron text-ink hover:bg-[#f0b155] shadow-[0_8px_22px_-10px_rgb(233_162_59/0.9)]",
+    "fill-sweep overflow-hidden rounded-full bg-saffron text-ink [--sweep:#f6c06a] shadow-[0_8px_22px_-10px_rgb(233_162_59/0.9)]",
   outline:
     "rounded-full border border-current/25 text-current hover:border-current/70 hover:bg-current/[0.04]",
   ghost: "rounded-none px-0! text-current",
@@ -44,7 +45,7 @@ interface CommonProps {
 }
 
 type ButtonProps = CommonProps & Omit<ComponentProps<"button">, "className" | "children"> & { href?: undefined };
-type LinkProps = CommonProps & Omit<ComponentProps<typeof Link>, "className" | "children"> & { href: string };
+type LinkProps = CommonProps & Omit<ComponentProps<typeof TransitionLink>, "className" | "children"> & { href: string };
 
 export function Button(props: ButtonProps | LinkProps) {
   const { variant = "primary", size = "md", className, children, ...rest } = props;
@@ -60,14 +61,14 @@ export function Button(props: ButtonProps | LinkProps) {
         />
       </span>
     ) : (
-      children
+      <span className="relative z-[1] inline-flex items-center gap-2">{children}</span>
     );
 
   if (typeof rest.href === "string") {
     return (
-      <Link className={classes} {...(rest as Omit<LinkProps, keyof CommonProps>)}>
+      <TransitionLink className={classes} {...(rest as Omit<LinkProps, keyof CommonProps>)}>
         {content}
-      </Link>
+      </TransitionLink>
     );
   }
   return (

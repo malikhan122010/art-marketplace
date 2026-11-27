@@ -10,6 +10,7 @@
 @import "../styles/textures.css";
 @import "../styles/studios.css";
 @import "../styles/studio-art.css";
+@import "../styles/motion.css";
 
 /* --------------------------------------------------------------------------
    1. TOKENS — Tailwind turns each of these into classes.
@@ -168,9 +169,9 @@
 
 /* Respect people who ask their device for less motion */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :root:not([data-force-motion]) *,
+  :root:not([data-force-motion]) *::before,
+  :root:not([data-force-motion]) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

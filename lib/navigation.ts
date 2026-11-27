@@ -62,3 +62,10 @@ export const footerNav: { title: string; links: NavItem[] }[] = [
     ],
   },
 ];
+
+/** The page-transition style for a navigation link: studio colours for
+    category pages, and the link's label shown in the sweep. */
+export function transitionFor(item: NavItem): { label: string; variant?: string } {
+  const m = item.href.match(/^\/category\/([a-z-]+)/);
+  return { label: item.label, variant: m ? m[1] : undefined };
+}

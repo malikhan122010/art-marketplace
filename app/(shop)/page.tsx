@@ -4,6 +4,8 @@ import { CategoryTiles } from "@/components/home/CategoryTiles";
 import { ClosingInvite } from "@/components/home/ClosingInvite";
 import { CustomArtwork } from "@/components/home/CustomArtwork";
 import { Hero } from "@/components/home/Hero";
+import { OpeningSequence } from "@/components/home/OpeningSequence";
+import { PaintDrops } from "@/components/motion/PaintDrops";
 import { Badge } from "@/components/ui/Badge";
 import { Container } from "@/components/ui/Container";
 import { SectionIntro } from "@/components/ui/SectionIntro";
@@ -46,6 +48,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <OpeningSequence />
       <Hero main={dawn!} side={[chai!, resin!]} />
 
       <section className="py-24 lg:py-36">
@@ -60,6 +63,13 @@ export default async function HomePage() {
       </section>
 
       <section className="wash-multan-tile texture-grain py-24 lg:py-36">
+        <PaintDrops
+          drops={[
+            { at: { top: "6%", right: "4%" }, size: 120, color: "#24306a", seed: 31, speed: 40, opacity: 0.18 },
+            { at: { top: "42%", left: "-2%" }, size: 90, color: "#1e8c8a", seed: 37, speed: -30, opacity: 0.25 },
+            { at: { bottom: "5%", right: "12%" }, size: 60, color: "#d4607a", seed: 41, speed: 50, opacity: 0.3 },
+          ]}
+        />
         <Container>
           <SectionIntro eyebrow="Explore categories" title="Step into the studios">
             Every kind of art has its own room here, each with its own light and mood.
@@ -78,13 +88,19 @@ export default async function HomePage() {
           <ArtworkRow
             artworks={trending}
             renderAbove={(_, i) => (
-              <p className="mb-4 font-display text-[1.75rem] leading-none text-ink/25">{String(i + 1).padStart(2, "0")}</p>
+              <p className="rv-left mb-4 font-display text-[1.75rem] leading-none text-ink/25">{String(i + 1).padStart(2, "0")}</p>
             )}
           />
         </Container>
       </section>
 
       <section className="wash-henna-clay texture-grain py-24 lg:py-36">
+        <PaintDrops
+          drops={[
+            { at: { top: "4%", left: "45%" }, size: 70, color: "#b8612f", seed: 43, speed: 45, opacity: 0.25 },
+            { at: { bottom: "8%", left: "2%" }, size: 110, color: "#a3302a", seed: 47, speed: -35, opacity: 0.15 },
+          ]}
+        />
         <Container>
           <SectionIntro
             eyebrow="Artist stories"
@@ -107,7 +123,7 @@ export default async function HomePage() {
           <ArtworkRow
             artworks={recent}
             renderAbove={() => (
-              <div className="mb-4">
+              <div className="rv-pop mb-4 origin-left" style={{ "--d": "520ms" } as React.CSSProperties}>
                 <Badge tone="accent">Just listed</Badge>
               </div>
             )}

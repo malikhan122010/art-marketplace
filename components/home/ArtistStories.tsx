@@ -1,6 +1,6 @@
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 import { ArtworkFrame } from "@/components/artwork/ArtworkFrame";
-import { Reveal } from "@/components/motion/Reveal";
+import { InView, Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
 import type { Artwork, ArtistStory } from "@/lib/types";
 
@@ -32,37 +32,42 @@ export function ArtistStories({ stories }: { stories: Story[] }) {
 
   return (
     <>
-      <Reveal>
-        <article className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
-          <Link href={`/artwork/${lead.artwork.slug}`} className="group block" aria-label={lead.artwork.title}>
+      <InView as="article" className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+          <TransitionLink
+            href={`/artwork/${lead.artwork.slug}`}
+            transition={{ label: lead.artwork.title, variant: "artwork" }}
+            className="rv-left group block" aria-label={lead.artwork.title}>
             <ArtworkFrame image={lead.artwork.image} mat={lead.artwork.mat} stageRatio={1} interactive sizes="(min-width: 1024px) 42vw, 92vw" />
-          </Link>
+          </TransitionLink>
           <div>
-            <p className="text-eyebrow text-ink/55">
+            <p className="rv text-eyebrow text-ink/55" style={{ "--d": "120ms" } as React.CSSProperties}>
               {lead.discipline} · {lead.city}
             </p>
-            <blockquote className="mt-6">
+            <blockquote className="rv mt-6" style={{ "--d": "200ms" } as React.CSSProperties}>
               <p className="text-display-md font-normal text-balance italic">&ldquo;{lead.quote}&rdquo;</p>
             </blockquote>
-            <div className="mt-8 flex items-center gap-4">
+            <div className="rv mt-8 flex items-center gap-4" style={{ "--d": "340ms" } as React.CSSProperties}>
               <Monogram name={lead.name} />
               <div>
                 <p className="font-semibold">{lead.name}</p>
                 <p className="text-sm text-ink/60">{lead.yearsPractising} years at the craft</p>
               </div>
             </div>
-            <p className="mt-8 max-w-lg text-[1.0625rem] leading-relaxed text-ink/75">{lead.story}</p>
-            <Button href={`/artists/${lead.slug}`} variant="ghost" className="mt-8">
-              Read {firstName}&rsquo;s story →
-            </Button>
+            <p className="rv mt-8 max-w-lg text-[1.0625rem] leading-relaxed text-ink/75" style={{ "--d": "420ms" } as React.CSSProperties}>
+              {lead.story}
+            </p>
+            <div className="rv-fade mt-8" style={{ "--d": "520ms" } as React.CSSProperties}>
+              <Button href={`/artists/${lead.slug}`} variant="ghost">
+                Read {firstName}&rsquo;s story <span className="nudge">→</span>
+              </Button>
+            </div>
           </div>
-        </article>
-      </Reveal>
+      </InView>
 
       <div className="mt-16 grid gap-5 lg:mt-24 lg:grid-cols-2">
         {rest.map((s, i) => (
           <Reveal key={s.slug} delay={i * 0.08}>
-            <Link
+            <TransitionLink
               href={`/artists/${s.slug}`}
               className="group grid h-full grid-cols-[0.8fr_1.2fr] items-center gap-6 rounded-[2px] bg-paper/75 p-5 backdrop-blur-sm transition-colors duration-500 hover:bg-paper sm:gap-8 sm:p-6"
             >
@@ -78,7 +83,7 @@ export function ArtistStories({ stories }: { stories: Story[] }) {
                   </div>
                 </div>
               </div>
-            </Link>
+            </TransitionLink>
           </Reveal>
         ))}
       </div>

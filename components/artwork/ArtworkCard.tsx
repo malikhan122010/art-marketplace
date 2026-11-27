@@ -1,7 +1,8 @@
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 import type { Artwork } from "@/lib/types";
 import { ArtworkFrame } from "./ArtworkFrame";
 import { PriceTag } from "./PriceTag";
+import { HoverTilt } from "@/components/motion/HoverTilt";
 import { cn } from "@/lib/cn";
 
 /*
@@ -21,15 +22,20 @@ export function ArtworkCard({
 }) {
   return (
     <article className={cn("group relative flex flex-col", className)}>
-      <ArtworkFrame image={artwork.image} mat={artwork.mat} eager={eager} stageRatio={stageRatio} interactive />
+      <HoverTilt>
+        <ArtworkFrame image={artwork.image} mat={artwork.mat} eager={eager} stageRatio={stageRatio} interactive />
+      </HoverTilt>
 
-      <div className="flex items-start justify-between gap-6 pt-5">
+      <div className="rv-fade flex items-start justify-between gap-6 pt-5" style={{ "--d": "320ms" } as React.CSSProperties}>
         <div className="min-w-0">
           <h3 className="font-display text-[1.375rem] leading-tight tracking-[-0.01em]">
             {/* The link covers the whole card (via the ::after) so the entire artwork is clickable */}
-            <Link href={`/artwork/${artwork.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none">
-              {artwork.title}
-            </Link>
+            <TransitionLink
+              href={`/artwork/${artwork.slug}`}
+              transition={{ label: artwork.title, variant: "artwork" }}
+              className="after:absolute after:inset-0 focus-visible:outline-none">
+              <span className="title-line">{artwork.title}</span>
+            </TransitionLink>
           </h3>
           <p className="mt-1.5 text-[0.9375rem] text-current/70">
             {artwork.artist.name}
@@ -39,7 +45,13 @@ export function ArtworkCard({
             {artwork.medium} · {artwork.dimensions}
           </p>
         </div>
-        <PriceTag amount={artwork.pricePKR} className="shrink-0 pt-1 text-[1.0625rem]" />
+        <div className="relative shrink-0 pt-1 text-right">
+          <PriceTag amount={artwork.pricePKR} className="text-[1.0625rem]" />
+          {/* appears on hover in the empty space under the price (no layout change) */}
+          <p aria-hidden className="view-hint absolute top-full right-0 mt-2 text-[0.8125rem] font-semibold whitespace-nowrap">
+            View artwork <span className="nudge">→</span>
+          </p>
+        </div>
       </div>
 
       {/* Keyboard focus ring for the whole card */}

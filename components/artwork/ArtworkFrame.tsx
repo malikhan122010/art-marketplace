@@ -76,7 +76,7 @@ export function ArtworkFrame({
   if (fit === "natural") {
     return (
       <figure className={cn("relative p-[7%]", matStyles[mat], className)}>
-        <div style={{ aspectRatio: `${image.width} / ${image.height}` }} className="flex w-full">
+        <div style={{ aspectRatio: `${image.width} / ${image.height}` }} className="rv-art flex w-full">
           {img}
         </div>
       </figure>
@@ -99,7 +99,7 @@ export function ArtworkFrame({
           interactive && "opacity-70 group-hover:opacity-100",
         )}
       />
-      <div className="absolute inset-[9%] flex items-center justify-center">{img}</div>
+      <div className="rv-art absolute inset-[9%] flex items-center justify-center">{img}</div>
     </figure>
   );
 }

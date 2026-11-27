@@ -1,5 +1,6 @@
 import { ArtworkFrame } from "@/components/artwork/ArtworkFrame";
-import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
+import { InView, Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
+import { Words } from "@/components/motion/Words";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import type { Artwork } from "@/lib/types";
@@ -20,17 +21,24 @@ export function CustomArtwork({ example }: { example: Artwork }) {
   return (
     <section className="bg-paper-deep py-24 lg:py-36">
       <Container className="grid items-center gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-24">
-        <div>
-          <p className="text-eyebrow text-ink/60">Custom artwork</p>
-          <h2 className="text-display-lg mt-5 text-balance">Commission a piece made only for you</h2>
-          <p className="text-lead mt-6 max-w-xl text-ink/70">
+        <InView>
+          <p className="rv text-eyebrow text-ink/60">Custom artwork</p>
+          <h2
+            aria-label="Commission a piece made only for you"
+            className="rv-words text-display-lg mt-5 text-balance"
+            style={{ "--d": "90ms" } as React.CSSProperties}
+          >
+            <Words text="Commission a piece made only for you" />
+          </h2>
+          <p className="rv text-lead mt-6 max-w-xl text-ink/70" style={{ "--d": "180ms" } as React.CSSProperties}>
             Many of our artists take commissions, from portraits and calligraphy to carved gifts and character
             standees.
           </p>
-          <Stagger className="mt-12 space-y-8">
+          {/* Steps appear one by one; each number pops in just before its text */}
+          <Stagger className="mt-12 space-y-8" gap={0.2}>
             {steps.map(([title, text], i) => (
               <StaggerItem key={title} className="flex gap-6">
-                <span className="font-display text-4xl leading-none text-henna/70">{i + 1}</span>
+                <span className="rv-pop font-display text-4xl leading-none text-henna/70">{i + 1}</span>
                 <div className="border-t border-ink/10 pt-3">
                   <p className="font-display text-xl">{title}</p>
                   <p className="mt-1.5 max-w-md text-[0.9375rem] leading-relaxed text-ink/65">{text}</p>
@@ -46,7 +54,7 @@ export function CustomArtwork({ example }: { example: Artwork }) {
               Artists taking commissions
             </Button>
           </div>
-        </div>
+        </InView>
 
         <Reveal>
           <div className="wash-pista-garden texture-grain rounded-[2px] p-6 sm:p-10">

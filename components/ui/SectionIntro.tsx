@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "./Button";
 import { SectionHeading } from "./SectionHeading";
+import { InView } from "@/components/motion/Reveal";
 
 /* A section heading with an optional "View all" style link on the right. */
 export function SectionIntro({
@@ -20,9 +21,11 @@ export function SectionIntro({
         {children}
       </SectionHeading>
       {action && (
-        <Button href={action.href} variant="ghost" className="shrink-0 self-start lg:self-end">
-          {action.label} →
-        </Button>
+        <InView className="rv-fade shrink-0 self-start lg:self-end" style={{ "--d": "450ms" } as React.CSSProperties}>
+          <Button href={action.href} variant="ghost">
+            {action.label} <span className="nudge">→</span>
+          </Button>
+        </InView>
       )}
     </div>
   );

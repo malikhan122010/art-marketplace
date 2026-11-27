@@ -10,15 +10,7 @@ import type { Artwork, CategorySlug, MatTone } from "@/lib/types";
   The artwork itself is still shown in full and never cropped.
 */
 
-/** Which studios use which surface classes (styles/textures.css, styles/studio-art.css). */
-export const studioTexture: Record<CategorySlug, string> = {
-  paintings: "texture-paint bg-studio-art",
-  sketches: "texture-paper",
-  woodwork: "texture-wood",
-  manga: "texture-halftone",
-  sculpture: "texture-stone",
-  crafts: "texture-truckart bg-studio-art",
-};
+export { studioTexture } from "@/lib/studios";
 
 /*
   StudioMark — the small signature beside "Enter the studio".
@@ -34,8 +26,8 @@ export function StudioMark({ studio }: { studio: CategorySlug }) {
         {paintDabs.map((c, i) => (
           <span
             key={c}
-            className="block h-2 w-3 rounded-[50%_45%_55%_40%]"
-            style={{ background: c, transform: `rotate(${i * 23 - 40}deg)` }}
+            className="dab block h-2 w-3 rounded-[50%_45%_55%_40%]"
+            style={{ background: c, rotate: `${i * 23 - 40}deg`, "--n": i } as React.CSSProperties}
           />
         ))}
       </span>
@@ -43,7 +35,7 @@ export function StudioMark({ studio }: { studio: CategorySlug }) {
   }
   if (studio === "crafts") {
     return (
-      <svg aria-hidden width="22" height="22" viewBox="-12 -12 24 24">
+      <svg aria-hidden className="bloom" width="22" height="22" viewBox="-12 -12 24 24">
         {[0, 60, 120].map((r) => (
           <ellipse key={r} rx="3.6" ry="9" fill="#ff5c93" transform={`rotate(${r})`} />
         ))}

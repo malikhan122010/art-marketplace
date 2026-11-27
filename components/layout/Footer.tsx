@@ -1,7 +1,7 @@
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 import { BadgeCheck, Banknote, Truck } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import { footerNav } from "@/lib/navigation";
+import { footerNav, transitionFor } from "@/lib/navigation";
 import { site } from "@/lib/site";
 import { Logo } from "./Logo";
 
@@ -46,9 +46,9 @@ export function Footer() {
               <ul className="mt-5 space-y-3">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="text-[0.9375rem] text-ink/75 transition-colors hover:text-ink">
+                    <TransitionLink href={l.href} transition={transitionFor(l)} className="text-[0.9375rem] text-ink/75 transition-colors hover:text-ink">
                       {l.label}
-                    </Link>
+                    </TransitionLink>
                   </li>
                 ))}
               </ul>

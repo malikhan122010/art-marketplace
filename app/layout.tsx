@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Manrope } from "next/font/google";
+import { TransitionProvider } from "@/components/motion/TransitionProvider";
+import { FORCE_MOTION_SCRIPT, MOTION_TOOLS } from "@/lib/motion";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -32,9 +34,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" dir="ltr" className={`${fraunces.variable} ${manrope.variable}`}>
+    <html lang="en" dir="ltr" className={`${fraunces.variable} ${manrope.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Runs before the first paint: tells our CSS that scripts are working,
+            so scroll-entrance "before" states are safe to use. */}
+        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add("js")` }} />
+        {MOTION_TOOLS && <script dangerouslySetInnerHTML={{ __html: FORCE_MOTION_SCRIPT }} />}
+      </head>
       <body className="min-h-dvh bg-paper text-ink antialiased">
-        {children}
+        <TransitionProvider>{children}</TransitionProvider>
       </body>
     </html>
   );
