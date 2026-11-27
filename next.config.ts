@@ -1,7 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  /*
+    Lets your phone (on the same Wi-Fi) use the development site at
+    http://192.168.18.107:3000. If your router gives this computer a new
+    address one day, update it here. Only affects `npm run dev`, never the
+    live website.
+  */
+  allowedDevOrigins: ["192.168.18.107"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
