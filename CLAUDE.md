@@ -23,6 +23,12 @@ Premium Pakistani art & handmade marketplace. The master plan is **docs/BLUEPRIN
 - Reduced motion: check with `prefersReducedMotion()` from `lib/motion.ts`, never `useReducedMotion`. CSS reduced-motion rules are scoped with `:root:not([data-force-motion])`.
 - This PC has Windows animation effects OFF. Preview motion locally with `?force-motion` (dev, or a test build made with `NEXT_PUBLIC_MOTION_PREVIEW=1`; launch config "prod-test" on port 3100). Hidden browser panes pause animations: test with the pane visible.
 
+## Studio pages (Stage 4)
+- Route: `app/(shop)/category/[slug]/page.tsx` (all six pre-built via generateStaticParams; unknown slug → notFound). Content per studio in `lib/data/sample-content.ts` (headline, intro, notes).
+- Hero: `components/studio/StudioHero.tsx` + `StudioSignature.tsx` (per-studio effect behind content). Transition motif: `components/motion/SweepMotif.tsx` (animated by TransitionProvider via .js-sweep-draw/-grow/-pop/-fade).
+- Dark studios (woodwork, crafts) start below the header so the dark header text stays readable.
+- The preview pane throttles frames (~1 fps); motion-preview test builds disable GSAP lag smoothing so timings stay real.
+
 ## The owner
 - A beginner in coding. Explain what you did and why in plain language; define jargon the first time.
 - Build in stages (BLUEPRINT §10). Finish, test and show one stage before starting the next.
@@ -36,6 +42,7 @@ No separate Express backend — use Server Components, Server Actions, and Route
 - Artwork is the hero: large, **never cropped** (`object-fit: contain`, real aspect ratio from stored width/height).
 - No generic e-commerce templates, cheap cards, tiny images, clutter, or text over artwork.
 - Featured/trending/recent rows: 3 large works side by side on desktop.
+- Listing pages (Explore, categories) get the search/filter/sort bar and the mobile 1/2-per-row toggle described in BLUEPRINT §4b (Stage 5).
 - The gallery is colourful (paint-mixing gradients, textures) but **never overly colourful**: use a different colour combination per section, and alternate colourful sections with calm off-white/neutral ones. Artwork always sits on a neutral mat and keeps its true colours. Text readability is non-negotiable. It must feel like a premium art gallery, not a standard shop.
 - Fonts: Fraunces (headings) + Manrope (body/UI/prices). Artwork pages tint surroundings from the artwork's palette (`washFromPalette`).
 - Each category has its own studio theme (colour variables + texture + signature transition).

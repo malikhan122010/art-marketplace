@@ -59,6 +59,12 @@ export interface Category {
   studio: CategorySlug;
   /** Artwork used as the tile's cover */
   coverArtworkId: string;
+  /** Opening line on the studio page */
+  headline: string;
+  /** Short welcome paragraph on the studio page */
+  intro: string;
+  /** "What to look for" notes: three short collector tips */
+  notes: { title: string; text: string }[];
 }
 
 export interface ArtistStory {

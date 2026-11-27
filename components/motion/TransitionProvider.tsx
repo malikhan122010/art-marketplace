@@ -6,6 +6,7 @@ import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutE
 import { cn } from "@/lib/cn";
 import { MOTION_TOOLS, prefersReducedMotion } from "@/lib/motion";
 import { isStudio, studioTexture } from "@/lib/studios";
+import { SweepMotif } from "./SweepMotif";
 
 /*
   PAGE TRANSITIONS (docs/ANIMATION-PLAN.md §4)
@@ -88,6 +89,10 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const pending = useRef<{ pathname: string; resolve: () => void } | null>(null);
   const [washIndex, setWashIndex] = useState(0);
   const [options, setOptions] = useState<TransitionOptions>({});
+  // Each click bumps runId; the sweep then starts in a layout effect, after
+  // React has drawn this destination's motif onto the sheet.
+  const [runId, setRunId] = useState(0);
+  const request = useRef<{ target: string; pathname: string } | null>(null);
 
   // The inline script in app/layout.tsx adds "js" before first paint; in
   // development React can reset <html> attributes, so re-apply it (no-op in production).
@@ -95,7 +100,13 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.add("js");
     if (MOTION_TOOLS) {
       try {
-        if (sessionStorage.getItem("force-motion")) document.documentElement.setAttribute("data-force-motion", "");
+        if (sessionStorage.getItem("force-motion")) {
+          document.documentElement.setAttribute("data-force-motion", "");
+          // Test builds only: keep animations on real time even when the
+          // browser draws very few frames (slow preview panes), so a
+          // screenshot at 0.8s really shows the 0.8s moment.
+          gsap.ticker.lagSmoothing(0);
+        }
       } catch {}
     }
   }, []);
@@ -127,59 +138,82 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
       busy.current = true;
       navigated.current = true;
+      request.current = { target, pathname: url.pathname };
       setOptions(opts ?? {});
       setWashIndex((i) => (i + 1) % WASHES.length);
-
-      const routeReady = new Promise<void>((resolve) => {
-        pending.current = { pathname: url.pathname, resolve };
-      });
-      const safety = new Promise<void>((resolve) => setTimeout(resolve, 4000));
-      const label = labelRef.current;
-      const stroke = strokeRef.current;
-
-      gsap.killTweensOf([a, b, label, stroke]);
-      gsap
-        .timeline()
-        .set([a, b], { xPercent: -100, visibility: "visible" })
-        .set(label, { opacity: 0, y: 22, scale: 0.97 })
-        .set(stroke, { attr: { "stroke-dashoffset": 1.02 } })
-        // 1 · cover: colour wash first, the surface layer just behind it
-        .to(a, { xPercent: 0, duration: 0.6, ease: "power3.inOut" }, 0)
-        .to(b, { xPercent: 0, duration: 0.6, ease: "power3.inOut" }, 0.1)
-        .to(label, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0.42)
-        .to(stroke, { attr: { "stroke-dashoffset": 0 }, duration: 0.55, ease: "power2.inOut" }, 0.5)
-        .call(
-          () => {
-            router.push(target);
-            const minHold = new Promise<void>((resolve) => setTimeout(resolve, 260));
-            Promise.all([Promise.race([routeReady, safety]), minHold]).then(() => {
-              const main = document.getElementById("main");
-              const tl = gsap.timeline({
-                onComplete: () => {
-                  gsap.set([a, b], { visibility: "hidden" });
-                  busy.current = false;
-                },
-              });
-              // 3 · reveal: name fades, sheets lift, the new page eases in
-              tl.to(label, { opacity: 0, y: -12, duration: 0.3, ease: "power2.in" }, 0)
-                .to(b, { xPercent: 100, duration: 0.65, ease: "power3.inOut" }, 0.12)
-                .to(a, { xPercent: 100, duration: 0.65, ease: "power3.inOut" }, 0.22);
-              if (main) {
-                tl.fromTo(
-                  main,
-                  { opacity: 0, y: 24, scale: 0.985, transformOrigin: "50% 0%" },
-                  { opacity: 1, y: 0, scale: 1, duration: 1.05, ease: "power3.out", clearProps: "opacity,transform" },
-                  0.2,
-                );
-              }
-            });
-          },
-          [],
-          0.72,
-        );
+      setRunId((n) => n + 1);
     },
     [router],
   );
+
+  useLayoutEffect(() => {
+    const req = request.current;
+    const a = sheetARef.current;
+    const b = sheetBRef.current;
+    if (!runId || !req || !a || !b) return;
+    request.current = null;
+
+    const routeReady = new Promise<void>((resolve) => {
+      pending.current = { pathname: req.pathname, resolve };
+    });
+    const safety = new Promise<void>((resolve) => setTimeout(resolve, 4000));
+    const label = labelRef.current;
+    const stroke = strokeRef.current;
+    const q = gsap.utils.selector(b);
+    const draws = q(".js-sweep-draw");
+    const grows = q(".js-sweep-grow");
+    const pops = q(".js-sweep-pop");
+    const fades = q(".js-sweep-fade");
+
+    gsap.killTweensOf([a, b, label, stroke]);
+    const tl = gsap
+      .timeline()
+      .set([a, b], { xPercent: -100, visibility: "visible" })
+      .set(label, { opacity: 0, y: 22, scale: 0.97 })
+      .set(stroke, { attr: { "stroke-dashoffset": 1.02 } })
+      // 1 · cover: colour wash first, the surface layer just behind it
+      .to(a, { xPercent: 0, duration: 0.6, ease: "power3.inOut" }, 0)
+      .to(b, { xPercent: 0, duration: 0.6, ease: "power3.inOut" }, 0.1)
+      .to(label, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0.42)
+      .to(stroke, { attr: { "stroke-dashoffset": 0 }, duration: 0.55, ease: "power2.inOut" }, 0.5);
+
+    // the studio's signature motif plays while the sheet is over the screen
+    if (draws.length) tl.to(draws, { attr: { "stroke-dashoffset": 0 }, duration: 0.7, ease: "power2.inOut", stagger: 0.05 }, 0.25);
+    if (grows.length) tl.fromTo(grows, { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.out", stagger: 0.08 }, 0.3);
+    if (pops.length) tl.fromTo(pops, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.7)", stagger: 0.07 }, 0.3);
+    if (fades.length) tl.fromTo(fades, { opacity: 0, scaleY: 0.3 }, { opacity: 1, scaleY: 1, duration: 0.8, ease: "power3.out" }, 0.3);
+
+    tl.call(
+      () => {
+        router.push(req.target);
+        const minHold = new Promise<void>((resolve) => setTimeout(resolve, 260));
+        Promise.all([Promise.race([routeReady, safety]), minHold]).then(() => {
+          const main = document.getElementById("main");
+          const out = gsap.timeline({
+            onComplete: () => {
+              gsap.set([a, b], { visibility: "hidden" });
+              busy.current = false;
+            },
+          });
+          // 3 · reveal: name fades, sheets lift, the new page eases in
+          out
+            .to(label, { opacity: 0, y: -12, duration: 0.3, ease: "power2.in" }, 0)
+            .to(b, { xPercent: 100, duration: 0.65, ease: "power3.inOut" }, 0.12)
+            .to(a, { xPercent: 100, duration: 0.65, ease: "power3.inOut" }, 0.22);
+          if (main) {
+            out.fromTo(
+              main,
+              { opacity: 0, y: 24, scale: 0.985, transformOrigin: "50% 0%" },
+              { opacity: 1, y: 0, scale: 1, duration: 1.05, ease: "power3.out", clearProps: "opacity,transform" },
+              0.2,
+            );
+          }
+        });
+      },
+      [],
+      0.72,
+    );
+  }, [runId, router]);
 
   const value = useMemo<TransitionContextValue>(
     () => ({ navigate, hasNavigated: () => navigated.current }),
@@ -216,7 +250,8 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         )}
         style={MASK_B}
       >
-        <div ref={labelRef} className="flex flex-col items-center px-6 text-center opacity-0">
+        {studio && <SweepMotif key={runId} studio={studio} />}
+        <div ref={labelRef} className="relative flex flex-col items-center px-6 text-center opacity-0">
           {(studio || isArtwork) && (
             <p className="text-eyebrow mb-5 opacity-60">{isArtwork ? "Artwork" : "Entering the studio"}</p>
           )}

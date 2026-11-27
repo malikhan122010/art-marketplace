@@ -13,7 +13,7 @@ export function Logo({ className, onClick }: { className?: string; onClick?: () 
       transition={{ label: "Home" }}
       onClick={onClick}
       aria-label={`${site.name}, home`}
-      className={cn("group inline-flex items-baseline gap-1.5 font-display text-[1.375rem] leading-none tracking-[-0.02em]", className)}
+      className={cn("group inline-flex shrink-0 items-baseline gap-1.5 whitespace-nowrap font-display text-[1.375rem] leading-none tracking-[-0.02em]", className)}
     >
       <span>{site.name}</span>
       <span

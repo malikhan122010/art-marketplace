@@ -157,6 +157,8 @@
 
 /* ---------- 4. Category tiles: one small signature per studio ---------- */
 
+/* One underline for every category heading: draws left → right on hover
+   or keyboard focus, retracts the same way. Same look and timing everywhere. */
 .tile-line {
   position: absolute;
   left: 0;
@@ -166,7 +168,11 @@
   background: var(--studio-accent);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.6s var(--ease-gallery);
+  transition: transform 0.8s var(--ease-gallery);
+}
+[data-studio]:hover .tile-line,
+[data-studio]:focus-visible .tile-line {
+  transform: scaleX(1);
 }
 .tile-glow {
   position: absolute;
@@ -178,24 +184,6 @@
   transition: opacity 0.6s var(--ease-gallery);
 }
 
-/* Sketches: a pencil line draws under the name */
-[data-studio="sketches"] .tile-line {
-  height: 1.5px;
-  transition-duration: 0.9s;
-  transition-timing-function: var(--ease-brush);
-}
-[data-studio="sketches"]:hover .tile-line {
-  transform: scaleX(1);
-}
-/* Manga: a quick red slash under the name */
-[data-studio="manga"] .tile-line {
-  height: 4px;
-  transform: scaleX(0) skewX(-20deg);
-  transition-duration: 0.28s;
-}
-[data-studio="manga"]:hover .tile-line {
-  transform: scaleX(1) skewX(-20deg);
-}
 /* Woodwork: warm lamplight comes up */
 [data-studio="woodwork"] .tile-glow {
   background: radial-gradient(70% 55% at 50% 30%, rgb(255 190 110 / 0.22), transparent 70%);
@@ -223,6 +211,32 @@
   transform: rotate(120deg) scale(1.25);
 }
 
+/* ---------- 9. Studio hero signatures (Stage 4) ---------- */
+.rv-grow-x,
+.rv-burst,
+.rv-beam {
+  transition:
+    opacity 1.4s var(--ease-gallery) var(--d, 0ms),
+    transform 1.6s var(--ease-gallery) var(--d, 0ms);
+}
+.rv-grow-x {
+  transform-origin: left;
+}
+.rv-beam {
+  transform-origin: top;
+}
+.js [data-reveal-scope]:not([data-inview]) .rv-grow-x {
+  transform: scaleX(0);
+}
+.js [data-reveal-scope]:not([data-inview]) .rv-burst {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.js [data-reveal-scope]:not([data-inview]) .rv-beam {
+  opacity: 0;
+  transform: scaleY(0.2);
+}
+
 /* ---------- 5. Reduced motion: no movement, simple appearance ---------- */
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-force-motion]) .intro-overlay {
@@ -231,7 +245,8 @@
   :root:not([data-force-motion]).js .rv[data-reveal-scope]:not([data-inview]),
   :root:not([data-force-motion]).js [data-reveal-scope]:not([data-inview]) :is(.rv, .rv-left, .rv-pop, .rv-art),
   :root:not([data-force-motion]).js .rv-stagger:not([data-inview]) > *,
-  :root:not([data-force-motion]).js [data-reveal-scope]:not([data-inview]) .rv-line {
+  :root:not([data-force-motion]).js [data-reveal-scope]:not([data-inview]) .rv-line,
+  :root:not([data-force-motion]).js [data-reveal-scope]:not([data-inview]) :is(.rv-grow-x, .rv-burst, .rv-beam) {
     transform: none;
   }
   :root:not([data-force-motion]).js [data-reveal-scope]:not([data-inview]) .rv-words .w > span {
@@ -240,7 +255,7 @@
   :root:not([data-force-motion]) .rv-draw path {
     stroke-dashoffset: 0 !important;
   }
-  :root:not([data-force-motion]) [data-studio]:hover :is(.tile-line, .dab, .bloom),
+  :root:not([data-force-motion]) [data-studio]:hover :is(.dab, .bloom),
   :root:not([data-force-motion]) :is(a, button):hover .nudge,
   :root:not([data-force-motion]) .icon-lift:hover svg {
     transform: none;

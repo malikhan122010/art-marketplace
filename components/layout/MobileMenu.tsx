@@ -14,7 +14,7 @@ import { Logo } from "./Logo";
     to the menu button. The page behind can't scroll while it's open.
 */
 
-const primary = [{ label: "Home", href: "/" }, ...mainNav];
+const primary = mainNav; // includes Home
 const secondary = [
   { label: "Sculpture & Figures", href: "/category/sculpture" },
   { label: "Handmade Crafts", href: "/category/crafts" },

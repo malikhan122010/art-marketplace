@@ -8,8 +8,9 @@ export interface NavItem {
   href: string;
 }
 
-/** Main navigation (BLUEPRINT §11 of the brief). The logo links Home. */
+/** Main navigation (brief §11). The logo also links Home. */
 export const mainNav: NavItem[] = [
+  { label: "Home", href: "/" },
   { label: "Explore", href: "/explore" },
   { label: "Paintings", href: "/category/paintings" },
   { label: "Sketches", href: "/category/sketches" },

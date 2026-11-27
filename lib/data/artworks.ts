@@ -41,6 +41,19 @@ export async function getCategories(): Promise<(Category & { cover: Artwork; cou
   }));
 }
 
+/** One category with everything its studio page needs. */
+export async function getCategoryBySlug(slug: string) {
+  const all = await getCategories();
+  const index = all.findIndex((c) => c.slug === slug);
+  if (index < 0) return undefined;
+  return {
+    category: all[index],
+    artworks: sampleArtworks.filter((a) => a.category === slug),
+    /** the next studio along, for "Continue to the next studio" */
+    next: all[(index + 1) % all.length],
+  };
+}
+
 export async function getArtistStories(): Promise<(ArtistStory & { artwork: Artwork })[]> {
   return sampleArtistStories.map((s) => ({ ...s, artwork: byId(s.featuredArtworkId)! }));
 }

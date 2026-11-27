@@ -17,14 +17,14 @@ function isActive(pathname: string, href: string) {
 }
 
 const linkClass =
-  "relative py-2 text-[0.875rem] font-semibold tracking-[0.005em] text-current/75 transition-colors duration-300 hover:text-current " +
+  "relative whitespace-nowrap py-2 text-[0.875rem] font-semibold tracking-[0.005em] text-current/75 transition-colors duration-300 hover:text-current " +
   // an underline glides in from the left on hover
   "before:absolute before:inset-x-0 before:bottom-1 before:h-px before:origin-left before:scale-x-0 before:bg-current/40 before:transition-transform before:duration-400 before:ease-gallery hover:before:scale-x-100";
 
 export function NavLinks() {
   const pathname = usePathname();
   return (
-    <ul className="flex items-center gap-7">
+    <ul className="flex items-center gap-5 2xl:gap-7">
       {mainNav.map((item) => {
         const active = isActive(pathname, item.href);
         return (
@@ -48,7 +48,7 @@ export function NavLinks() {
 
 export function NavLinksFallback() {
   return (
-    <ul className="flex items-center gap-7">
+    <ul className="flex items-center gap-5 2xl:gap-7">
       {mainNav.map((item) => (
         <li key={item.href}>
           <TransitionLink href={item.href} transition={transitionFor(item)} className={linkClass}>

@@ -1,6 +1,6 @@
 # Project Blueprint — Pakistani Art & Handmade Marketplace
 
-> Status: **v1.5 — Stages 1–3 approved (Stage 3 animations: docs/ANIMATION-PLAN.md). Next: Stage 4, category studio pages.**
+> Status: **v1.7 — Stages 1–4 approved. Now building Stage 5 (artwork pages, artists, Explore with search / filters / sorting, mobile layout toggle).**
 > Brand name: **TBD** (we call it "the Marketplace" until you choose).
 > Decisions marked **🟡 DECISION** need your answer before the stage that depends on them.
 
@@ -127,6 +127,27 @@ Each theme = colour variables + background texture + one signature transition + 
 
 ---
 
+## 4b. Browsing: search, filters, sorting, layout (planned — D17, D18)
+
+**Search (Stage 5, real search in Stage 7)**
+- The search icon in the header (every page, desktop and mobile) opens a full-width search panel with one box that finds **artworks, artists and categories**, with instant suggestions as you type.
+- Results open on the Explore page. Sample data is searched in Stage 5; Stage 7 switches to Supabase full-text search (typo-tolerant, fast).
+
+**Filters & sorting (Stage 5)**
+- **Explore / Shop page:** a filter bar directly above the artwork.
+  - Filters: category, price range, artist, city, artwork type (original / print / handmade / custom-ready), size, availability, Cash on Delivery, custom orders open.
+  - Sort: newest, price low → high, price high → low, most popular (popular needs real data, Stage 7+).
+- **Category studio pages:** the same bar above "on the wall", already set to that studio, so filters never feel like a different system.
+- Active filters show as removable chips with "Clear all", plus a live result count.
+- Filters live in the web address (e.g. `/explore?category=paintings&max=50000&sort=newest`), so a filtered view can be bookmarked or shared and the back button works.
+- **Mobile:** a sticky "Filter & sort" button opens a bottom sheet with the same options and a "Show N works" button.
+
+**Mobile layout toggle (Stage 5) — D18**
+- On listing pages (Explore and category pages), phones show a small two-icon toggle next to "Filter & sort":
+  - **1 per row (default):** large artwork, full museum label.
+  - **2 per row:** smaller cards to see more at once; the label shortens to title, artist and price so it stays readable; artwork still uncropped on its mat.
+- The choice is remembered on that device. Desktop keeps the approved 3-across layout.
+
 ## 5. Reusable components (core list)
 
 - **Layout:** `Header` (desktop nav + icons: search, wishlist, bag, account; prominent *Sell Your Artwork*), `MobileNav`, `Footer`, `SectionHeading`.
@@ -236,10 +257,10 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | **1** ✅ built | Project setup + design system + `/styleguide` page (colours, fonts, buttons, `ArtworkFrame`) | see and approve the visual language |
 | **2** ✅ built | Header, mobile nav, footer, homepage sections with sample artwork | scroll the full homepage (no opening animation yet) |
 | **3** ✅ approved | Homepage opening (brush → splash → reveal) + transition system | experience the opening and page transitions |
-| **4** | Category studio pages (5 themes + others) | walk between studios |
-| **5** | Artwork detail page (viewer, zoom), artist profiles, Explore + filters | browse like a real customer |
+| **4** ✅ approved | Category studio pages (5 themes + others) | walk between studios |
+| **5** | Artwork detail page (viewer, zoom), artist profiles, Explore page, **search panel, filters & sorting** on Explore and category pages, **mobile 1/2-per-row toggle** (§4b) | browse, search and filter like a real customer |
 | **6** | Sell Your Artwork landing page | review the artist pitch |
-| **7** (project connected early) | Supabase: database, login, roles, security rules, seed data; replace sample data | log in; real data on pages |
+| **7** (project connected early) | Supabase: database, login, roles, security rules, seed data; replace sample data; **real full-text search** | log in; real data and search |
 | **8** | Artist dashboard: registration, shop, upload artwork & images | act as an artist |
 | **9** | Admin panel: approvals, listing review, commission settings | act as admin |
 | **10** | Cart, checkout with COD **and online payment** (gateway test mode), order management, commission ledger | place and fulfil test orders both ways |
@@ -269,6 +290,9 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | D14 | Overall colour direction | Stage 2 | **confirmed:** varied colour combinations per section, balanced with calm off-white/neutral space; never overly colourful; art prominent and true to colour; excellent readability; premium gallery, not a shop |
 | D15 | Sculpture & Figures identity | Stage 2 | **decided:** sculptor's workshop / exhibition: warm stone, sand & clay tones, overhead studio light with depth, pieces on plinths. Must stay clearly distinct from Sketches (cool grey paper, wall-hung) |
 | D16 | Paintings & Truck Art identity | Stage 2 | **decided:** the two most colourful studios, clearly more colourful than Sketches and Sculpture. Paintings = an artist's colourful workspace (layered washes, brushstrokes). Crafts = Pakistani truck art (border bands, florals, vivid colours), polished not cluttered. Decoration stays in backgrounds and edges, never over artwork |
+| D17 | Search, filters & sorting | Stage 5 | **decided:** header search (artworks, artists, categories); filter bar + sort on Explore and every category page; mobile "Filter & sort" bottom sheet; filters in the URL (§4b) |
+| D18 | Mobile cards per row | Stage 5 | **decided:** toggle on listing pages, 1 per row by default (large images), optional 2 per row with a shortened label; choice remembered (§4b) |
+| D19 | Home in navigation | done | **decided:** "Home" link first in desktop and mobile navigation; logo still links home |
 
 ### Things to be aware of (not decisions yet)
 - **COD commission risk:** with COD, cash goes to the artist, so the platform must collect commission afterwards. A clear rule for overdue balances (D8) protects the business.
