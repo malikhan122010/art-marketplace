@@ -39,6 +39,12 @@ Premium Pakistani art & handmade marketplace. The master plan is **docs/BLUEPRIN
 - `app/(shop)/sell/page.tsx`: 9 sections (D24–D27). Copy in `lib/data/sell-content.ts`; commission rate from `getPlatformSettings()` in `lib/data/settings.ts` (use `formatRate` / `commissionOn`, never type "5%").
 - `components/sell/EarningsCalculator.tsx` (client) and `JoinButton.tsx` ("Registration opens soon" note until Stage 7–8). Footer anchors: #how-it-works, #commission, #faq.
 
+## Accounts (Stage 7c)
+- Pages: /login, /signup, /forgot-password, /reset-password, /account; locked /dashboard (login) and /admin (admin role, else notFound). Emails and Google land on `app/auth/callback/route.ts`.
+- Server: `lib/auth.ts` (getCurrentUser/requireUser/requireAdmin/safeNext), actions in `lib/actions/auth.ts`, Zod rules in `lib/validation/auth.ts` (Pakistani mobile → +923XXXXXXXXX). Personal content sits inside <Suspense> (cookies). `proxy.ts` only refreshes sessions.
+- Header login state: `components/layout/AccountLink.tsx` (browser-side, keeps pages static).
+- Make someone admin: `npx.cmd supabase db query --remote --yes "update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'person@example.com')"` (never from the website).
+
 ## The owner
 - A beginner in coding. Explain what you did and why in plain language; define jargon the first time.
 - Build in stages (BLUEPRINT §10). Finish, test and show one stage before starting the next.

@@ -256,6 +256,8 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | Admin | approve/reject artists and listings, manage settings, ledger, COD records, suspensions |
 
 - Login (D28): Supabase Auth with **email + password** and **Continue with Google**. Phone number is collected at sign-up and **verified by SMS code only when it matters**: first Cash on Delivery order (Stage 10) and artist application (Stage 8), so SMS costs only come from real buyers and sellers. SMS provider = D6.
+- Google sign-in setup (done 2026-11-28): Google Cloud project "Untitled Gallery", consent screen External in **Testing** (only listed test users can sign in; press "Publish app" before launch), Web OAuth client with redirect URI `https://ikdpnkixszzurcojblwk.supabase.co/auth/v1/callback`; Client ID/secret stored only in Supabase → Authentication → Providers → Google. Supabase URL Configuration: Site URL `http://localhost:3000` plus redirect URLs for localhost:3000/3100 and the phone address (add the real domain at launch).
+- First admin set by database command (D31); recorded in `admin_actions`.
 - Becoming a seller (D28): customers sign up simply; the artist application (Stage 8) asks for the extra details: shop name, city, art form, portfolio, verified phone, identity check (D7) and payout details.
 - Protected areas: `/dashboard` (approved/pending artists), `/admin` (admins) — checked on the server **and** enforced by RLS.
 - An artist is also a customer (one account, extra artist profile).

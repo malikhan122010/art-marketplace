@@ -2,11 +2,12 @@
 
 import { TransitionLink } from "@/components/motion/TransitionLink";
 import { Suspense, useCallback, useEffect, useState } from "react";
-import { Heart, Menu, Search, ShoppingBag, User } from "lucide-react";
+import { Heart, Menu, Search, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { sellLink } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
+import { AccountLink } from "./AccountLink";
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 import { SearchPanel } from "./SearchPanel";
@@ -67,14 +68,20 @@ export function Header({ searchIndex }: { searchIndex?: SearchIndex }) {
       <header
         className={cn(
           "site-header sticky top-0 z-40 h-18 border-b transition-[background-color,border-color,backdrop-filter] duration-500 ease-gallery",
-          scrolled ? "border-ink/10 bg-paper/85 backdrop-blur-md" : "border-transparent bg-transparent",
+          scrolled
+            ? "border-ink/10 bg-paper/85 backdrop-blur-md"
+            : "border-transparent bg-transparent",
         )}
       >
         <Container className="flex h-full items-center justify-between gap-6">
           <Logo />
 
           <nav aria-label="Main" className="hidden xl:block">
-            <Suspense fallback={<NavLinksFallback categories={searchIndex?.categories} />}>
+            <Suspense
+              fallback={
+                <NavLinksFallback categories={searchIndex?.categories} />
+              }
+            >
               <NavLinks categories={searchIndex?.categories} />
             </Suspense>
           </nav>
@@ -98,10 +105,12 @@ export function Header({ searchIndex }: { searchIndex?: SearchIndex }) {
               <ShoppingBag {...ICON} />
             </IconLink>
             <span className="hidden xl:contents">
-              <IconLink href="/account" label="Account">
-                <User {...ICON} />
-              </IconLink>
-              <Button href={sellLink.href} variant="accent" className="ml-2 h-10! px-4! text-sm! min-[1400px]:ml-3 min-[1400px]:px-5!">
+              <AccountLink />
+              <Button
+                href={sellLink.href}
+                variant="accent"
+                className="ml-2 h-10! px-4! text-sm! min-[1400px]:ml-3 min-[1400px]:px-5!"
+              >
                 {sellLink.label}
               </Button>
             </span>
