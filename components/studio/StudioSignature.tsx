@@ -1,5 +1,4 @@
 import type { CategorySlug } from "@/lib/types";
-import { blobPath } from "@/lib/blob";
 
 /*
   StudioSignature — each studio's own hero effect, drawn once when you
@@ -9,10 +8,10 @@ import { blobPath } from "@/lib/blob";
 
     Paintings  → three wide brushstrokes paint across the background
     Sketches   → pencil hatching draws itself line by line
-    Woodwork   → carved grooves run across, warm lamplight comes up
     Manga      → speed lines burst out behind the title
     Sculpture  → a spotlight beam falls from above
-    Crafts     → painted truck-art flowers bloom around the edges
+    Truck Art  → painted truck-art flowers bloom around the edges
+    Crafts     → a running stitch sews itself across, cross-stitches appear
 */
 
 const D = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
@@ -63,32 +62,6 @@ function Sketches() {
   );
 }
 
-function Woodwork() {
-  return (
-    <>
-      <div
-        className="rv-fade absolute inset-0"
-        style={{
-          ...D(200),
-          transitionDuration: "2s",
-          background: "radial-gradient(55% 60% at 30% 25%, rgb(255 190 110 / 0.22), transparent 70%)",
-        }}
-      />
-      {[18, 46, 74].map((top, i) => (
-        <div
-          key={top}
-          className="rv-grow-x absolute inset-x-0 h-[2px]"
-          style={{
-            ...D(300 + i * 220),
-            top: `${top}%`,
-            background: "linear-gradient(to bottom, rgb(0 0 0 / 0.45), rgb(255 200 150 / 0.18))",
-          }}
-        />
-      ))}
-    </>
-  );
-}
-
 function Manga() {
   const rays = Array.from({ length: 28 }, (_, i) => (i / 28) * Math.PI * 2);
   return (
@@ -122,13 +95,16 @@ function Sculpture() {
   );
 }
 
-function Crafts() {
-  const flowers = [
-    { left: "4%", top: "10%", size: 46, c: "#ff5c93", seed: 1 },
-    { left: "92%", top: "14%", size: 38, c: "#ffd23f", seed: 2 },
-    { left: "90%", top: "78%", size: 52, c: "#ff5c93", seed: 3 },
-    { left: "6%", top: "82%", size: 34, c: "#1fb5ad", seed: 4 },
-    { left: "48%", top: "6%", size: 28, c: "#f07b2c", seed: 5 },
+function TruckArt() {
+  // Flowers live only in the thin top and bottom margins (fixed distances from
+  // the edge, inside the section's padding), so on every screen size they stay
+  // clear of the heading, text and artwork.
+  const flowers: { pos: React.CSSProperties; size: number; c: string; seed: number }[] = [
+    { pos: { left: "4%", top: 26 }, size: 38, c: "#ff5c93", seed: 1 },
+    { pos: { left: "46%", top: 30 }, size: 26, c: "#f07b2c", seed: 5 },
+    { pos: { right: "5%", top: 24 }, size: 34, c: "#ffd23f", seed: 2 },
+    { pos: { right: "4%", bottom: 22 }, size: 40, c: "#ff5c93", seed: 3 },
+    { pos: { left: "25%", top: 34 }, size: 22, c: "#1fb5ad", seed: 4 },
   ];
   return (
     <>
@@ -139,7 +115,7 @@ function Crafts() {
           width={f.size}
           height={f.size}
           viewBox="-14 -14 28 28"
-          style={{ ...D(250 + i * 140), left: f.left, top: f.top }}
+          style={{ ...D(250 + i * 140), ...f.pos }}
         >
           {[0, 60, 120].map((r) => (
             <ellipse key={r} rx="4" ry="11" fill={f.c} transform={`rotate(${r + f.seed * 13})`} />
@@ -148,9 +124,68 @@ function Crafts() {
           <circle r="1.6" fill="#d7261e" />
         </svg>
       ))}
-      <svg className="rv-pop absolute right-[30%] bottom-[8%]" width="90" height="90" viewBox="-120 -120 240 240" style={D(900)}>
-        <path d={blobPath(71, 100)} fill="#ffd23f" opacity={0.12} />
+    </>
+  );
+}
+
+/* A dashed "running stitch" revealed by a thread drawn inside a mask, so
+   the stitch keeps its dashes while it sews itself across. */
+const STITCHES = [
+  { id: "st-a", d: "M-20 140 C 180 90, 360 200, 560 130 S 820 90, 920 150", c: "#34437e", d0: 200 },
+  { id: "st-b", d: "M-20 470 C 200 520, 420 410, 620 470 S 840 520, 920 450", c: "#b5532f", d0: 520 },
+];
+
+function Crafts() {
+  const crosses = [
+    { left: "8%", top: "30%", c: "#34437e" },
+    { left: "88%", top: "22%", c: "#b5532f" },
+    { left: "84%", top: "84%", c: "#34437e" },
+    { left: "14%", top: "86%", c: "#b5532f" },
+  ];
+  return (
+    <>
+      <svg className="rv-draw absolute inset-0 size-full" viewBox="0 0 900 600" preserveAspectRatio="none">
+        <defs>
+          {STITCHES.map((t) => (
+            <mask key={t.id} id={t.id} maskUnits="userSpaceOnUse" x="-40" y="0" width="980" height="600">
+              <path
+                d={t.d}
+                pathLength={1}
+                fill="none"
+                stroke="#fff"
+                strokeWidth={14}
+                strokeLinecap="round"
+                style={{ ...D(t.d0), transitionDuration: "1.8s" }}
+              />
+            </mask>
+          ))}
+        </defs>
+        {STITCHES.map((t) => (
+          <path
+            key={t.id}
+            d={t.d}
+            mask={`url(#${t.id})`}
+            fill="none"
+            stroke={t.c}
+            strokeOpacity={0.4}
+            strokeWidth={3}
+            strokeLinecap="round"
+            style={{ strokeDasharray: "14 10", strokeDashoffset: 0, transition: "none" }}
+          />
+        ))}
       </svg>
+      {crosses.map((x, i) => (
+        <svg
+          key={x.left}
+          className="rv-pop absolute"
+          width="22"
+          height="22"
+          viewBox="-10 -10 20 20"
+          style={{ ...D(900 + i * 140), left: x.left, top: x.top }}
+        >
+          <path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke={x.c} strokeOpacity={0.55} strokeWidth={2.6} strokeLinecap="round" />
+        </svg>
+      ))}
     </>
   );
 }
@@ -158,9 +193,9 @@ function Crafts() {
 const MAP: Record<CategorySlug, () => React.ReactElement> = {
   paintings: Paintings,
   sketches: Sketches,
-  woodwork: Woodwork,
   manga: Manga,
   sculpture: Sculpture,
+  "truck-art": TruckArt,
   crafts: Crafts,
 };
 

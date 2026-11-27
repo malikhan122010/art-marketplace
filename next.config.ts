@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.18.107"],
   cacheComponents: true,
   partialPrefetching: true,
+  /* Woodwork became a craft type inside Handmade Crafts (BLUEPRINT D21):
+     old links land on the Crafts shop with the Woodwork filter on. */
+  async redirects() {
+    return [{ source: "/category/woodwork", destination: "/category/crafts?craft=woodwork", permanent: true }];
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -184,15 +184,10 @@
   transition: opacity 0.6s var(--ease-gallery);
 }
 
-/* Woodwork: warm lamplight comes up */
-[data-studio="woodwork"] .tile-glow {
-  background: radial-gradient(70% 55% at 50% 30%, rgb(255 190 110 / 0.22), transparent 70%);
-}
 /* Sculpture: the spotlight brightens */
 [data-studio="sculpture"] .tile-glow {
   background: radial-gradient(45% 40% at 50% 0%, rgb(255 250 240 / 0.45), transparent 75%);
 }
-[data-studio="woodwork"]:hover .tile-glow,
 [data-studio="sculpture"]:hover .tile-glow {
   opacity: 1;
 }
@@ -207,6 +202,7 @@
 .bloom {
   transition: transform 0.7s var(--ease-gallery);
 }
+[data-studio="truck-art"]:hover .bloom,
 [data-studio="crafts"]:hover .bloom {
   transform: rotate(120deg) scale(1.25);
 }

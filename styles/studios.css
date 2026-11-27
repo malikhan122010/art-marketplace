@@ -47,16 +47,6 @@
   --studio-mat: #f8f7f5;
 }
 
-/* Woodwork — walnut, coffee, warm lamplight */
-[data-studio="woodwork"] {
-  --studio-bg: #4a3322;          /* walnut, lightened a touch */
-  --studio-surface: #5a3f2b;
-  --studio-ink: #f3e6d4;
-  --studio-muted: #dcc5a7;       /* kept readable on the lighter walnut */
-  --studio-accent: #e0a458;
-  --studio-mat: #efe4d3;
-}
-
 /* Manga & Anime — ink black and white, one hot accent */
 [data-studio="manga"] {
   --studio-bg: #fafafa;
@@ -67,10 +57,10 @@
   --studio-mat: #ffffff;
 }
 
-/* Truck Art & Crafts — the deep blue of a painted truck panel,
+/* Truck Art — the deep blue of a painted truck panel,
    lit with truck-art reds, yellows, turquoise, greens and pinks.
    Decoration (border band, flowers) comes from .texture-truckart. */
-[data-studio="crafts"] {
+[data-studio="truck-art"] {
   --studio-bg: #142a78;          /* truck-panel blue */
   --studio-surface: #1c3690;
   --studio-ink: #fff6e2;         /* cream lettering */
@@ -93,4 +83,18 @@
   --studio-muted: #5f4836;
   --studio-accent: #a4573a;      /* fired clay / terracotta */
   --studio-mat: #efe5d6;         /* plaster */
+}
+
+/* Handmade Crafts — a maker's worktable: warm linen and jute, terracotta
+   clay, an indigo thread accent. Calm and tactile (no gold, no truck-art
+   brights) so pottery, embroidery and woodwork all sit comfortably on it.
+   Weave + stitched border come from .texture-linen. */
+[data-studio="crafts"] {
+  --studio-bg: #ece1cd;          /* undyed linen */
+  --studio-surface: #e0d0b4;     /* jute */
+  --studio-ink: #2a1d14;
+  --studio-muted: #5a4433;
+  --studio-accent: #b5532f;      /* terracotta */
+  --studio-thread: #34437e;      /* indigo thread */
+  --studio-mat: #fbf7f0;
 }

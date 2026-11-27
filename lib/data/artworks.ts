@@ -115,6 +115,7 @@ function searchTextFor(a: Artwork): string {
     detail.materials.join(" "),
     category?.name,
     category?.blurb,
+    a.craft,
     detail.description,
   ]
     .filter(Boolean)
@@ -151,7 +152,15 @@ export async function getSearchIndex() {
       searchText: searchTextFor(a),
     })),
     artists: sampleArtists.map((p) => ({ slug: p.slug, name: p.name, discipline: p.discipline, city: p.city })),
-    categories: sampleCategories.map((c) => ({ slug: c.slug, name: c.name, blurb: c.blurb })),
+    categories: sampleCategories.map((c) => {
+      const cover = byId(c.coverArtworkId);
+      return {
+        slug: c.slug,
+        name: c.name,
+        blurb: c.blurb,
+        cover: cover ? { src: cover.image.src, width: cover.image.width, height: cover.image.height } : undefined,
+      };
+    }),
   };
 }
 export type SearchIndex = Awaited<ReturnType<typeof getSearchIndex>>;

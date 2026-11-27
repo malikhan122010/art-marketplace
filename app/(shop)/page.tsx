@@ -1,10 +1,10 @@
 import { ArtworkRow } from "@/components/artwork/ArtworkRow";
 import { ArtistStories } from "@/components/home/ArtistStories";
-import { CategoryTiles } from "@/components/home/CategoryTiles";
 import { ClosingInvite } from "@/components/home/ClosingInvite";
 import { CustomArtwork } from "@/components/home/CustomArtwork";
 import { Hero } from "@/components/home/Hero";
 import { OpeningSequence } from "@/components/home/OpeningSequence";
+import { SixWorlds } from "@/components/home/SixWorlds";
 import { PaintDrops } from "@/components/motion/PaintDrops";
 import { Badge } from "@/components/ui/Badge";
 import { Container } from "@/components/ui/Container";
@@ -19,13 +19,14 @@ import {
 } from "@/lib/data/artworks";
 
 /*
-  HOMEPAGE — eight sections (BLUEPRINT §4).
+  HOMEPAGE — eight sections (BLUEPRINT §4, §4a).
   Colour rhythm: colourful and calm sections alternate, and each colourful
   section uses a different pigment combination.
 
     1 Hero ............ Hunza Dawn wash (colour)
     2 Featured ........ paper (calm)
-    3 Categories ...... Multan Tile wash (colour)
+    3 Six worlds ...... chapter: calm opening, then six studio-themed
+                        sections (each its own studio colours, §4a)
     4 Trending ........ paper (calm)
     5 Artist stories .. Henna & Clay wash (colour)
     6 Custom artwork .. paper-deep (calm, with a Pista panel)
@@ -62,21 +63,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section className="wash-multan-tile texture-grain py-24 lg:py-36">
-        <PaintDrops
-          drops={[
-            { at: { top: "6%", right: "4%" }, size: 120, color: "#24306a", seed: 31, speed: 40, opacity: 0.18 },
-            { at: { top: "42%", left: "-2%" }, size: 90, color: "#1e8c8a", seed: 37, speed: -30, opacity: 0.25 },
-            { at: { bottom: "5%", right: "12%" }, size: 60, color: "#d4607a", seed: 41, speed: 50, opacity: 0.3 },
-          ]}
-        />
-        <Container>
-          <SectionIntro eyebrow="Explore categories" title="Step into the studios">
-            Every kind of art has its own room here, each with its own light and mood.
-          </SectionIntro>
-          <CategoryTiles categories={categories} />
-        </Container>
-      </section>
+      <SixWorlds categories={categories} />
 
       <section className="py-24 lg:py-36">
         <Container>

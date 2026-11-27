@@ -142,7 +142,7 @@ Replaces only the homepage's old six-tile "Step into the studios" grid; every ot
 
 ## 4c. Navigation and product changes for the six worlds (D21)
 
-**Top menu (desktop):** Home · Explore · Paintings · Sketches · Manga & Anime · Truck Art · Crafts · Artists, plus the search, wishlist, bag and account icons and Sell Your Artwork. "Woodwork" leaves the menu and "Crafts" (Handmade Crafts) takes its place. Sculpture & Figures stays out of the desktop bar for space, as before; it's in the phone menu, the footer, the homepage chapter, Explore's category filter and search.
+**Top menu (desktop) — updated by D23:** Home · Explore · **Categories ▾** · Artists, plus the search, wishlist, bag and account icons and Sell Your Artwork. The Categories dropdown lists all six worlds (Paintings, Sketches, Manga & Anime, Truck Art, Sculpture & Figures, Handmade Crafts), each with a small thumbnail of its cover piece shown whole, plus "View all artwork". It opens on hover or click and closes with Escape. It replaces the separate category links, so Sculpture is now in the desktop menu too.
 **Phone menu:** all six worlds in the main list, plus Home, Explore and Artists.
 **Footer "Explore" column:** all six worlds, plus "Woodwork" (opens Handmade Crafts filtered to woodwork).
 **Old address:** `/category/woodwork` keeps working and sends visitors to `/category/crafts?craft=woodwork`.
@@ -291,7 +291,7 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | **2** ✅ built | Header, mobile nav, footer, homepage sections with sample artwork | scroll the full homepage (no opening animation yet) |
 | **3** ✅ approved | Homepage opening (brush → splash → reveal) + transition system | experience the opening and page transitions |
 | **4** ✅ approved | Category studio pages (5 themes + others) | walk between studios |
-| **5** ✅ built (awaiting review) | Artwork detail page (viewer, zoom), artist profiles, Explore page, **search panel, filters & sorting** on Explore and category pages, **mobile 1/2-per-row toggle** (§4b) | browse, search and filter like a real customer |
+| **5** ✅ approved | Artwork detail page (viewer, zoom), artist profiles, Explore page, **search panel, filters & sorting** on Explore and category pages, **mobile 1/2-per-row toggle** (§4b) | browse, search and filter like a real customer |
 | **6** | Sell Your Artwork landing page | review the artist pitch |
 | **7** (project connected early) | Supabase: database, login, roles, security rules, seed data; replace sample data; **real full-text search** | log in; real data and search |
 | **8** | Artist dashboard: registration, shop, upload artwork & images | act as an artist |
@@ -329,6 +329,7 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | D20 | Truck Art | superseded by D21 | "Handmade Crafts" was briefly renamed "Truck Art & Crafts" |
 | D21 | Category structure | Stage 5 follow-up | **decided:** six main categories: Paintings, Sketches, Manga & Anime, Truck Art (own studio + shop, current design kept), Sculpture & Figures, Handmade Crafts (new handcrafted look). Woodwork is no longer a main category: it becomes a craft type inside Handmade Crafts, filterable and searchable |
 | D22 | Homepage category chapter | Stage 5 follow-up | **decided:** "Six creative worlds" editorial chapter replaces the six-tile grid (§4a); all other approved homepage sections unchanged |
+| D23 | Desktop category menu | Stage 5 follow-up | **decided:** one "Categories" dropdown with all six worlds (thumbnails + "View all artwork") replaces the separate category links in the desktop menu (§4c) |
 
 ### Things to be aware of (not decisions yet)
 - **COD commission risk:** with COD, cash goes to the artist, so the platform must collect commission afterwards. A clear rule for overdue balances (D8) protects the business.

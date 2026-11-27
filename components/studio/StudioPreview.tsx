@@ -15,7 +15,7 @@ export { studioTexture } from "@/lib/studios";
 /*
   StudioMark — the small signature beside "Enter the studio".
   Paintings shows a row of paint dabs, Truck Art a little painted flower,
-  every other studio a simple accent line.
+  Crafts a cross-stitch, every other studio a simple accent line.
 */
 const paintDabs = ["#e9a23b", "#e4572e", "#d4607a", "#1e8c8a", "#24306a"];
 
@@ -33,7 +33,7 @@ export function StudioMark({ studio }: { studio: CategorySlug }) {
       </span>
     );
   }
-  if (studio === "crafts") {
+  if (studio === "truck-art") {
     return (
       <svg aria-hidden className="bloom" width="22" height="22" viewBox="-12 -12 24 24">
         {[0, 60, 120].map((r) => (
@@ -43,11 +43,17 @@ export function StudioMark({ studio }: { studio: CategorySlug }) {
       </svg>
     );
   }
+  if (studio === "crafts") {
+    return (
+      <svg aria-hidden className="bloom" width="18" height="18" viewBox="-10 -10 20 20">
+        <path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="var(--studio-thread)" strokeWidth={2.6} strokeLinecap="round" />
+      </svg>
+    );
+  }
   return <span aria-hidden className="h-[3px] w-6 rounded-full bg-studio-accent" />;
 }
 
 function matFor(studio: CategorySlug, artwork: Artwork): MatTone {
-  if (studio === "woodwork") return "charcoal";
   return artwork.mat;
 }
 

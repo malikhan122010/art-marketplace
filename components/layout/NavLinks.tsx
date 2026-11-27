@@ -2,7 +2,10 @@
 
 import { TransitionLink } from "@/components/motion/TransitionLink";
 import { usePathname } from "next/navigation";
+import { Fragment } from "react";
 import { mainNav, transitionFor } from "@/lib/navigation";
+import type { SearchIndex } from "@/lib/data/artworks";
+import { CategoriesMenu } from "./CategoriesMenu";
 import { cn } from "@/lib/cn";
 
 /*
@@ -21,40 +24,69 @@ const linkClass =
   // an underline glides in from the left on hover
   "before:absolute before:inset-x-0 before:bottom-1 before:h-px before:origin-left before:scale-x-0 before:bg-current/40 before:transition-transform before:duration-400 before:ease-gallery hover:before:scale-x-100";
 
-export function NavLinks() {
+type Cats = SearchIndex["categories"];
+
+export function NavLinks({ categories }: { categories?: Cats }) {
   const pathname = usePathname();
   return (
     <ul className="flex items-center gap-3.5 min-[1400px]:gap-5 2xl:gap-7">
       {mainNav.map((item) => {
         const active = isActive(pathname, item.href);
         return (
-          <li key={item.href}>
-            <TransitionLink href={item.href} transition={transitionFor(item)} aria-current={active ? "page" : undefined} className={cn(linkClass, active && "text-current")}>
-              {item.label}
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute -bottom-0.5 left-1/2 h-[3px] w-4 -translate-x-1/2 rounded-full bg-saffron transition-[opacity,transform] duration-500 ease-gallery",
-                  active ? "scale-100 opacity-100" : "scale-0 opacity-0",
-                )}
-              />
-            </TransitionLink>
-          </li>
+          <Fragment key={item.href}>
+            <li>
+              <TransitionLink
+                href={item.href}
+                transition={transitionFor(item)}
+                aria-current={active ? "page" : undefined}
+                className={cn(linkClass, active && "text-current")}
+              >
+                {item.label}
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute -bottom-0.5 left-1/2 h-[3px] w-4 -translate-x-1/2 rounded-full bg-saffron transition-[opacity,transform] duration-500 ease-gallery",
+                    active ? "scale-100 opacity-100" : "scale-0 opacity-0",
+                  )}
+                />
+              </TransitionLink>
+            </li>
+            {item.href === "/explore" && (
+              <li>
+                <CategoriesMenu
+                  categories={categories}
+                  active={pathname.startsWith("/category/")}
+                  linkClass={linkClass}
+                />
+              </li>
+            )}
+          </Fragment>
         );
       })}
     </ul>
   );
 }
 
-export function NavLinksFallback() {
+export function NavLinksFallback({ categories }: { categories?: Cats }) {
   return (
     <ul className="flex items-center gap-3.5 min-[1400px]:gap-5 2xl:gap-7">
       {mainNav.map((item) => (
-        <li key={item.href}>
-          <TransitionLink href={item.href} transition={transitionFor(item)} className={linkClass}>
-            {item.label}
-          </TransitionLink>
-        </li>
+        <Fragment key={item.href}>
+          <li>
+            <TransitionLink
+              href={item.href}
+              transition={transitionFor(item)}
+              className={linkClass}
+            >
+              {item.label}
+            </TransitionLink>
+          </li>
+          {item.href === "/explore" && (
+            <li>
+              <CategoriesMenu categories={categories} linkClass={linkClass} />
+            </li>
+          )}
+        </Fragment>
       ))}
     </ul>
   );

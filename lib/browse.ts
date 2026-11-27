@@ -20,6 +20,16 @@ export const KINDS = [
   { value: "handmade", label: "Handmade pieces" },
 ] as const;
 
+/** Kinds of work inside Handmade Crafts (BLUEPRINT §4b, D21). Shown only
+    when browsing Crafts. ?craft=woodwork is where old Woodwork links land. */
+export const CRAFTS = [
+  { value: "woodwork", label: "Woodwork & carving" },
+  { value: "pottery", label: "Pottery & ceramics" },
+  { value: "embroidery", label: "Embroidery & textiles" },
+  { value: "resin", label: "Resin" },
+  { value: "paper", label: "Paper & cardboard" },
+] as const;
+
 export const SORTS = [
   { value: "featured", label: "Featured" },
   { value: "newest", label: "Newest first" },
@@ -30,6 +40,7 @@ export const SORTS = [
 export interface BrowseFilters {
   q: string;
   category: string;
+  craft: string;
   kind: string;
   price: string;
   artist: string;
@@ -42,6 +53,7 @@ export interface BrowseFilters {
 export const EMPTY_FILTERS: BrowseFilters = {
   q: "",
   category: "",
+  craft: "",
   kind: "",
   price: "",
   artist: "",
@@ -55,6 +67,7 @@ export function readFilters(params: URLSearchParams): BrowseFilters {
   return {
     q: params.get("q") ?? "",
     category: params.get("category") ?? "",
+    craft: params.get("craft") ?? "",
     kind: params.get("type") ?? "",
     price: params.get("price") ?? "",
     artist: params.get("artist") ?? "",
@@ -69,6 +82,7 @@ export function writeFilters(f: BrowseFilters): string {
   const p = new URLSearchParams();
   if (f.q) p.set("q", f.q);
   if (f.category) p.set("category", f.category);
+  if (f.craft) p.set("craft", f.craft);
   if (f.kind) p.set("type", f.kind);
   if (f.price) p.set("price", f.price);
   if (f.artist) p.set("artist", f.artist);
@@ -97,6 +111,7 @@ export function applyFilters(items: BrowseItem[], f: BrowseFilters): BrowseItem[
     (a) =>
       (!f.q || matchesSearch(a, f.q)) &&
       (!f.category || a.category === f.category) &&
+      (!f.craft || a.craft === f.craft) &&
       (!f.kind || a.kind === f.kind) &&
       (!band || (a.pricePKR >= band.min && a.pricePKR < band.max)) &&
       (!f.artist || a.artist.slug === f.artist) &&
@@ -114,6 +129,7 @@ export function applyFilters(items: BrowseItem[], f: BrowseFilters): BrowseItem[
 export function countActive(f: BrowseFilters, lockedCategory?: string) {
   return [
     !lockedCategory && f.category,
+    f.craft,
     f.kind,
     f.price,
     f.artist,

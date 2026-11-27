@@ -54,10 +54,10 @@ const washes = [
 const studios = [
   { key: "paintings", name: "Paintings", feel: "An artist's colourful workspace: layered pigment washes, brushstrokes, canvas weave", art: 0 },
   { key: "sketches", name: "Sketches", feel: "Graphite greys, paper grain, pencil-line reveals", art: 1 },
-  { key: "woodwork", name: "Woodwork", feel: "Walnut & coffee, warm lamplight, carved reveals", art: 3 },
   { key: "manga", name: "Manga & Anime", feel: "Ink and halftone, one hot accent, panel cuts", art: 2 },
   { key: "sculpture", name: "Sculpture & Figures", feel: "Sandstone, clay & plaster, one overhead spotlight, work shown on a plinth", art: 5 },
-  { key: "crafts", name: "Truck Art & Crafts", feel: "Truck-art blue, ornamental border band, painted flowers: celebratory and Pakistani", art: 6 },
+  { key: "truck-art", name: "Truck Art", feel: "Truck-art blue, ornamental border band, painted flowers: celebratory and Pakistani", art: 6 },
+  { key: "crafts", name: "Handmade Crafts", feel: "Linen & jute, terracotta clay, an indigo running stitch: calm, tactile, made by hand", art: 13 },
 ] as const;
 
 const toc = [
@@ -363,7 +363,7 @@ export default async function StyleguidePage() {
                     sizes="(min-width: 1024px) 28vw, 45vw"
                   />
                 </div>
-                <p className={cn("mt-auto pt-5 text-sm leading-snug text-studio-muted", s.key === "crafts" && "pr-20")}>{s.feel}</p>
+                <p className={cn("mt-auto pt-5 text-sm leading-snug text-studio-muted", s.key === "truck-art" && "pr-20")}>{s.feel}</p>
               </div>
             </Reveal>
           ))}

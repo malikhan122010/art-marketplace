@@ -138,6 +138,36 @@ export const sampleArtworkDetails: Record<string, ArtworkDetail> = {
     shippingFeePKR: 900,
     dispatchDays: "4–6 working days",
   },
+  a13: {
+    kind: "handmade",
+    year: 2026,
+    description: "A working chai kettle painted with the roses, borders and lucky motifs of the GT Road's decorated trucks.",
+    process: "Hand-painted freehand in enamel on a polished aluminium kettle, then sealed. Painted surfaces are for display; the inside is untouched and food-safe.",
+    materials: ["Aluminium kettle", "Enamel paint", "Clear sealant"],
+    quantity: 4,
+    shippingFeePKR: 600,
+    dispatchDays: "3–5 working days",
+  },
+  a14: {
+    kind: "handmade",
+    year: 2026,
+    description: "A slender vase in Multan's famous blue pottery tradition: cobalt and turquoise flowers on a soft white glaze.",
+    process: "Thrown by hand, painted freehand with mineral glazes and fired in a traditional kiln.",
+    materials: ["Earthenware clay", "Cobalt & turquoise glazes"],
+    quantity: 3,
+    shippingFeePKR: 800,
+    dispatchDays: "3–5 working days",
+  },
+  a15: {
+    kind: "handmade",
+    year: 2026,
+    description: "A cushion panel in Balochi needlework, with tiny mirrors stitched in among bright geometric motifs.",
+    process: "Embroidered entirely by hand over about three weeks; the mirrors are stitched in place, not glued.",
+    materials: ["Cotton base", "Silk & cotton thread", "Small glass mirrors"],
+    quantity: 2,
+    shippingFeePKR: 400,
+    dispatchDays: "2–4 working days",
+  },
 };
 
 export const sampleArtists: ArtistProfile[] = [
@@ -145,11 +175,11 @@ export const sampleArtists: ArtistProfile[] = [
   { slug: "bilal-qureshi", name: "Bilal Qureshi", city: "Karachi", discipline: "Draughtsman", bio: "Architect by training who draws cities the way he first learned to see them: in quiet, precise lines.", yearsPractising: 12, customOrders: true, commissionTime: "2–3 weeks", joined: "2026" },
   { slug: "hamza-siddiqui", name: "Hamza Siddiqui", city: "Islamabad", discipline: "Manga artist", bio: "Self-taught illustrator drawing original manga that mixes Japanese style with stories from the Margalla Hills.", yearsPractising: 6, customOrders: true, commissionTime: "2–4 weeks", joined: "2026" },
   { slug: "karim-bakhsh", name: "Ustad Karim Bakhsh", city: "Chiniot", discipline: "Master woodcarver", bio: "Third-generation carver whose workshop has shaped jharokhas, doors and chests for over sixty years.", yearsPractising: 34, customOrders: true, commissionTime: "6–10 weeks", joined: "2026" },
-  { slug: "sana-baloch", name: "Sana Baloch", city: "Quetta", discipline: "Abstract painter", bio: "Paints rivers, deserts and the colours of Balochistan as bold, flowing abstractions.", yearsPractising: 8, customOrders: false, joined: "2026" },
+  { slug: "sana-baloch", name: "Sana Baloch", city: "Quetta", discipline: "Painter & embroiderer", bio: "Paints rivers, deserts and the colours of Balochistan as bold abstractions, and keeps her family's tradition of Balochi needlework alive.", yearsPractising: 8, customOrders: false, joined: "2026" },
   { slug: "maryam-shah", name: "Maryam Shah", city: "Peshawar", discipline: "Sculptor", bio: "Works in clay and terracotta, exploring rest, stillness and the human form.", yearsPractising: 11, customOrders: true, commissionTime: "6–8 weeks", joined: "2026" },
   { slug: "rafiq-ahmed", name: "Rafiq Ahmed", city: "Rawalpindi", discipline: "Truck artist", bio: "Has painted trucks and buses on the GT Road for twenty years; now brings truck art to walls and homes.", yearsPractising: 20, customOrders: true, commissionTime: "2–3 weeks", joined: "2026" },
   { slug: "zara-hussain", name: "Zara Hussain", city: "Karachi", discipline: "Painter", bio: "Paints Karachi's streets, rain and light in loose, atmospheric oils.", yearsPractising: 7, customOrders: true, commissionTime: "3–5 weeks", joined: "2026" },
-  { slug: "noor-fatima", name: "Noor Fatima", city: "Multan", discipline: "Resin artist", bio: "Combines Multan's woodworking heritage with resin, making functional pieces that feel like the sea.", yearsPractising: 4, customOrders: true, commissionTime: "2–3 weeks", joined: "2026" },
+  { slug: "noor-fatima", name: "Noor Fatima", city: "Multan", discipline: "Resin artist & potter", bio: "Works in resin and in Multan's blue pottery tradition, making functional pieces for everyday life.", yearsPractising: 4, customOrders: true, commissionTime: "2–3 weeks", joined: "2026" },
   { slug: "daniyal-mirza", name: "Daniyal Mirza", city: "Faisalabad", discipline: "Illustrator & maker", bio: "Turns original characters into hand-painted cardboard standees and props.", yearsPractising: 5, customOrders: true, commissionTime: "1–2 weeks", joined: "2026" },
 ];
 

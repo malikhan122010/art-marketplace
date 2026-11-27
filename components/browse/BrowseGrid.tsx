@@ -9,6 +9,7 @@ import { ArtworkCard } from "@/components/artwork/ArtworkCard";
 import {
   applyFilters,
   countActive,
+  CRAFTS,
   EMPTY_FILTERS,
   KINDS,
   PRICE_BANDS,
@@ -137,10 +138,13 @@ function Controls({
           label="Category"
           wide={w}
           value={f.category}
-          onChange={(v) => set({ category: v })}
+          onChange={(v) => set({ category: v, craft: v === "crafts" ? f.craft : "" })}
           allLabel="All categories"
           options={options.categories.map((c) => ({ value: c.slug, label: c.name }))}
         />
+      )}
+      {((lockedCategory ?? f.category) === "crafts" || f.craft) && (
+        <Pill label="Craft" wide={w} value={f.craft} onChange={(v) => set({ craft: v })} allLabel="All crafts" options={[...CRAFTS]} />
       )}
       <Pill label="Type" wide={w} value={f.kind} onChange={(v) => set({ kind: v })} allLabel="Any type" options={[...KINDS]} />
       <Pill
@@ -235,6 +239,7 @@ export function BrowseGrid({
   const chips: { label: string; clear: () => void }[] = [];
   if (f.q) chips.push({ label: `“${f.q}”`, clear: () => { setQuery(""); set({ q: "" }); } });
   if (!lockedCategory && f.category) chips.push({ label: categoryNames[f.category] ?? f.category, clear: () => set({ category: "" }) });
+  if (f.craft) chips.push({ label: CRAFTS.find((c) => c.value === f.craft)?.label ?? f.craft, clear: () => set({ craft: "" }) });
   if (f.kind) chips.push({ label: KINDS.find((k) => k.value === f.kind)?.label ?? f.kind, clear: () => set({ kind: "" }) });
   if (f.price) chips.push({ label: PRICE_BANDS.find((b) => b.value === f.price)?.label ?? f.price, clear: () => set({ price: "" }) });
   if (f.artist) chips.push({ label: options.artists.find((a) => a.slug === f.artist)?.name ?? f.artist, clear: () => set({ artist: "" }) });

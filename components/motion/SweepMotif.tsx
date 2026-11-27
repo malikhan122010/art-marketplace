@@ -6,10 +6,10 @@ import type { CategorySlug } from "@/lib/types";
     explore   → six brushstrokes, one in each studio's colour
     paintings → brushstrokes paint across        (.js-sweep-draw)
     sketches  → pencil hatching draws in         (.js-sweep-draw)
-    woodwork  → carved grooves run across        (.js-sweep-grow)
     manga     → speed lines burst outward        (.js-sweep-pop)
     sculpture → a spotlight beam falls           (.js-sweep-fade)
-    crafts    → truck-art flowers bloom          (.js-sweep-pop)
+    truck-art → truck-art flowers bloom          (.js-sweep-pop)
+    crafts    → a running stitch sews across     (.js-sweep-draw, in a mask)
   Decorative only; it never appears over artwork (the sheet covers the
   whole screen while it plays).
 */
@@ -61,18 +61,6 @@ export function SweepMotif({ studio }: { studio: CategorySlug | "explore" }) {
           ))}
         </svg>
       );
-    case "woodwork":
-      return (
-        <div className="absolute inset-0">
-          {[20, 38, 62, 80].map((top) => (
-            <div
-              key={top}
-              className="js-sweep-grow absolute inset-x-0 h-[2px] origin-left"
-              style={{ top: `${top}%`, background: "linear-gradient(to bottom, rgb(0 0 0 / 0.5), rgb(255 200 150 / 0.2))" }}
-            />
-          ))}
-        </div>
-      );
     case "manga":
       return (
         <svg className="js-sweep-pop absolute top-1/2 left-1/2 size-[160vmax] -translate-x-1/2 -translate-y-1/2" viewBox="-500 -500 1000 1000">
@@ -103,7 +91,7 @@ export function SweepMotif({ studio }: { studio: CategorySlug | "explore" }) {
           }}
         />
       );
-    case "crafts":
+    case "truck-art":
       return (
         <div className="absolute inset-0">
           {[
@@ -130,5 +118,35 @@ export function SweepMotif({ studio }: { studio: CategorySlug | "explore" }) {
           ))}
         </div>
       );
+    case "crafts":
+      return (
+        <svg className="absolute inset-0 size-full" viewBox="0 0 1000 600" preserveAspectRatio="none">
+          <defs>
+            {SWEEP_STITCHES.map((t) => (
+              <mask key={t.id} id={t.id} maskUnits="userSpaceOnUse" x="-60" y="0" width="1120" height="600">
+                <Draw d={t.d} color="#fff" width={16} opacity={1} />
+              </mask>
+            ))}
+          </defs>
+          {SWEEP_STITCHES.map((t) => (
+            <path
+              key={t.id}
+              d={t.d}
+              mask={`url(#${t.id})`}
+              fill="none"
+              stroke={t.c}
+              strokeOpacity={0.45}
+              strokeWidth={3.5}
+              strokeDasharray="16 11"
+              strokeLinecap="round"
+            />
+          ))}
+        </svg>
+      );
   }
 }
+
+const SWEEP_STITCHES = [
+  { id: "sw-a", d: "M-40 170 C 220 110, 460 240, 700 160 S 940 120, 1040 180", c: "#34437e" },
+  { id: "sw-b", d: "M-40 440 C 240 500, 500 380, 740 450 S 960 500, 1040 430", c: "#b5532f" },
+];

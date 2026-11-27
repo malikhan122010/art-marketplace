@@ -8,17 +8,26 @@ export interface NavItem {
   href: string;
 }
 
-/** Main navigation (brief §11). The logo also links Home. */
+/** The six worlds, in chapter order (BLUEPRINT §4a). */
+export const categoryNav: NavItem[] = [
+  { label: "Paintings", href: "/category/paintings" },
+  { label: "Sketches", href: "/category/sketches" },
+  { label: "Manga & Anime", href: "/category/manga" },
+  { label: "Truck Art", href: "/category/truck-art" },
+  { label: "Sculpture & Figures", href: "/category/sculpture" },
+  { label: "Handmade Crafts", href: "/category/crafts" },
+];
+
+/** Desktop menu (D23): Home · Explore · Categories ▾ · Artists. The
+    "Categories" dropdown (components/layout/CategoriesMenu) sits after Explore. */
 export const mainNav: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Explore", href: "/explore" },
-  { label: "Paintings", href: "/category/paintings" },
-  { label: "Sketches", href: "/category/sketches" },
-  { label: "Woodwork", href: "/category/woodwork" },
-  { label: "Manga & Anime", href: "/category/manga" },
-  { label: "Truck Art", href: "/category/crafts" },
   { label: "Artists", href: "/artists" },
 ];
+
+/** Phone menu: Home, Explore, all six worlds, Artists. */
+export const mobileNav: NavItem[] = [mainNav[0], mainNav[1], ...categoryNav, mainNav[2]];
 
 export const sellLink: NavItem = { label: "Sell Your Artwork", href: "/sell" };
 
@@ -29,10 +38,11 @@ export const footerNav: { title: string; links: NavItem[] }[] = [
       { label: "All artwork", href: "/explore" },
       { label: "Paintings", href: "/category/paintings" },
       { label: "Sketches", href: "/category/sketches" },
-      { label: "Woodwork", href: "/category/woodwork" },
       { label: "Manga & Anime", href: "/category/manga" },
+      { label: "Truck Art", href: "/category/truck-art" },
       { label: "Sculpture & Figures", href: "/category/sculpture" },
-      { label: "Truck Art & Crafts", href: "/category/crafts" },
+      { label: "Handmade Crafts", href: "/category/crafts" },
+      { label: "Woodwork", href: "/category/crafts?craft=woodwork" },
     ],
   },
   {
@@ -69,6 +79,6 @@ export const footerNav: { title: string; links: NavItem[] }[] = [
     category pages, and the link's label shown in the sweep. */
 export function transitionFor(item: NavItem): { label: string; variant?: string } {
   const m = item.href.match(/^\/category\/([a-z-]+)/);
-  const label = item.href === "/category/crafts" ? "Truck Art & Crafts" : item.label;
+  const label = item.href === "/category/crafts" ? "Handmade Crafts" : item.href.startsWith("/category/crafts?craft=") ? `Crafts · ${item.label}` : item.label;
   return { label, variant: m ? m[1] : item.href === "/explore" ? "explore" : undefined };
 }

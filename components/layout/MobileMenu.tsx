@@ -4,7 +4,7 @@ import { TransitionLink } from "@/components/motion/TransitionLink";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { ArrowRight, Heart, User, X } from "lucide-react";
-import { mainNav, sellLink, transitionFor } from "@/lib/navigation";
+import { mobileNav, sellLink, transitionFor } from "@/lib/navigation";
 import { Logo } from "./Logo";
 
 /*
@@ -14,9 +14,8 @@ import { Logo } from "./Logo";
     to the menu button. The page behind can't scroll while it's open.
 */
 
-const primary = mainNav; // includes Home
+const primary = mobileNav; // Home, Explore, all six worlds, Artists
 const secondary = [
-  { label: "Sculpture & Figures", href: "/category/sculpture" },
   { label: "Custom artwork", href: "/custom" },
 ];
 

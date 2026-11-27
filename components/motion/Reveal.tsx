@@ -31,13 +31,14 @@ export function InView({
   className,
   threshold = 0.12,
   style,
+  ...rest
 }: {
   as?: ElementType;
   children: ReactNode;
   className?: string;
   threshold?: number;
   style?: React.CSSProperties;
-}) {
+} & Omit<React.HTMLAttributes<HTMLElement>, "children" | "className" | "style"> & { [data: `data-${string}`]: string | undefined }) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -88,7 +89,7 @@ export function InView({
   }, [threshold]);
 
   return (
-    <Tag ref={ref} data-reveal-scope="" className={className} style={style}>
+    <Tag {...rest} ref={ref} data-reveal-scope="" className={className} style={style}>
       {children}
     </Tag>
   );

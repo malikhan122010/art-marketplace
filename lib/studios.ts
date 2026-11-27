@@ -4,10 +4,10 @@ import type { CategorySlug } from "@/lib/types";
 export const studioTexture: Record<CategorySlug, string> = {
   paintings: "texture-paint bg-studio-art",
   sketches: "texture-paper",
-  woodwork: "texture-wood",
   manga: "texture-halftone",
   sculpture: "texture-stone",
-  crafts: "texture-truckart bg-studio-art",
+  "truck-art": "texture-truckart bg-studio-art",
+  crafts: "texture-linen",
 };
 
 export function isStudio(value: string | undefined): value is CategorySlug {

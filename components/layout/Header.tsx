@@ -18,7 +18,7 @@ import { NavLinks, NavLinksFallback } from "./NavLinks";
   At the very top of a page it is transparent (so the hero's colour flows
   behind it). Once you scroll, it gains a soft paper background and a hairline.
 
-  Desktop (≥1280px): logo · main links · icons · Sell Your Artwork
+  Desktop (≥1280px): logo · Home · Explore · Categories ▾ · Artists · icons · Sell Your Artwork
   Smaller screens:   logo · search · bag · menu button (opens MobileMenu)
 */
 
@@ -74,8 +74,8 @@ export function Header({ searchIndex }: { searchIndex?: SearchIndex }) {
           <Logo />
 
           <nav aria-label="Main" className="hidden xl:block">
-            <Suspense fallback={<NavLinksFallback />}>
-              <NavLinks />
+            <Suspense fallback={<NavLinksFallback categories={searchIndex?.categories} />}>
+              <NavLinks categories={searchIndex?.categories} />
             </Suspense>
           </nav>
 

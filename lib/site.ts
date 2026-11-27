@@ -7,7 +7,7 @@ export const site = {
   name: "Untitled Gallery",
   tagline: "Original art & handmade work from Pakistan",
   description:
-    "A gallery-marketplace where verified Pakistani artists sell original paintings, sketches, woodwork, sculpture, manga art and handmade creations.",
+    "A gallery-marketplace where verified Pakistani artists sell original paintings, sketches, manga art, truck art, sculpture and handmade crafts.",
   currency: "PKR",
   /* Fixed rather than "current year" so pages can be fully pre-rendered. */
   copyrightYear: 2026,

@@ -5,13 +5,17 @@
 
 export type MatTone = "ivory" | "stone" | "charcoal";
 
+/** The six creative worlds (BLUEPRINT §3.3, D21). */
 export type CategorySlug =
   | "paintings"
   | "sketches"
-  | "woodwork"
   | "manga"
+  | "truck-art"
   | "sculpture"
   | "crafts";
+
+/** Kinds of work inside Handmade Crafts (D21). Woodwork lives here now. */
+export type CraftType = "woodwork" | "pottery" | "embroidery" | "resin" | "paper";
 
 export interface ArtworkImage {
   src: string;
@@ -48,6 +52,8 @@ export interface Artwork {
   customOrders: boolean;
   /** When the listing went live (ISO date) — drives "Recently added". */
   listedAt: string;
+  /** Only for Handmade Crafts: which craft it is (filterable). */
+  craft?: CraftType;
 }
 
 export interface Category {
@@ -65,6 +71,10 @@ export interface Category {
   intro: string;
   /** "What to look for" notes: three short collector tips */
   notes: { title: string; text: string }[];
+  /** Homepage "Six creative worlds" chapter: the art form's background (2–3 sentences) */
+  story: string;
+  /** Homepage chapter: three short "you'll find" highlights */
+  highlights: string[];
 }
 
 export interface ArtistStory {
