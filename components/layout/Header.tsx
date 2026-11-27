@@ -120,7 +120,7 @@ export function Header({ searchIndex }: { searchIndex?: SearchIndex }) {
       </header>
 
       <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <SearchPanel open={searchOpen} onClose={closeSearch} index={searchIndex} />
+      <SearchPanel open={searchOpen} onClose={closeSearch} />
     </>
   );
 }

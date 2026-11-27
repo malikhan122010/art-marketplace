@@ -2,9 +2,23 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, Columns2, Search, SlidersHorizontal, Square, X } from "lucide-react";
+import {
+  ChevronDown,
+  Columns2,
+  Search,
+  SlidersHorizontal,
+  Square,
+  X,
+} from "lucide-react";
 import { ArtworkCard } from "@/components/artwork/ArtworkCard";
 import {
   applyFilters,
@@ -19,6 +33,7 @@ import {
   type BrowseFilters,
 } from "@/lib/browse";
 import type { BrowseItem } from "@/lib/data/artworks";
+import { useSearch } from "@/lib/use-search";
 import { cn } from "@/lib/cn";
 
 /*
@@ -45,7 +60,11 @@ function useCols(): [1 | 2, (c: 1 | 2) => void] {
       colsListeners.add(fn);
       return () => colsListeners.delete(fn);
     },
-    () => (typeof localStorage !== "undefined" && localStorage.getItem(COLS_KEY) === "2" ? 2 : 1),
+    () =>
+      typeof localStorage !== "undefined" &&
+      localStorage.getItem(COLS_KEY) === "2"
+        ? 2
+        : 1,
     () => 1,
   );
   const set = (c: 1 | 2) => {
@@ -79,7 +98,9 @@ function Pill({
         onChange={(e) => onChange(e.target.value)}
         className={cn(
           "h-11 cursor-pointer appearance-none rounded-full border bg-transparent pr-10 pl-5 text-sm font-semibold transition-colors duration-300",
-          value ? "border-current" : "border-current/20 hover:border-current/60",
+          value
+            ? "border-current"
+            : "border-current/20 hover:border-current/60",
           wide && "w-full",
         )}
       >
@@ -90,12 +111,26 @@ function Pill({
           </option>
         ))}
       </select>
-      <ChevronDown aria-hidden size={16} className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 opacity-60" />
+      <ChevronDown
+        aria-hidden
+        size={16}
+        className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 opacity-60"
+      />
     </label>
   );
 }
 
-function Toggle({ on, onChange, children, wide }: { on: boolean; onChange: (v: boolean) => void; children: ReactNode; wide?: boolean }) {
+function Toggle({
+  on,
+  onChange,
+  children,
+  wide,
+}: {
+  on: boolean;
+  onChange: (v: boolean) => void;
+  children: ReactNode;
+  wide?: boolean;
+}) {
   return (
     <button
       type="button"
@@ -103,13 +138,18 @@ function Toggle({ on, onChange, children, wide }: { on: boolean; onChange: (v: b
       onClick={() => onChange(!on)}
       className={cn(
         "inline-flex h-11 items-center gap-2 rounded-full border px-5 text-sm font-semibold transition-colors duration-300",
-        on ? "border-current bg-current/[0.06]" : "border-current/20 hover:border-current/60",
+        on
+          ? "border-current bg-current/[0.06]"
+          : "border-current/20 hover:border-current/60",
         wide && "w-full justify-center",
       )}
     >
       <span
         aria-hidden
-        className={cn("size-2 rounded-full transition-transform duration-300", on ? "scale-100 bg-studio-accent" : "scale-0")}
+        className={cn(
+          "size-2 rounded-full transition-transform duration-300",
+          on ? "scale-100 bg-studio-accent" : "scale-0",
+        )}
       />
       {children}
     </button>
@@ -132,21 +172,44 @@ function Controls({
 }) {
   const w = stacked;
   return (
-    <div className={cn(stacked ? "grid gap-3" : "flex flex-wrap items-center gap-2.5")}>
+    <div
+      className={cn(
+        stacked ? "grid gap-3" : "flex flex-wrap items-center gap-2.5",
+      )}
+    >
       {!lockedCategory && (
         <Pill
           label="Category"
           wide={w}
           value={f.category}
-          onChange={(v) => set({ category: v, craft: v === "crafts" ? f.craft : "" })}
+          onChange={(v) =>
+            set({ category: v, craft: v === "crafts" ? f.craft : "" })
+          }
           allLabel="All categories"
-          options={options.categories.map((c) => ({ value: c.slug, label: c.name }))}
+          options={options.categories.map((c) => ({
+            value: c.slug,
+            label: c.name,
+          }))}
         />
       )}
       {((lockedCategory ?? f.category) === "crafts" || f.craft) && (
-        <Pill label="Craft" wide={w} value={f.craft} onChange={(v) => set({ craft: v })} allLabel="All crafts" options={[...CRAFTS]} />
+        <Pill
+          label="Craft"
+          wide={w}
+          value={f.craft}
+          onChange={(v) => set({ craft: v })}
+          allLabel="All crafts"
+          options={[...CRAFTS]}
+        />
       )}
-      <Pill label="Type" wide={w} value={f.kind} onChange={(v) => set({ kind: v })} allLabel="Any type" options={[...KINDS]} />
+      <Pill
+        label="Type"
+        wide={w}
+        value={f.kind}
+        onChange={(v) => set({ kind: v })}
+        allLabel="Any type"
+        options={[...KINDS]}
+      />
       <Pill
         label="Price"
         wide={w}
@@ -195,7 +258,10 @@ export function BrowseGrid({
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const f = useMemo(() => readFilters(new URLSearchParams(params.toString())), [params]);
+  const f = useMemo(
+    () => readFilters(new URLSearchParams(params.toString())),
+    [params],
+  );
   const [cols, setCols] = useCols();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [query, setQuery] = useState(f.q);
@@ -206,9 +272,24 @@ export function BrowseGrid({
     setQuery(f.q);
   }
 
-  const categoryNames = useMemo(() => Object.fromEntries(options.categories.map((c) => [c.slug, c.name])), [options]);
-  const effective = useMemo(() => (lockedCategory ? { ...f, category: lockedCategory } : f), [f, lockedCategory]);
-  const results = useMemo(() => applyFilters(items, effective), [items, effective]);
+  const categoryNames = useMemo(
+    () => Object.fromEntries(options.categories.map((c) => [c.slug, c.name])),
+    [options],
+  );
+  const effective = useMemo(
+    () => (lockedCategory ? { ...f, category: lockedCategory } : f),
+    [f, lockedCategory],
+  );
+  // search: ranked matches from the database (keep showing the last results while a new search runs)
+  const search = useSearch(f.q, 0);
+  const [lastRanked, setLastRanked] = useState<string[] | null>(null);
+  if (search.data && search.data.artworkSlugs !== lastRanked) setLastRanked(search.data.artworkSlugs);
+  const ranked = search.data?.artworkSlugs ?? (f.q ? lastRanked : null);
+  const waiting = !!f.q && !search.data && !search.failed;
+  const results = useMemo(
+    () => (f.q && !ranked ? [] : applyFilters(items, effective, ranked)),
+    [items, effective, ranked, f.q],
+  );
   const active = countActive(f, lockedCategory);
 
   function set(patch: Partial<BrowseFilters>) {
@@ -218,7 +299,10 @@ export function BrowseGrid({
   }
   const clearAll = () => {
     setQuery("");
-    router.replace(pathname + writeFilters({ ...EMPTY_FILTERS, sort: f.sort }), { scroll: false });
+    router.replace(
+      pathname + writeFilters({ ...EMPTY_FILTERS, sort: f.sort }),
+      { scroll: false },
+    );
   };
 
   // search box: update the address a moment after typing stops
@@ -237,18 +321,57 @@ export function BrowseGrid({
 
   // the chips for active filters
   const chips: { label: string; clear: () => void }[] = [];
-  if (f.q) chips.push({ label: `“${f.q}”`, clear: () => { setQuery(""); set({ q: "" }); } });
-  if (!lockedCategory && f.category) chips.push({ label: categoryNames[f.category] ?? f.category, clear: () => set({ category: "" }) });
-  if (f.craft) chips.push({ label: CRAFTS.find((c) => c.value === f.craft)?.label ?? f.craft, clear: () => set({ craft: "" }) });
-  if (f.kind) chips.push({ label: KINDS.find((k) => k.value === f.kind)?.label ?? f.kind, clear: () => set({ kind: "" }) });
-  if (f.price) chips.push({ label: PRICE_BANDS.find((b) => b.value === f.price)?.label ?? f.price, clear: () => set({ price: "" }) });
-  if (f.artist) chips.push({ label: options.artists.find((a) => a.slug === f.artist)?.name ?? f.artist, clear: () => set({ artist: "" }) });
+  if (f.q)
+    chips.push({
+      label: `“${f.q}”`,
+      clear: () => {
+        setQuery("");
+        set({ q: "" });
+      },
+    });
+  if (!lockedCategory && f.category)
+    chips.push({
+      label: categoryNames[f.category] ?? f.category,
+      clear: () => set({ category: "" }),
+    });
+  if (f.craft)
+    chips.push({
+      label: CRAFTS.find((c) => c.value === f.craft)?.label ?? f.craft,
+      clear: () => set({ craft: "" }),
+    });
+  if (f.kind)
+    chips.push({
+      label: KINDS.find((k) => k.value === f.kind)?.label ?? f.kind,
+      clear: () => set({ kind: "" }),
+    });
+  if (f.price)
+    chips.push({
+      label: PRICE_BANDS.find((b) => b.value === f.price)?.label ?? f.price,
+      clear: () => set({ price: "" }),
+    });
+  if (f.artist)
+    chips.push({
+      label: options.artists.find((a) => a.slug === f.artist)?.name ?? f.artist,
+      clear: () => set({ artist: "" }),
+    });
   if (f.city) chips.push({ label: f.city, clear: () => set({ city: "" }) });
-  if (f.cod) chips.push({ label: "Cash on Delivery", clear: () => set({ cod: false }) });
-  if (f.custom) chips.push({ label: "Custom orders open", clear: () => set({ custom: false }) });
+  if (f.cod)
+    chips.push({ label: "Cash on Delivery", clear: () => set({ cod: false }) });
+  if (f.custom)
+    chips.push({
+      label: "Custom orders open",
+      clear: () => set({ custom: false }),
+    });
 
   const sortPill = (wide?: boolean) => (
-    <Pill label="Sort by" wide={wide} value={f.sort === "featured" ? "" : f.sort} onChange={(v) => set({ sort: v || "featured" })} options={SORTS.filter((s) => s.value !== "featured")} allLabel="Sort: Featured" />
+    <Pill
+      label="Sort by"
+      wide={wide}
+      value={f.sort === "featured" ? "" : f.sort}
+      onChange={(v) => set({ sort: v || "featured" })}
+      options={SORTS.filter((s) => s.value !== "featured")}
+      allLabel="Sort: Featured"
+    />
   );
 
   // a new key whenever the results change, so cards re-enter one by one
@@ -260,8 +383,14 @@ export function BrowseGrid({
       <div className="hidden md:block">
         {withSearch && (
           <label className="relative mb-5 block max-w-xl">
-            <span className="sr-only">Search artworks, artists and categories</span>
-            <Search aria-hidden size={18} className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 opacity-60" />
+            <span className="sr-only">
+              Search artworks, artists and categories
+            </span>
+            <Search
+              aria-hidden
+              size={18}
+              className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 opacity-60"
+            />
             <input
               type="search"
               value={query}
@@ -272,7 +401,12 @@ export function BrowseGrid({
           </label>
         )}
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <Controls f={f} set={set} options={options} lockedCategory={lockedCategory} />
+          <Controls
+            f={f}
+            set={set}
+            options={options}
+            lockedCategory={lockedCategory}
+          />
           {sortPill()}
         </div>
       </div>
@@ -287,13 +421,19 @@ export function BrowseGrid({
           <SlidersHorizontal size={17} />
           Filter & sort{active > 0 && ` (${active})`}
         </button>
-        <div role="group" aria-label="Cards per row" className="flex rounded-full border border-current/20 p-1">
+        <div
+          role="group"
+          aria-label="Cards per row"
+          className="flex rounded-full border border-current/20 p-1"
+        >
           {[1, 2].map((n) => (
             <button
               key={n}
               type="button"
               aria-pressed={cols === n}
-              aria-label={n === 1 ? "One per row, larger images" : "Two per row"}
+              aria-label={
+                n === 1 ? "One per row, larger images" : "Two per row"
+              }
               onClick={() => setCols(n as 1 | 2)}
               className={cn(
                 "grid size-9 place-items-center rounded-full transition-colors duration-300",
@@ -307,9 +447,14 @@ export function BrowseGrid({
       </div>
 
       {/* ---------- Chips + count ---------- */}
-      <div className="mt-6 flex flex-wrap items-center gap-2" aria-live="polite">
-        <p className="mr-2 text-sm font-semibold">
-          {results.length} {results.length === 1 ? "work" : "works"}
+      <div
+        className="mt-6 flex flex-wrap items-center gap-2"
+        aria-live="polite"
+      >
+        <p className="mr-2 text-sm font-semibold" aria-busy={waiting}>
+          {waiting && !ranked
+            ? "Searching…"
+            : `${results.length} ${results.length === 1 ? "work" : "works"}`}
         </p>
         {chips.map((c) => (
           <button
@@ -323,14 +468,22 @@ export function BrowseGrid({
           </button>
         ))}
         {chips.length > 1 && (
-          <button type="button" onClick={clearAll} className="ml-1 text-[0.8125rem] font-semibold underline underline-offset-4 opacity-70 hover:opacity-100">
+          <button
+            type="button"
+            onClick={clearAll}
+            className="ml-1 text-[0.8125rem] font-semibold underline underline-offset-4 opacity-70 hover:opacity-100"
+          >
             Clear all
           </button>
         )}
       </div>
 
       {/* ---------- The grid ---------- */}
-      {results.length > 0 ? (
+      {search.failed && f.q ? (
+        <p className="mt-12 text-[0.9375rem] opacity-70">
+          Search isn&rsquo;t available right now. Please try again in a moment.
+        </p>
+      ) : waiting && !ranked ? null : results.length > 0 ? (
         <div
           key={gridKey}
           data-cols={cols}
@@ -340,26 +493,47 @@ export function BrowseGrid({
           )}
         >
           {results.map((a, i) => (
-            <div key={a.id} className="browse-item" style={{ "--i": Math.min(i, 8) } as React.CSSProperties}>
+            <div
+              key={a.id}
+              className="browse-item"
+              style={{ "--i": Math.min(i, 8) } as React.CSSProperties}
+            >
               <ArtworkCard artwork={a} />
             </div>
           ))}
         </div>
       ) : (
         <div className="mt-12 rounded-[2px] border border-current/15 p-10 text-center">
-          <p className="font-display text-2xl">Nothing on the wall matches that yet</p>
-          <p className="mt-2 text-[0.9375rem] opacity-70">Try removing a filter, or search for something broader.</p>
-          <button type="button" onClick={clearAll} className="mt-6 inline-flex h-11 items-center rounded-full border border-current/30 px-6 text-sm font-semibold hover:border-current">
+          <p className="font-display text-2xl">
+            Nothing on the wall matches that yet
+          </p>
+          <p className="mt-2 text-[0.9375rem] opacity-70">
+            Try removing a filter, or search for something broader.
+          </p>
+          <button
+            type="button"
+            onClick={clearAll}
+            className="mt-6 inline-flex h-11 items-center rounded-full border border-current/30 px-6 text-sm font-semibold hover:border-current"
+          >
             Clear filters
           </button>
         </div>
       )}
 
       {/* ---------- Phone bottom sheet ---------- */}
-      <FilterSheet open={sheetOpen} onClose={() => setSheetOpen(false)} count={results.length} onClear={clearAll}>
+      <FilterSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        count={results.length}
+        onClear={clearAll}
+      >
         <label className="relative mb-3 block">
           <span className="sr-only">Search</span>
-          <Search aria-hidden size={18} className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 opacity-60" />
+          <Search
+            aria-hidden
+            size={18}
+            className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 opacity-60"
+          />
           <input
             type="search"
             value={query}
@@ -368,7 +542,13 @@ export function BrowseGrid({
             className="h-12 w-full rounded-full border border-ink/20 bg-transparent pr-5 pl-12 text-[0.9375rem] outline-none focus:border-ink/70"
           />
         </label>
-        <Controls f={f} set={set} options={options} lockedCategory={lockedCategory} stacked />
+        <Controls
+          f={f}
+          set={set}
+          options={options}
+          lockedCategory={lockedCategory}
+          stacked
+        />
         <div className="mt-3">{sortPill(true)}</div>
       </FilterSheet>
     </div>
@@ -402,12 +582,21 @@ function FilterSheet({
 
   // Rendered straight into <body>, above everything (animated page sections
   // can't trap it underneath the header).
-  const inBrowser = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const inBrowser = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
   if (!inBrowser) return null;
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[60] md:hidden" role="dialog" aria-modal="true" aria-label="Filter and sort">
+        <div
+          className="fixed inset-0 z-[60] md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filter and sort"
+        >
           <motion.div
             className="absolute inset-0 bg-ink/40"
             initial={{ opacity: 0 }}
@@ -424,16 +613,29 @@ function FilterSheet({
           >
             <div className="flex items-center justify-between px-6 pt-5 pb-3">
               <p className="font-display text-2xl">Filter & sort</p>
-              <button type="button" onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-full hover:bg-ink/[0.06]">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="grid size-10 place-items-center rounded-full hover:bg-ink/[0.06]"
+              >
                 <X size={20} />
               </button>
             </div>
             <div className="overflow-y-auto px-6 pb-4">{children}</div>
             <div className="flex gap-3 border-t border-ink/10 px-6 py-4">
-              <button type="button" onClick={onClear} className="h-12 rounded-full px-5 text-sm font-semibold underline underline-offset-4">
+              <button
+                type="button"
+                onClick={onClear}
+                className="h-12 rounded-full px-5 text-sm font-semibold underline underline-offset-4"
+              >
                 Clear all
               </button>
-              <button type="button" onClick={onClose} className="h-12 flex-1 rounded-full bg-ink text-sm font-semibold text-paper">
+              <button
+                type="button"
+                onClick={onClose}
+                className="h-12 flex-1 rounded-full bg-ink text-sm font-semibold text-paper"
+              >
                 Show {count} {count === 1 ? "work" : "works"}
               </button>
             </div>

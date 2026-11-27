@@ -335,36 +335,11 @@ export async function getArtistBySlug(slug: string) {
   return all.find((a) => a.slug === slug);
 }
 
-/** The words a piece can be found by, everywhere search is offered (lower case). */
-function searchTextFor(a: Detailed, catalog: Catalog): string {
-  const artist = catalog.artists.find((p) => p.slug === a.artist.slug);
-  const category = catalog.categories.find((c) => c.slug === a.category);
-  return [
-    a.title,
-    a.artist.name,
-    a.artist.city,
-    artist?.discipline,
-    a.medium,
-    a.detail.kind,
-    a.detail.materials.join(" "),
-    category?.name,
-    category?.blurb,
-    a.craft,
-    a.detail.description,
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-}
-
-/** Artworks with the extra fields browsing, filters and search need. */
+/** Artworks with the extra fields browsing and filters need.
+    (Searching happens in the database: lib/data/search.ts.) */
 export async function getBrowseItems() {
-  const catalog = await loadCatalog();
-  return catalog.artworks.map((a) => ({
-    ...toArtwork(a),
-    kind: a.detail.kind,
-    searchText: searchTextFor(a, catalog),
-  }));
+  const { artworks } = await loadCatalog();
+  return artworks.map((a) => ({ ...toArtwork(a), kind: a.detail.kind }));
 }
 export type BrowseItem = Awaited<ReturnType<typeof getBrowseItems>>[number];
 
@@ -383,26 +358,11 @@ export async function getBrowseOptions() {
   };
 }
 
-/** A small list the header search panel uses for instant suggestions. */
+/** What the header needs on every page: the six worlds for the Categories
+    menu (search suggestions come from /api/search). Kept small on purpose. */
 export async function getSearchIndex() {
-  const catalog = await loadCatalog();
-  const { artworks, artists, categories } = catalog;
+  const { artworks, categories } = await loadCatalog();
   return {
-    artworks: artworks.map((a) => ({
-      slug: a.slug,
-      title: a.title,
-      artist: a.artist.name,
-      city: a.artist.city,
-      medium: a.medium,
-      image: a.image.src,
-      searchText: searchTextFor(a, catalog),
-    })),
-    artists: artists.map((p) => ({
-      slug: p.slug,
-      name: p.name,
-      discipline: p.discipline,
-      city: p.city,
-    })),
     categories: categories.map((c) => {
       const cover = artworks.find((a) => a.id === c.coverArtworkId);
       return {

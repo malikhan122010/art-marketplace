@@ -94,22 +94,22 @@ export function writeFilters(f: BrowseFilters): string {
   return s ? `?${s}` : "";
 }
 
-/** Words typed in search must all appear somewhere in the piece's details
-    (the same searchable words the header search panel uses). */
-function matchesSearch(item: BrowseItem, q: string) {
-  const haystack = item.searchText;
-  return q
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((word) => haystack.includes(word));
-}
-
-export function applyFilters(items: BrowseItem[], f: BrowseFilters): BrowseItem[] {
+/**
+  Filters and sorts the pieces. When there's a search, `ranked` is the list of
+  matching slugs from the database (best first, see lib/data/search.ts): only
+  those pieces are kept, and "Featured" order becomes best-match order.
+*/
+export function applyFilters(
+  items: BrowseItem[],
+  f: BrowseFilters,
+  ranked?: string[] | null,
+): BrowseItem[] {
   const band = PRICE_BANDS.find((b) => b.value === f.price);
+  const rank =
+    f.q && ranked ? new Map(ranked.map((slug, i) => [slug, i])) : null;
   const result = items.filter(
     (a) =>
-      (!f.q || matchesSearch(a, f.q)) &&
+      (!rank || rank.has(a.slug)) &&
       (!f.category || a.category === f.category) &&
       (!f.craft || a.craft === f.craft) &&
       (!f.kind || a.kind === f.kind) &&
@@ -119,7 +119,10 @@ export function applyFilters(items: BrowseItem[], f: BrowseFilters): BrowseItem[
       (!f.cod || a.codAvailable) &&
       (!f.custom || a.customOrders),
   );
-  if (f.sort === "newest") result.sort((a, b) => b.listedAt.localeCompare(a.listedAt));
+  if (rank && (!f.sort || f.sort === "featured"))
+    result.sort((a, b) => rank.get(a.slug)! - rank.get(b.slug)!);
+  if (f.sort === "newest")
+    result.sort((a, b) => b.listedAt.localeCompare(a.listedAt));
   if (f.sort === "price-asc") result.sort((a, b) => a.pricePKR - b.pricePKR);
   if (f.sort === "price-desc") result.sort((a, b) => b.pricePKR - a.pricePKR);
   return result;

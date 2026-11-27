@@ -32,7 +32,7 @@ Premium Pakistani art & handmade marketplace. The master plan is **docs/BLUEPRIN
 
 ## Browsing & detail pages (Stage 5)
 - Artwork page `app/(shop)/artwork/[slug]` (ArtworkViewer: views + portal lightbox zoom; PurchaseActions: bag/buy show a "coming soon" note, wishlist in localStorage). Artists: `/artists`, `/artists/[slug]`.
-- Explore `/explore` and category pages use `components/browse/BrowseGrid.tsx` (inside Suspense, reads/writes filters in the URL via `lib/browse.ts`). Search everywhere matches `searchText` built in `lib/data/artworks.ts`. Header search: `components/layout/SearchPanel.tsx` (index passed from the shop layout).
+- Explore `/explore` and category pages use `components/browse/BrowseGrid.tsx` (inside Suspense, reads/writes filters in the URL via `lib/browse.ts`). Search (Stage 7b) runs in the database: `search_artworks` / `search_artists` (migration …_search.sql, weighted full-text + prefix + typo fallback) → `lib/data/search.ts` → `GET /api/search` → `useSearch()` (lib/use-search.ts) in the header SearchPanel and BrowseGrid (ranked slugs passed to `applyFilters`).
 - Full-screen layers inside page content (lightbox, filter sheet) must render via createPortal to <body>: animated ancestors (#main, rv reveals) otherwise trap them under the header.
 
 ## Sell page (Stage 6)
