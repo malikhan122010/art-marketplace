@@ -3,8 +3,11 @@ import { Suspense } from "react";
 import {
   CheckCircle2,
   Clock,
+  ExternalLink,
+  ImagePlus,
   PencilLine,
   PhoneCall,
+  Store,
   XCircle,
 } from "lucide-react";
 import { TransitionLink } from "@/components/motion/TransitionLink";
@@ -95,7 +98,7 @@ async function DashboardContent({
     approved: {
       icon: CheckCircle2,
       title: "Your shop is approved",
-      text: "Welcome to the gallery! Shop editing and artwork upload arrive in the next steps.",
+      text: "Welcome to the gallery! Your artist page is live. Make it yours, then add your first artworks.",
       tone: "bg-pista/20 ring-pista/50",
     },
     rejected: {
@@ -160,7 +163,53 @@ async function DashboardContent({
         </div>
       </div>
 
-      {application && (
+      {shop.status === "approved" && (
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <TransitionLink
+            href="/dashboard/shop"
+            className="group rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 transition-shadow hover:shadow-[0_20px_40px_-26px_rgb(22_19_15/0.5)]"
+          >
+            <Store aria-hidden size={22} />
+            <p className="mt-4 font-display text-xl">Shop profile</p>
+            <p className="mt-1 text-sm text-ink/60">
+              Photo, bio, story and custom orders.
+            </p>
+            <span className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">
+              Edit
+            </span>
+          </TransitionLink>
+          <TransitionLink
+            href="/dashboard/artworks"
+            className="group rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 transition-shadow hover:shadow-[0_20px_40px_-26px_rgb(22_19_15/0.5)]"
+          >
+            <ImagePlus aria-hidden size={22} />
+            <p className="mt-4 font-display text-xl">Your artworks</p>
+            <p className="mt-1 text-sm text-ink/60">
+              Add pieces, see what&rsquo;s live or in review.
+            </p>
+            <span className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">
+              Open
+            </span>
+          </TransitionLink>
+          <a
+            href={`/artists/${shop.slug}`}
+            target="_blank"
+            rel="noreferrer"
+            className="group rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 transition-shadow hover:shadow-[0_20px_40px_-26px_rgb(22_19_15/0.5)]"
+          >
+            <ExternalLink aria-hidden size={22} />
+            <p className="mt-4 font-display text-xl">Public page</p>
+            <p className="mt-1 text-sm text-ink/60">
+              See exactly what buyers see.
+            </p>
+            <span className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">
+              Open ↗
+            </span>
+          </a>
+        </div>
+      )}
+
+      {application && shop.status !== "approved" && (
         <dl className="mt-6 grid gap-4 sm:grid-cols-3">
           <div className="rounded-[0.75rem] bg-paper p-5 ring-1 ring-ink/8">
             <dt className="text-sm text-ink/60">Sent</dt>

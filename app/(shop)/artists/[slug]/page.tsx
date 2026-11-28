@@ -20,7 +20,9 @@ export async function generateStaticParams() {
   return all.map((a) => ({ slug: a.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/artists/[slug]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/artists/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const artist = await getArtistBySlug(slug);
   if (!artist) return {};
@@ -29,7 +31,9 @@ export async function generateMetadata({ params }: PageProps<"/artists/[slug]">)
 
 const D = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
-export default async function ArtistPage({ params }: PageProps<"/artists/[slug]">) {
+export default async function ArtistPage({
+  params,
+}: PageProps<"/artists/[slug]">) {
   const { slug } = await params;
   const artist = await getArtistBySlug(slug);
   if (!artist) notFound();
@@ -37,18 +41,36 @@ export default async function ArtistPage({ params }: PageProps<"/artists/[slug]"
 
   return (
     <>
-      <InView as="section" threshold={0} className="texture-grain" style={{ background: washFromPalette(palette, 0.3) }}>
+      <InView
+        as="section"
+        threshold={0}
+        className="texture-grain"
+        style={{ background: washFromPalette(palette, 0.3) }}
+      >
         <Container className="py-16 lg:py-24">
-          <TransitionLink href="/artists" transition={{ label: "Artists" }} className="rv-fade text-sm text-ink/60 hover:text-ink">
+          <TransitionLink
+            href="/artists"
+            transition={{ label: "Artists" }}
+            className="rv-fade text-sm text-ink/60 hover:text-ink"
+          >
             ← All artists
           </TransitionLink>
           <div className="mt-10 flex flex-col gap-8 sm:flex-row sm:items-center sm:gap-10">
-            <Monogram name={artist.name} className="rv-pop size-28 text-4xl lg:size-36 lg:text-5xl" />
+            <Monogram
+              name={artist.name}
+              src={artist.avatar}
+              className="rv-pop size-28 text-4xl lg:size-36 lg:text-5xl"
+            />
             <div>
               <p className="rv text-eyebrow text-ink/60" style={D(120)}>
-                {artist.discipline} · {artist.city} · {artist.yearsPractising} years at the craft
+                {artist.discipline} · {artist.city} · {artist.yearsPractising}{" "}
+                years at the craft
               </p>
-              <h1 aria-label={artist.name} className="rv-words text-display-xl mt-4" style={D(180)}>
+              <h1
+                aria-label={artist.name}
+                className="rv-words text-display-xl mt-4"
+                style={D(180)}
+              >
                 <Words text={artist.name} />
               </h1>
               <div className="rv mt-5 flex flex-wrap gap-2" style={D(450)}>
@@ -56,20 +78,26 @@ export default async function ArtistPage({ params }: PageProps<"/artists/[slug]"
                   <BadgeCheck size={13} /> Verified artist
                 </Badge>
                 {artist.customOrders ? (
-                  <Badge tone="accent">Custom orders open · {artist.commissionTime}</Badge>
+                  <Badge tone="accent">
+                    Custom orders open · {artist.commissionTime}
+                  </Badge>
                 ) : (
                   <Badge>Not taking commissions right now</Badge>
                 )}
               </div>
             </div>
           </div>
-          <p className="rv text-lead mt-10 max-w-3xl text-ink/80" style={D(520)}>
+          <p
+            className="rv text-lead mt-10 max-w-3xl text-ink/80"
+            style={D(520)}
+          >
             {artist.bio}
           </p>
           {artist.customOrders && (
             <div className="rv-fade mt-8" style={D(620)}>
               <Button href="/custom" size="lg">
-                Commission {firstName(artist.name)} <span className="nudge">→</span>
+                Commission {firstName(artist.name)}{" "}
+                <span className="nudge">→</span>
               </Button>
             </div>
           )}
@@ -82,15 +110,22 @@ export default async function ArtistPage({ params }: PageProps<"/artists/[slug]"
             <>
               <SectionIntro
                 eyebrow="On the wall"
-                title={artist.works.length === 1 ? "One work available" : `${artist.works.length} works available`}
+                title={
+                  artist.works.length === 1
+                    ? "One work available"
+                    : `${artist.works.length} works available`
+                }
               />
               <ArtworkRow artworks={artist.works} />
             </>
           ) : (
             // a newly approved artist, before their first piece is approved
-            <SectionIntro eyebrow="New to the gallery" title="First works coming soon">
-              {artist.name.split(" ")[0]} has just joined. Their first pieces will appear here once they&rsquo;re on the
-              wall.
+            <SectionIntro
+              eyebrow="New to the gallery"
+              title="First works coming soon"
+            >
+              {artist.name.split(" ")[0]} has just joined. Their first pieces
+              will appear here once they&rsquo;re on the wall.
             </SectionIntro>
           )}
         </Container>

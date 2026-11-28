@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ApplicationReview } from "@/components/admin/ApplicationReview";
+import { ListingReview } from "@/components/admin/ListingReview";
 import { PurgeButton } from "@/components/admin/PurgeButton";
 import { Container } from "@/components/ui/Container";
 import { requireAdmin } from "@/lib/auth";
@@ -8,6 +9,7 @@ import { formatRate } from "@/lib/commission";
 import {
   getApplications,
   getDueVerificationFiles,
+  getPendingListings,
 } from "@/lib/data/admin-review";
 import { getCategories } from "@/lib/data/artworks";
 import { createClient } from "@/lib/supabase/server";
@@ -52,6 +54,7 @@ async function AdminContent() {
     decided,
     due,
     categories,
+    listings,
   ] = await Promise.all([
     supabase
       .from("platform_settings")
@@ -62,12 +65,16 @@ async function AdminContent() {
       .from("artist_profiles")
       .select("id", { count: "exact", head: true })
       .eq("verification_status", "approved"),
-    supabase.from("artworks").select("id", { count: "exact", head: true }),
+    supabase
+      .from("artworks")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "published"),
     supabase.from("profiles").select("id", { count: "exact", head: true }),
     getApplications("pending"),
     getApplications("decided"),
     getDueVerificationFiles(),
     getCategories(),
+    getPendingListings(),
   ]);
   const worldNames = Object.fromEntries(
     categories.map((c) => [c.slug, c.name]),
@@ -76,7 +83,7 @@ async function AdminContent() {
   const stats = [
     ["Accounts", people.count ?? 0],
     ["Approved artists", artists.count ?? 0],
-    ["Artworks", artworks.count ?? 0],
+    ["Live artworks", artworks.count ?? 0],
     [
       "Commission",
       settings ? formatRate(Number(settings.commission_rate)) : "–",
@@ -124,6 +131,31 @@ async function AdminContent() {
             pending.map((item) => (
               <ApplicationReview
                 key={item.artistId}
+                item={item}
+                worldNames={worldNames}
+              />
+            ))
+          )}
+        </div>
+      </section>
+
+      <section className="mt-16" aria-labelledby="listings">
+        <h2 id="listings" className="font-display text-3xl">
+          New listings <span className="text-ink/45">({listings.length})</span>
+        </h2>
+        <p className="mt-2 max-w-2xl text-ink/65">
+          Every artwork is checked before it goes live, and again if the artist
+          changes its photos or details.
+        </p>
+        <div className="mt-8 grid gap-6">
+          {listings.length === 0 ? (
+            <p className="rounded-[0.75rem] bg-paper p-6 text-ink/60 ring-1 ring-ink/8">
+              No listings waiting.
+            </p>
+          ) : (
+            listings.map((item) => (
+              <ListingReview
+                key={item.id}
                 item={item}
                 worldNames={worldNames}
               />

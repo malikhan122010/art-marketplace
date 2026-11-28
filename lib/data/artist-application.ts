@@ -22,6 +22,9 @@ export interface MyApplication {
     yearsPractising: number;
     artForms: string[];
     status: ShopStatus;
+    customOrders: boolean;
+    commissionTime: string;
+    avatarPath: string | null;
   };
   application: {
     portfolioPhotos: string[];
@@ -48,7 +51,7 @@ export async function getMyApplication(
   const { data: shop } = await supabase
     .from("artist_profiles")
     .select(
-      "id, slug, name, city, discipline, bio, story, years_practising, art_forms, verification_status",
+      "id, slug, name, city, discipline, bio, story, years_practising, art_forms, verification_status, custom_orders, commission_time, avatar_path",
     )
     .eq("user_id", userId)
     .maybeSingle();
@@ -81,6 +84,9 @@ export async function getMyApplication(
       yearsPractising: shop.years_practising ?? 0,
       artForms: shop.art_forms ?? [],
       status: shop.verification_status as ShopStatus,
+      customOrders: shop.custom_orders ?? false,
+      commissionTime: shop.commission_time ?? "",
+      avatarPath: shop.avatar_path ?? null,
     },
     application: app
       ? {

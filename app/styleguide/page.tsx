@@ -15,6 +15,7 @@ import { site } from "@/lib/site";
 import { nastaliq } from "./fonts";
 import { CityDemo } from "./CityDemo";
 import { DialogDemo } from "./DialogDemo";
+import { SizeDemo } from "./SizeDemo";
 import { MatPicker } from "./MatPicker";
 import {
   StudioPreview,
@@ -635,6 +636,10 @@ export default async function StyleguidePage() {
             is focused first; Escape or the backdrop cancels.
           </p>
           <DialogDemo />
+        </div>
+        <div className="mt-16 space-y-6">
+          <h3 className="text-eyebrow text-ink/55">Artwork size</h3>
+          <SizeDemo />
         </div>
       </Section>
 

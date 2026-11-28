@@ -121,6 +121,8 @@ export interface ArtistProfile {
   /** Typical commission turnaround, if custom orders are open */
   commissionTime?: string;
   joined: string;
+  /** web address of their profile photo (Stage 8b), if they added one */
+  avatar?: string;
 }
 
 export interface Review {

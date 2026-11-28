@@ -1,9 +1,11 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
+import { publicStorageUrl } from "@/lib/storage-url";
 import type {
   Artwork,
   ArtworkDetail,
+  ArtworkImage,
   ArtworkKind,
   ArtistProfile,
   ArtistStory,
@@ -30,7 +32,12 @@ import type {
   search) move to paged database queries (Stage 7b onwards).
 */
 
-type Detailed = Artwork & { detail: ArtworkDetail; createdAt: string };
+type Detailed = Artwork & {
+  detail: ArtworkDetail;
+  createdAt: string;
+  /** extra photos after the main one (Stage 8c uploads) */
+  extraImages: ArtworkImage[];
+};
 
 interface Catalog {
   artworks: Detailed[];
@@ -43,9 +50,16 @@ interface Catalog {
 const CATEGORY_FIELDS =
   "slug, name, blurb, studio, headline, intro, notes, story, highlights, sort_order, cover_artwork_id";
 const ARTIST_FIELDS =
-  "id, slug, name, city, discipline, bio, years_practising, custom_orders, commission_time, joined, story_quote, story, story_rank, featured_artwork_id, created_at";
+  "id, slug, name, city, discipline, bio, years_practising, custom_orders, commission_time, joined, story_quote, story, story_rank, featured_artwork_id, avatar_path, created_at";
 const ARTWORK_FIELDS =
   "id, slug, title, category_slug, craft, medium, dimensions, price_pkr, mat, palette, kind, is_original, cod_available, custom_orders, year, description, process, materials, quantity, shipping_fee_pkr, dispatch_days, framing, listed_at, featured_rank, trending_rank, created_at, artist:artist_profiles!artworks_artist_id_fkey!inner(slug, name, city), images:artwork_images(src, width, height, alt, kind, sort_order)";
+
+/** Uploaded photos are stored as "storage:<path>" (set by the database); turn that into the public address. */
+export function imageSrc(src: string): string {
+  return src.startsWith("storage:")
+    ? publicStorageUrl("artworks", src.slice(8))
+    : src;
+}
 
 function fail(what: string, error: { message: string } | null): never {
   throw new Error(
@@ -90,7 +104,7 @@ async function loadCatalog(): Promise<Catalog> {
       dimensions: w.dimensions,
       image: main
         ? {
-            src: main.src,
+            src: imageSrc(main.src),
             width: main.width,
             height: main.height,
             alt: main.alt,
@@ -108,6 +122,14 @@ async function loadCatalog(): Promise<Catalog> {
       customOrders: w.custom_orders,
       listedAt: w.listed_at ?? w.created_at.slice(0, 10),
       ...(w.craft ? { craft: w.craft as CraftType } : {}),
+      extraImages: images
+        .filter((i) => i !== main)
+        .map((i) => ({
+          src: imageSrc(i.src),
+          width: i.width,
+          height: i.height,
+          alt: i.alt,
+        })),
       featuredRank: w.featured_rank,
       trendingRank: w.trending_rank,
       createdAt: w.created_at,
@@ -152,6 +174,9 @@ async function loadCatalog(): Promise<Catalog> {
     customOrders: p.custom_orders,
     ...(p.commission_time ? { commissionTime: p.commission_time } : {}),
     joined: p.joined,
+    ...(p.avatar_path
+      ? { avatar: publicStorageUrl("avatars", p.avatar_path) }
+      : {}),
   }));
 
   const stories: ArtistStory[] = artistRows.data
@@ -187,14 +212,10 @@ async function loadCatalog(): Promise<Catalog> {
 }
 
 /** The public Artwork shape (without the extra detail fields). */
+const INTERNAL_KEYS = new Set(["detail", "createdAt", "extraImages", "featuredRank", "trendingRank"]);
+
 function toArtwork(a: Detailed): Artwork {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { detail, createdAt, featuredRank, trendingRank, ...artwork } =
-    a as Detailed & {
-      featuredRank: number | null;
-      trendingRank: number | null;
-    };
-  return artwork;
+  return Object.fromEntries(Object.entries(a).filter(([k]) => !INTERNAL_KEYS.has(k))) as unknown as Artwork;
 }
 
 function ranked(
@@ -288,6 +309,7 @@ export async function getArtworkPage(slug: string): Promise<
       reviews: Review[];
       related: Artwork[];
       categoryName: string;
+      photos: ArtworkImage[];
     }
   | undefined
 > {
@@ -317,6 +339,7 @@ export async function getArtworkPage(slug: string): Promise<
     reviews: reviews.filter((r) => r.artworkId === piece.id),
     related,
     categoryName: categories.find((c) => c.slug === piece.category)?.name ?? "",
+    photos: piece.extraImages,
   };
 }
 

@@ -2,7 +2,13 @@
 
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 import { Maximize2, Minus, Plus, X } from "lucide-react";
 import type { ArtworkImage, MatTone } from "@/lib/types";
@@ -19,8 +25,8 @@ import { cn } from "@/lib/cn";
     dark gallery wall: click/tap to zoom in where you point, move to look
     around, Escape or × to close. Keyboard: + / − to zoom.
 
-  When artists upload real photos (Stage 8), the detail views become their
-  own close-up photographs instead of zoomed crops.
+  When the artist uploaded more photos (Stage 8c), those real photographs
+  replace the zoomed crops, each shown whole on the mat.
 */
 
 interface View {
@@ -38,7 +44,15 @@ const VIEWS: View[] = [
 
 const DETAIL_ZOOM = 2.4;
 
-function DetailImage({ image, focus, sizes }: { image: ArtworkImage; focus: { x: number; y: number }; sizes: string }) {
+function DetailImage({
+  image,
+  focus,
+  sizes,
+}: {
+  image: ArtworkImage;
+  focus: { x: number; y: number };
+  sizes: string;
+}) {
   return (
     <div className="relative size-full overflow-hidden">
       <Image
@@ -47,16 +61,37 @@ function DetailImage({ image, focus, sizes }: { image: ArtworkImage; focus: { x:
         fill
         sizes={sizes}
         className="object-cover"
-        style={{ transform: `scale(${DETAIL_ZOOM})`, transformOrigin: `${focus.x}% ${focus.y}%` }}
+        style={{
+          transform: `scale(${DETAIL_ZOOM})`,
+          transformOrigin: `${focus.x}% ${focus.y}%`,
+        }}
       />
     </div>
   );
 }
 
-export function ArtworkViewer({ image, mat }: { image: ArtworkImage; mat: MatTone }) {
+export function ArtworkViewer({
+  image: mainImage,
+  mat,
+  photos = [],
+}: {
+  image: ArtworkImage;
+  mat: MatTone;
+  photos?: ArtworkImage[];
+}) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
-  const view = VIEWS[active];
+  // real photos if the artist uploaded extra ones, otherwise zoomed details
+  const views: (View & { image: ArtworkImage })[] = photos.length
+    ? [
+        { label: "Full view", image: mainImage },
+        ...photos
+          .slice(0, 5)
+          .map((p, i) => ({ label: `Photo ${i + 2}`, image: p })),
+      ]
+    : VIEWS.map((v) => ({ ...v, image: mainImage }));
+  const view = views[Math.min(active, views.length - 1)];
+  const image = view.image;
 
   return (
     <div>
@@ -76,11 +111,31 @@ export function ArtworkViewer({ image, mat }: { image: ArtworkImage; mat: MatTon
               transition={{ duration: 0.35 }}
             >
               {view.focus ? (
-                <div className={cn("aspect-[4/5] p-[6%]", mat === "charcoal" ? "bg-mat-charcoal" : mat === "stone" ? "bg-mat-stone" : "bg-mat-ivory")}>
-                  <DetailImage image={image} focus={view.focus} sizes="(min-width: 1024px) 55vw, 95vw" />
+                <div
+                  className={cn(
+                    "aspect-[4/5] p-[6%]",
+                    mat === "charcoal"
+                      ? "bg-mat-charcoal"
+                      : mat === "stone"
+                        ? "bg-mat-stone"
+                        : "bg-mat-ivory",
+                  )}
+                >
+                  <DetailImage
+                    image={image}
+                    focus={view.focus}
+                    sizes="(min-width: 1024px) 55vw, 95vw"
+                  />
                 </div>
               ) : (
-                <ArtworkFrame image={image} mat={mat} stageRatio={4 / 5} eager interactive sizes="(min-width: 1024px) 55vw, 95vw" />
+                <ArtworkFrame
+                  image={image}
+                  mat={mat}
+                  stageRatio={4 / 5}
+                  eager
+                  interactive
+                  sizes="(min-width: 1024px) 55vw, 95vw"
+                />
               )}
             </motion.div>
           </AnimatePresence>
@@ -96,26 +151,52 @@ export function ArtworkViewer({ image, mat }: { image: ArtworkImage; mat: MatTon
       </div>
 
       {/* Thumbnails */}
-      <div className="mt-4 grid grid-cols-4 gap-3" role="tablist" aria-label="Artwork views">
-        {VIEWS.map((v, i) => (
+      <div
+        className={cn(
+          "mt-4 grid gap-3",
+          views.length > 4 ? "grid-cols-6" : "grid-cols-4",
+        )}
+        role="tablist"
+        aria-label="Artwork views"
+      >
+        {views.map((v, i) => (
           <button
             key={i}
             type="button"
             role="tab"
             aria-selected={i === active}
-            aria-label={i === 0 ? "Full view" : `Close-up detail ${i}`}
+            aria-label={
+              i === 0 ? "Full view" : v.focus ? `Close-up detail ${i}` : v.label
+            }
             onClick={() => setActive(i)}
             className={cn(
               "aspect-square overflow-hidden rounded-[2px] border-2 transition-[border-color,opacity] duration-300",
-              i === active ? "border-current" : "border-transparent opacity-70 hover:opacity-100",
+              i === active
+                ? "border-current"
+                : "border-transparent opacity-70 hover:opacity-100",
             )}
           >
-            <div className={cn("size-full p-[8%]", mat === "charcoal" ? "bg-mat-charcoal" : mat === "stone" ? "bg-mat-stone" : "bg-mat-ivory")}>
+            <div
+              className={cn(
+                "size-full p-[8%]",
+                mat === "charcoal"
+                  ? "bg-mat-charcoal"
+                  : mat === "stone"
+                    ? "bg-mat-stone"
+                    : "bg-mat-ivory",
+              )}
+            >
               {v.focus ? (
-                <DetailImage image={image} focus={v.focus} sizes="120px" />
+                <DetailImage image={v.image} focus={v.focus} sizes="120px" />
               ) : (
                 <div className="relative size-full">
-                  <Image src={image.src} alt="" fill sizes="120px" className="object-contain" />
+                  <Image
+                    src={v.image.src}
+                    alt=""
+                    fill
+                    sizes="120px"
+                    className="object-contain"
+                  />
                 </div>
               )}
             </div>
@@ -130,9 +211,21 @@ export function ArtworkViewer({ image, mat }: { image: ArtworkImage; mat: MatTon
 
 /* Full-screen zoom viewer */
 const noop = () => () => {};
-function Lightbox({ image, open, onClose }: { image: ArtworkImage; open: boolean; onClose: () => void }) {
+function Lightbox({
+  image,
+  open,
+  onClose,
+}: {
+  image: ArtworkImage;
+  open: boolean;
+  onClose: () => void;
+}) {
   // false while the server renders, true in the browser (no mismatch)
-  const inBrowser = useSyncExternalStore(noop, () => true, () => false);
+  const inBrowser = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
   const [zoom, setZoom] = useState(1);
   const [origin, setOrigin] = useState({ x: 50, y: 50 });
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -164,7 +257,10 @@ function Lightbox({ image, open, onClose }: { image: ArtworkImage; open: boolean
 
   const pointAt = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    setOrigin({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+    setOrigin({
+      x: ((e.clientX - r.left) / r.width) * 100,
+      y: ((e.clientY - r.top) / r.height) * 100,
+    });
   };
 
   // Rendered straight into <body> so no animated parent can trap it
@@ -185,23 +281,46 @@ function Lightbox({ image, open, onClose }: { image: ArtworkImage; open: boolean
         >
           <div className="flex items-center justify-between px-5 py-4 sm:px-8">
             <p className="text-sm text-paper/60">
-              {zoom > 1 ? "Move to look around · click to zoom out" : "Click where you'd like to look closer"}
+              {zoom > 1
+                ? "Move to look around · click to zoom out"
+                : "Click where you'd like to look closer"}
             </p>
             <div className="flex items-center gap-2">
-              <button type="button" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(1, z - 0.75))} className="grid size-10 place-items-center rounded-full hover:bg-paper/10">
+              <button
+                type="button"
+                aria-label="Zoom out"
+                onClick={() => setZoom((z) => Math.max(1, z - 0.75))}
+                className="grid size-10 place-items-center rounded-full hover:bg-paper/10"
+              >
                 <Minus size={18} />
               </button>
-              <button type="button" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(4, z + 0.75))} className="grid size-10 place-items-center rounded-full hover:bg-paper/10">
+              <button
+                type="button"
+                aria-label="Zoom in"
+                onClick={() => setZoom((z) => Math.min(4, z + 0.75))}
+                className="grid size-10 place-items-center rounded-full hover:bg-paper/10"
+              >
                 <Plus size={18} />
               </button>
-              <button ref={closeRef} type="button" aria-label="Close" onClick={onClose} className="ml-2 grid size-10 place-items-center rounded-full bg-paper/10 hover:bg-paper/20">
+              <button
+                ref={closeRef}
+                type="button"
+                aria-label="Close"
+                onClick={onClose}
+                className="ml-2 grid size-10 place-items-center rounded-full bg-paper/10 hover:bg-paper/20"
+              >
                 <X size={18} />
               </button>
             </div>
           </div>
           <div
-            className={cn("relative flex-1 overflow-hidden", zoom > 1 ? "cursor-zoom-out" : "cursor-zoom-in")}
-            onPointerMove={(e) => zoom > 1 && e.pointerType === "mouse" && pointAt(e)}
+            className={cn(
+              "relative flex-1 overflow-hidden",
+              zoom > 1 ? "cursor-zoom-out" : "cursor-zoom-in",
+            )}
+            onPointerMove={(e) =>
+              zoom > 1 && e.pointerType === "mouse" && pointAt(e)
+            }
             onClick={(e) => {
               if (zoom > 1) reset();
               else {
@@ -217,7 +336,10 @@ function Lightbox({ image, open, onClose }: { image: ArtworkImage; open: boolean
                 fill
                 sizes="100vw"
                 className="object-contain transition-transform duration-300 ease-out"
-                style={{ transform: `scale(${zoom})`, transformOrigin: `${origin.x}% ${origin.y}%` }}
+                style={{
+                  transform: `scale(${zoom})`,
+                  transformOrigin: `${origin.x}% ${origin.y}%`,
+                }}
               />
             </div>
           </div>

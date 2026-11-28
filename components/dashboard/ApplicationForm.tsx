@@ -64,7 +64,7 @@ function Section({
   );
 }
 
-function TextArea({
+export function TextArea({
   label,
   value,
   onChange,

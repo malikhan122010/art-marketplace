@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { imageSrc } from "@/lib/data/artworks";
 
 /*
   ADMIN REVIEW DATA (Stage 8d). Read with the admin's own login: the database
@@ -149,4 +150,84 @@ export async function getDueVerificationFiles() {
     .is("files_deleted_at", null)
     .lte("delete_after", today);
   return data ?? [];
+}
+
+/* ---------- Listings (Stage 8c) ---------- */
+
+export interface ListingItem {
+  id: string;
+  slug: string;
+  title: string;
+  artistName: string;
+  artistSlug: string;
+  category: string;
+  craft: string | null;
+  kind: string;
+  medium: string;
+  dimensions: string;
+  materials: string[];
+  year: number | null;
+  description: string;
+  process: string;
+  pricePKR: number;
+  quantity: number;
+  shippingFeePKR: number;
+  dispatchDays: string;
+  framing: string | null;
+  codAvailable: boolean;
+  mat: "ivory" | "stone" | "charcoal";
+  submittedAt: string | null;
+  wasLive: boolean;
+  images: { src: string; width: number; height: number }[];
+}
+
+/** Listings waiting for a decision, oldest first. */
+export async function getPendingListings(): Promise<ListingItem[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("artworks")
+    .select(
+      "id, slug, title, category_slug, craft, kind, medium, dimensions, materials, year, description, process, price_pkr, quantity, shipping_fee_pkr, dispatch_days, framing, cod_available, mat, submitted_at, listed_at, artist:artist_profiles!artworks_artist_id_fkey!inner(name, slug), images:artwork_images(src, width, height, sort_order)",
+    )
+    .eq("status", "pending_review")
+    .order("submitted_at", { ascending: true });
+  if (error) throw new Error(`Could not load listings: ${error.message}`);
+  return (data ?? []).map((a) => {
+    const artist = (Array.isArray(a.artist) ? a.artist[0] : a.artist) as {
+      name: string;
+      slug: string;
+    };
+    return {
+      id: a.id,
+      slug: a.slug,
+      title: a.title,
+      artistName: artist.name,
+      artistSlug: artist.slug,
+      category: a.category_slug,
+      craft: a.craft,
+      kind: a.kind,
+      medium: a.medium,
+      dimensions: a.dimensions,
+      materials: a.materials ?? [],
+      year: a.year,
+      description: a.description ?? "",
+      process: a.process ?? "",
+      pricePKR: a.price_pkr,
+      quantity: a.quantity,
+      shippingFeePKR: a.shipping_fee_pkr,
+      dispatchDays: a.dispatch_days,
+      framing: a.framing,
+      codAvailable: a.cod_available,
+      mat: a.mat,
+      submittedAt: a.submitted_at,
+      wasLive: !!a.listed_at,
+      images: [...(a.images ?? [])]
+        .sort((x, y) => x.sort_order - y.sort_order)
+        .map((i) => ({
+          src: imageSrc(i.src),
+          width: i.width,
+          height: i.height,
+        })),
+    };
+  });
 }

@@ -29,26 +29,40 @@ export async function generateStaticParams() {
   return all.map((a) => ({ slug: a.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/artwork/[slug]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/artwork/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const data = await getArtworkPage(slug);
   if (!data) return {};
-  return { title: `${data.artwork.title} by ${data.artwork.artist.name}`, description: data.detail.description };
+  return {
+    title: `${data.artwork.title} by ${data.artwork.artist.name}`,
+    description: data.detail.description,
+  };
 }
 
-const KIND_LABEL = { original: "Original artwork", print: "Signed limited-edition print", handmade: "Handmade piece" } as const;
+const KIND_LABEL = {
+  original: "Original artwork",
+  print: "Signed limited-edition print",
+  handmade: "Handmade piece",
+} as const;
 const D = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
 function Stars({ rating }: { rating: number }) {
   return (
-    <span aria-label={`${rating} out of 5`} className="tracking-[0.15em] text-saffron">
+    <span
+      aria-label={`${rating} out of 5`}
+      className="tracking-[0.15em] text-saffron"
+    >
       {"★★★★★".slice(0, rating)}
       <span className="text-current/20">{"★★★★★".slice(rating)}</span>
     </span>
   );
 }
 
-export default async function ArtworkPage({ params }: PageProps<"/artwork/[slug]">) {
+export default async function ArtworkPage({
+  params,
+}: PageProps<"/artwork/[slug]">) {
   const { slug } = await params;
   const data = await getArtworkPage(slug);
   if (!data) notFound();
@@ -60,17 +74,31 @@ export default async function ArtworkPage({ params }: PageProps<"/artwork/[slug]
     ["Medium", artwork.medium],
     ["Materials", detail.materials.join(", ")],
     ["Year", String(detail.year)],
-    ["Availability", detail.kind === "original" ? "One of a kind: 1 available" : `${detail.quantity} available`],
-    ...(detail.framing ? ([["Framing", detail.framing]] as [string, string][]) : []),
+    [
+      "Availability",
+      detail.kind === "original"
+        ? "One of a kind: 1 available"
+        : `${detail.quantity} available`,
+    ],
+    ...(detail.framing
+      ? ([["Framing", detail.framing]] as [string, string][])
+      : []),
   ];
 
   return (
     <>
       {/* 1 · Main: viewer + details, tinted with the artwork's own colours */}
-      <section className="texture-grain" style={{ background: washFromPalette(artwork.palette, 0.3) }}>
+      <section
+        className="texture-grain"
+        style={{ background: washFromPalette(artwork.palette, 0.3) }}
+      >
         <Container className="pt-8 pb-20 lg:pt-12 lg:pb-28">
           <nav aria-label="Breadcrumb" className="mb-8 text-sm text-ink/60">
-            <TransitionLink href="/" transition={{ label: "Home" }} className="hover:text-ink">
+            <TransitionLink
+              href="/"
+              transition={{ label: "Home" }}
+              className="hover:text-ink"
+            >
               Home
             </TransitionLink>
             <span className="mx-2">/</span>
@@ -89,43 +117,76 @@ export default async function ArtworkPage({ params }: PageProps<"/artwork/[slug]
 
           <div className="grid items-start gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16 xl:gap-24">
             <Reveal>
-              <ArtworkViewer image={artwork.image} mat={artwork.mat} />
+              <ArtworkViewer
+                image={artwork.image}
+                mat={artwork.mat}
+                photos={data.photos}
+              />
             </Reveal>
 
             <InView className="lg:sticky lg:top-24">
               <p className="rv text-eyebrow text-ink/55">
                 {categoryName} · {KIND_LABEL[detail.kind]}
               </p>
-              <h1 aria-label={artwork.title} className="rv-words text-display-xl mt-4 text-balance italic" style={D(100)}>
+              <h1
+                aria-label={artwork.title}
+                className="rv-words text-display-xl mt-4 text-balance italic"
+                style={D(100)}
+              >
                 <Words text={artwork.title} />
               </h1>
               <p className="rv mt-4 text-lg" style={D(260)}>
                 by{" "}
-                <TransitionLink href={`/artists/${artist.slug}`} transition={{ label: artist.name }} className="title-line font-semibold">
+                <TransitionLink
+                  href={`/artists/${artist.slug}`}
+                  transition={{ label: artist.name }}
+                  className="title-line font-semibold"
+                >
                   {artist.name}
                 </TransitionLink>
                 <span className="text-ink/55">, {artist.city}</span>
-                <BadgeCheck aria-label="Verified artist" size={18} className="ml-2 inline -translate-y-0.5 text-multani" />
+                <BadgeCheck
+                  aria-label="Verified artist"
+                  size={18}
+                  className="ml-2 inline -translate-y-0.5 text-multani"
+                />
               </p>
 
-              <div className="rv mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-1" style={D(340)}>
+              <div
+                className="rv mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-1"
+                style={D(340)}
+              >
                 <PriceTag amount={artwork.pricePKR} className="text-[2rem]" />
-                <span className="text-sm text-ink/60">+ {formatPKR(detail.shippingFeePKR)} delivery</span>
+                <span className="text-sm text-ink/60">
+                  + {formatPKR(detail.shippingFeePKR)} delivery
+                </span>
               </div>
 
               <div className="rv mt-5 flex flex-wrap gap-2" style={D(400)}>
                 <Badge>{KIND_LABEL[detail.kind]}</Badge>
-                {artwork.codAvailable ? <Badge tone="success">Cash on Delivery available</Badge> : <Badge>Online payment only</Badge>}
-                {artist.customOrders && <Badge tone="accent">Custom orders open</Badge>}
+                {artwork.codAvailable ? (
+                  <Badge tone="success">Cash on Delivery available</Badge>
+                ) : (
+                  <Badge>Online payment only</Badge>
+                )}
+                {artist.customOrders && (
+                  <Badge tone="accent">Custom orders open</Badge>
+                )}
               </div>
 
               <div className="rv mt-8" style={D(460)}>
                 <PurchaseActions artworkId={artwork.id} soldOut={soldOut} />
               </div>
 
-              <dl className="rv mt-10 divide-y divide-ink/10 border-y border-ink/10 text-[0.9375rem]" style={D(540)}>
+              <dl
+                className="rv mt-10 divide-y divide-ink/10 border-y border-ink/10 text-[0.9375rem]"
+                style={D(540)}
+              >
                 {facts.map(([k, v]) => (
-                  <div key={k} className="grid grid-cols-[8.5rem_1fr] gap-4 py-3">
+                  <div
+                    key={k}
+                    className="grid grid-cols-[8.5rem_1fr] gap-4 py-3"
+                  >
                     <dt className="text-ink/55">{k}</dt>
                     <dd>{v}</dd>
                   </div>
@@ -134,14 +195,25 @@ export default async function ArtworkPage({ params }: PageProps<"/artwork/[slug]
 
               <ul className="rv mt-8 space-y-4 text-[0.9375rem]" style={D(620)}>
                 <li className="flex gap-3">
-                  <Package size={20} strokeWidth={1.5} className="mt-0.5 shrink-0 text-henna" />
+                  <Package
+                    size={20}
+                    strokeWidth={1.5}
+                    className="mt-0.5 shrink-0 text-henna"
+                  />
                   <span>
-                    Packed by the artist and dispatched within <strong className="font-semibold">{detail.dispatchDays}</strong>, then
-                    delivered by courier anywhere in Pakistan.
+                    Packed by the artist and dispatched within{" "}
+                    <strong className="font-semibold">
+                      {detail.dispatchDays}
+                    </strong>
+                    , then delivered by courier anywhere in Pakistan.
                   </span>
                 </li>
                 <li className="flex gap-3">
-                  <Banknote size={20} strokeWidth={1.5} className="mt-0.5 shrink-0 text-henna" />
+                  <Banknote
+                    size={20}
+                    strokeWidth={1.5}
+                    className="mt-0.5 shrink-0 text-henna"
+                  />
                   <span>
                     {artwork.codAvailable
                       ? "Pay in cash when it arrives, or pay online."
@@ -149,7 +221,11 @@ export default async function ArtworkPage({ params }: PageProps<"/artwork/[slug]
                   </span>
                 </li>
                 <li className="flex gap-3">
-                  <BadgeCheck size={20} strokeWidth={1.5} className="mt-0.5 shrink-0 text-henna" />
+                  <BadgeCheck
+                    size={20}
+                    strokeWidth={1.5}
+                    className="mt-0.5 shrink-0 text-henna"
+                  />
                   <span>
                     {detail.kind === "print"
                       ? "A signed, numbered print from the artist's own edition. The artist and listing are verified by our team."
@@ -157,20 +233,41 @@ export default async function ArtworkPage({ params }: PageProps<"/artwork/[slug]
                   </span>
                 </li>
                 <li className="flex gap-3">
-                  <Truck size={20} strokeWidth={1.5} className="mt-0.5 shrink-0 text-henna" />
-                  <span>Delivery is charged separately ({formatPKR(detail.shippingFeePKR)} for this piece).</span>
+                  <Truck
+                    size={20}
+                    strokeWidth={1.5}
+                    className="mt-0.5 shrink-0 text-henna"
+                  />
+                  <span>
+                    Delivery is charged separately (
+                    {formatPKR(detail.shippingFeePKR)} for this piece).
+                  </span>
                 </li>
               </ul>
 
               {artist.customOrders && (
-                <div className="rv mt-8 flex gap-4 rounded-[2px] bg-paper/70 p-5 backdrop-blur-sm" style={D(700)}>
-                  <Brush size={22} strokeWidth={1.5} className="mt-0.5 shrink-0 text-rose" />
+                <div
+                  className="rv mt-8 flex gap-4 rounded-[2px] bg-paper/70 p-5 backdrop-blur-sm"
+                  style={D(700)}
+                >
+                  <Brush
+                    size={22}
+                    strokeWidth={1.5}
+                    className="mt-0.5 shrink-0 text-rose"
+                  />
                   <div>
-                    <p className="font-semibold">Want something like this, made for you?</p>
-                    <p className="mt-1 text-sm text-ink/65">
-                      {artist.name} takes commissions, usually {artist.commissionTime}.
+                    <p className="font-semibold">
+                      Want something like this, made for you?
                     </p>
-                    <Button href="/custom" variant="ghost" className="mt-3 text-sm">
+                    <p className="mt-1 text-sm text-ink/65">
+                      {artist.name} takes commissions, usually{" "}
+                      {artist.commissionTime}.
+                    </p>
+                    <Button
+                      href="/custom"
+                      variant="ghost"
+                      className="mt-3 text-sm"
+                    >
                       Ask about a commission <span className="nudge">→</span>
                     </Button>
                   </div>
@@ -186,7 +283,10 @@ export default async function ArtworkPage({ params }: PageProps<"/artwork/[slug]
         <Container className="grid gap-14 lg:grid-cols-2 lg:gap-24">
           <InView>
             <p className="rv text-eyebrow text-ink/55">About this piece</p>
-            <p className="rv mt-6 font-display text-[1.75rem] leading-snug text-balance" style={D(120)}>
+            <p
+              className="rv mt-6 font-display text-[1.75rem] leading-snug text-balance"
+              style={D(120)}
+            >
               {detail.description}
             </p>
           </InView>
@@ -231,7 +331,8 @@ export default async function ArtworkPage({ params }: PageProps<"/artwork/[slug]
             </div>
             <div className="rv-fade" style={D(300)}>
               <Button href={`/artists/${artist.slug}`} variant="outline">
-                Visit {artist.name.replace(/^Ustad\s+/i, "").split(" ")[0]}&rsquo;s studio <span className="nudge">→</span>
+                Visit {artist.name.replace(/^Ustad\s+/i, "").split(" ")[0]}
+                &rsquo;s studio <span className="nudge">→</span>
               </Button>
             </div>
           </InView>
@@ -241,7 +342,11 @@ export default async function ArtworkPage({ params }: PageProps<"/artwork/[slug]
       {/* 4 · Related */}
       <section className="py-24 lg:py-32">
         <Container>
-          <SectionIntro eyebrow="Keep looking" title="You may also love" action={{ label: "Explore all artwork", href: "/explore" }} />
+          <SectionIntro
+            eyebrow="Keep looking"
+            title="You may also love"
+            action={{ label: "Explore all artwork", href: "/explore" }}
+          />
           <ArtworkRow artworks={related} />
         </Container>
       </section>
@@ -249,7 +354,10 @@ export default async function ArtworkPage({ params }: PageProps<"/artwork/[slug]
       {/* 5 · Reviews */}
       <section className="bg-paper-deep py-24 lg:py-32">
         <Container>
-          <SectionIntro eyebrow="Reviews" title={reviews.length ? "What collectors say" : "No reviews yet"}>
+          <SectionIntro
+            eyebrow="Reviews"
+            title={reviews.length ? "What collectors say" : "No reviews yet"}
+          >
             {reviews.length
               ? "Reviews come from verified buyers of this piece."
               : "Reviews appear here from verified buyers once this piece finds a home."}
@@ -259,10 +367,20 @@ export default async function ArtworkPage({ params }: PageProps<"/artwork/[slug]
               {reviews.map((r) => (
                 <figure key={r.name} className="rounded-[2px] bg-paper p-7">
                   <Stars rating={r.rating} />
-                  <blockquote className="mt-4 font-display text-xl leading-snug">&ldquo;{r.text}&rdquo;</blockquote>
+                  <blockquote className="mt-4 font-display text-xl leading-snug">
+                    &ldquo;{r.text}&rdquo;
+                  </blockquote>
                   <figcaption className="mt-5 text-sm text-ink/60">
                     {r.name}, {r.city} ·{" "}
-                    {new Date(r.date + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
+                    {new Date(r.date + "T12:00:00Z").toLocaleDateString(
+                      "en-GB",
+                      {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                        timeZone: "UTC",
+                      },
+                    )}
                   </figcaption>
                 </figure>
               ))}

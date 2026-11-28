@@ -115,7 +115,7 @@ export async function checkVideo(
 
 /** Uploads to `<bucket>/<userId>/<folder>/<random>.<ext>` and returns the path. */
 export async function uploadToMyFolder(
-  bucket: "portfolio" | "verification" | "artworks",
+  bucket: "portfolio" | "verification" | "avatars" | "artworks",
   folder: string,
   body: Blob,
   ext: string,
