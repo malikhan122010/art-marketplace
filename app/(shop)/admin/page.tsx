@@ -1,211 +1,129 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { ApplicationReview } from "@/components/admin/ApplicationReview";
-import { ListingReview } from "@/components/admin/ListingReview";
-import { PurgeButton } from "@/components/admin/PurgeButton";
-import { Container } from "@/components/ui/Container";
-import { requireAdmin } from "@/lib/auth";
+import { ArrowRight } from "lucide-react";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 import { formatRate } from "@/lib/commission";
-import {
-  getApplications,
-  getDueVerificationFiles,
-  getPendingListings,
-} from "@/lib/data/admin-review";
-import { getCategories } from "@/lib/data/artworks";
-import { createClient } from "@/lib/supabase/server";
+import { getActivity, getAdminOverview } from "@/lib/data/admin";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
-/*
-  ADMIN AREA — admins only (Stage 8d: overview + artist applications queue;
-  listings queue arrives with artwork upload in 8c; the full panel in Stage 9).
-  Not logged in → login page. Logged in but not an admin → "page not found".
-  Every admin change is checked again by the database (private.is_admin()).
-*/
-export default function AdminPage() {
+/* ADMIN OVERVIEW (Stage 9): what needs attention, key numbers, latest actions. */
+export default function AdminOverviewPage() {
   return (
-    <section className="bg-paper-deep min-h-[70vh] py-16 lg:py-24">
-      <Container>
-        <p className="text-eyebrow text-ink/60">Admin</p>
-        <Suspense fallback={<p className="mt-6 text-ink/60">Loading…</p>}>
-          <AdminContent />
-        </Suspense>
-      </Container>
-    </section>
-  );
-}
+    <AdminShell path="/admin" title="Gallery overview">
+      {async () => {
+        const [o, recent] = await Promise.all([
+          getAdminOverview(),
+          getActivity(6),
+        ]);
+        const todo = [
+          {
+            href: "/admin/applications",
+            n: o.pendingApplications,
+            label: "artist applications waiting",
+          },
+          {
+            href: "/admin/listings",
+            n: o.pendingListings,
+            label: "new listings waiting",
+          },
+        ];
+        const stats = [
+          ["Live artists", o.liveArtists],
+          ["Live artworks", o.liveArtworks],
+          ["Paused shops", o.pausedShops],
+          ["Accounts", o.accounts],
+          ["Commission", formatRate(o.commissionRate)],
+        ] as const;
+        return (
+          <div className="grid gap-12">
+            <section aria-labelledby="todo">
+              <h2 id="todo" className="font-display text-2xl">
+                Needs your attention
+              </h2>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                {todo.map((t) => (
+                  <TransitionLink
+                    key={t.href}
+                    href={t.href}
+                    className="group flex items-center justify-between gap-4 rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 transition-shadow hover:shadow-[0_20px_40px_-26px_rgb(22_19_15/0.5)]"
+                  >
+                    <span>
+                      <span
+                        className={`font-display text-4xl tabular-nums ${t.n ? "" : "text-ink/35"}`}
+                      >
+                        {t.n}
+                      </span>
+                      <span className="mt-1 block text-ink/65">{t.label}</span>
+                    </span>
+                    <ArrowRight
+                      className="text-ink/40 transition-transform group-hover:translate-x-1"
+                      aria-hidden
+                    />
+                  </TransitionLink>
+                ))}
+              </div>
+            </section>
 
-const fmt = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+            <section aria-labelledby="numbers">
+              <h2 id="numbers" className="font-display text-2xl">
+                The gallery today
+              </h2>
+              <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-5">
+                {stats.map(([k, v]) => (
+                  <div
+                    key={k}
+                    className="rounded-[0.75rem] bg-paper p-5 ring-1 ring-ink/8"
+                  >
+                    <dt className="text-sm text-ink/60">{k}</dt>
+                    <dd className="mt-1 font-display text-3xl tabular-nums">
+                      {v}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
 
-async function AdminContent() {
-  await requireAdmin("/admin");
-  const supabase = await createClient();
-  const [
-    { data: settings },
-    artists,
-    artworks,
-    people,
-    pending,
-    decided,
-    due,
-    categories,
-    listings,
-  ] = await Promise.all([
-    supabase
-      .from("platform_settings")
-      .select("commission_rate")
-      .eq("id", 1)
-      .single(),
-    supabase
-      .from("artist_profiles")
-      .select("id", { count: "exact", head: true })
-      .eq("verification_status", "approved"),
-    supabase
-      .from("artworks")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "published"),
-    supabase.from("profiles").select("id", { count: "exact", head: true }),
-    getApplications("pending"),
-    getApplications("decided"),
-    getDueVerificationFiles(),
-    getCategories(),
-    getPendingListings(),
-  ]);
-  const worldNames = Object.fromEntries(
-    categories.map((c) => [c.slug, c.name]),
-  );
-
-  const stats = [
-    ["Accounts", people.count ?? 0],
-    ["Approved artists", artists.count ?? 0],
-    ["Live artworks", artworks.count ?? 0],
-    [
-      "Commission",
-      settings ? formatRate(Number(settings.commission_rate)) : "–",
-    ],
-  ] as const;
-
-  const label: Record<string, string> = {
-    approved: "Approved",
-    changes_requested: "Changes asked",
-    rejected: "Not approved",
-    pending: "Re-sent",
-  };
-
-  return (
-    <div className="mt-4">
-      <h1 className="text-display-lg">Gallery overview</h1>
-      <dl className="mt-10 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
-        {stats.map(([k, v]) => (
-          <div
-            key={k}
-            className="rounded-[0.75rem] bg-paper p-5 ring-1 ring-ink/8"
-          >
-            <dt className="text-sm text-ink/60">{k}</dt>
-            <dd className="mt-1 font-display text-3xl tabular-nums">{v}</dd>
+            <section aria-labelledby="recent">
+              <div className="flex items-end justify-between gap-4">
+                <h2 id="recent" className="font-display text-2xl">
+                  Latest admin actions
+                </h2>
+                <TransitionLink
+                  href="/admin/activity"
+                  className="text-sm font-semibold underline underline-offset-4"
+                >
+                  See all
+                </TransitionLink>
+              </div>
+              <ul className="mt-4 divide-y divide-ink/10 rounded-[0.75rem] bg-paper ring-1 ring-ink/8">
+                {recent.length === 0 && (
+                  <li className="px-5 py-4 text-ink/55">Nothing yet.</li>
+                )}
+                {recent.map((r) => (
+                  <li
+                    key={r.id}
+                    className="flex flex-wrap items-baseline justify-between gap-2 px-5 py-3.5 text-sm"
+                  >
+                    <span>
+                      <span className="font-semibold">{r.action}</span> ·{" "}
+                      {r.target}
+                    </span>
+                    <span className="text-ink/50">
+                      {new Date(r.at).toLocaleString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
-        ))}
-      </dl>
-
-      <section className="mt-16" aria-labelledby="queue">
-        <h2 id="queue" className="font-display text-3xl">
-          Artist applications{" "}
-          <span className="text-ink/45">({pending.length})</span>
-        </h2>
-        <p className="mt-2 max-w-2xl text-ink/65">
-          Review the work and the ID check, call the artist to confirm their
-          number, then decide. Approving makes their shop live in the gallery;
-          they can then add artworks (each reviewed too).
-        </p>
-        <div className="mt-8 grid gap-6">
-          {pending.length === 0 ? (
-            <p className="rounded-[0.75rem] bg-paper p-6 text-ink/60 ring-1 ring-ink/8">
-              No applications waiting. 🎨
-            </p>
-          ) : (
-            pending.map((item) => (
-              <ApplicationReview
-                key={item.artistId}
-                item={item}
-                worldNames={worldNames}
-              />
-            ))
-          )}
-        </div>
-      </section>
-
-      <section className="mt-16" aria-labelledby="listings">
-        <h2 id="listings" className="font-display text-3xl">
-          New listings <span className="text-ink/45">({listings.length})</span>
-        </h2>
-        <p className="mt-2 max-w-2xl text-ink/65">
-          Every artwork is checked before it goes live, and again if the artist
-          changes its photos or details.
-        </p>
-        <div className="mt-8 grid gap-6">
-          {listings.length === 0 ? (
-            <p className="rounded-[0.75rem] bg-paper p-6 text-ink/60 ring-1 ring-ink/8">
-              No listings waiting.
-            </p>
-          ) : (
-            listings.map((item) => (
-              <ListingReview
-                key={item.id}
-                item={item}
-                worldNames={worldNames}
-              />
-            ))
-          )}
-        </div>
-      </section>
-
-      {decided.length > 0 && (
-        <section className="mt-16" aria-labelledby="decided">
-          <h2 id="decided" className="font-display text-2xl">
-            Recently decided
-          </h2>
-          <ul className="mt-4 divide-y divide-ink/10 rounded-[0.75rem] bg-paper ring-1 ring-ink/8">
-            {decided.map((d) => (
-              <li
-                key={d.artistId}
-                className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
-              >
-                <span>
-                  <span className="font-semibold">{d.name}</span>{" "}
-                  <span className="text-sm text-ink/55">/artists/{d.slug}</span>
-                </span>
-                <span className="text-sm text-ink/65">
-                  {label[d.status] ?? d.status}
-                  {d.decidedAt ? ` · ${fmt(d.decidedAt)}` : ""}
-                  {d.filesDeleted ? " · ID files deleted" : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="mt-16" aria-labelledby="privacy">
-        <h2 id="privacy" className="font-display text-2xl">
-          ID files
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm text-ink/65">
-          CNIC and selfie files are deleted 30 days after a decision (approve or
-          reject).
-        </p>
-        <div className="mt-4">
-          {due.length > 0 ? (
-            <PurgeButton count={due.length} />
-          ) : (
-            <p className="text-sm text-ink/55">Nothing due for deletion.</p>
-          )}
-        </div>
-      </section>
-    </div>
+        );
+      }}
+    </AdminShell>
   );
 }

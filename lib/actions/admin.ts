@@ -184,3 +184,132 @@ export async function decideArtwork(
           : "Marked as not allowed.",
   };
 }
+
+/* ---------- Stage 9: settings, shops, curation ---------- */
+
+const rateSchema = z.object({
+  percent: z.coerce
+    .number({ error: "Please enter a number." })
+    .min(0, "It can't be below 0%.")
+    .max(30, "Please keep it at 30% or less."),
+  note: z.string().trim().max(300).default(""),
+});
+
+/** Change the commission (applies to future sales; each order keeps its own rate). */
+export async function updateCommission(
+  _prev: AdminResult,
+  fd: FormData,
+): Promise<AdminResult> {
+  await requireAdmin("/admin/settings");
+  const parsed = rateSchema.safeParse({
+    percent: fd.get("percent"),
+    note: fd.get("note") ?? "",
+  });
+  if (!parsed.success)
+    return {
+      message: parsed.error.issues[0]?.message ?? "Please check the number.",
+    };
+  const rate = Math.round(parsed.data.percent * 100) / 10000; // 5.5 → 0.055
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_update_commission", {
+    p_rate: rate,
+    p_note: parsed.data.note,
+  });
+  if (error)
+    return {
+      message:
+        error.code === "22023"
+          ? error.message
+          : "Couldn't save the commission. Please try again.",
+    };
+  updateTag("settings"); // every page showing the rate updates
+  refresh();
+  return {
+    ok: true,
+    message: `Commission is now ${parsed.data.percent}%. It applies to new sales.`,
+  };
+}
+
+/** Pause (suspend) or restore a shop. */
+export async function setShopStatus(
+  artistId: string,
+  status: "approved" | "suspended",
+  note: string,
+): Promise<AdminResult> {
+  await requireAdmin("/admin/artists");
+  if (!uuid.safeParse(artistId).success) return { message: "Unknown shop." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_shop_status", {
+    p_artist: artistId,
+    p_status: status,
+    p_note: String(note ?? "").slice(0, 500),
+  });
+  if (error) {
+    const known: Record<string, string> = {
+      AP020: "This shop can't be changed that way.",
+      AP021: "Please write a short reason for pausing the shop.",
+    };
+    return { message: known[error.code] ?? "Couldn't save. Please try again." };
+  }
+  updateTag("catalog"); // the shop and its artworks appear or disappear
+  refresh();
+  return {
+    ok: true,
+    message: status === "suspended" ? "Shop paused." : "Shop restored.",
+  };
+}
+
+/** Homepage positions: Featured 1–3 and Trending 1–3 (or none). */
+export async function setCuration(
+  artworkId: string,
+  featured: number | null,
+  trending: number | null,
+): Promise<AdminResult> {
+  await requireAdmin("/admin/artworks");
+  if (!uuid.safeParse(artworkId).success)
+    return { message: "Unknown artwork." };
+  const pos = (n: number | null) =>
+    n === null || [1, 2, 3].includes(n) ? n : null;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_curation", {
+    p_artwork: artworkId,
+    p_featured: pos(featured),
+    p_trending: pos(trending),
+  });
+  if (error)
+    return {
+      message:
+        error.code === "AP022"
+          ? "Only live artworks can be featured."
+          : "Couldn't save. Please try again.",
+    };
+  updateTag("catalog");
+  refresh();
+  return { ok: true };
+}
+
+/** Take a live artwork down; the artist sees the note and can fix and resend. */
+export async function takeDownArtwork(
+  artworkId: string,
+  note: string,
+): Promise<AdminResult> {
+  await requireAdmin("/admin/artworks");
+  if (!uuid.safeParse(artworkId).success)
+    return { message: "Unknown artwork." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_take_down_artwork", {
+    p_artwork: artworkId,
+    p_note: String(note ?? "").slice(0, 1000),
+  });
+  if (error) {
+    return {
+      message:
+        error.code === "AP021"
+          ? "Please write a short reason (the artist will see it)."
+          : "Couldn't take it down. Please try again.",
+    };
+  }
+  updateTag("catalog");
+  refresh();
+  return { ok: true, message: "Taken down. The artist can see your note." };
+}

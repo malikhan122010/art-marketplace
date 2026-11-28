@@ -50,6 +50,12 @@ Premium Pakistani art & handmade marketplace. The master plan is **docs/BLUEPRIN
 - New tables start with NO table permissions (default privileges revoked in migration …0700): grant exactly what each table needs.
 - PL/pgSQL gotcha: FOREACH/FOR loops overwrite FOUND; save it in a variable right after the lookup.
 
+- 8b/8c: /dashboard/shop (update_my_shop), /dashboard/artworks (+ /new, /[id]) with ArtworkForm (photos → public bucket `artworks`, src stored as `storage:<path>` and turned into a URL by `imageSrc()`), save_my_artwork (D37 big vs small edits), remove_my_artwork.
+
+## Admin panel (Stage 9)
+- Tabs under /admin (overview, applications, listings, artists, artworks, settings, activity). Every page wraps its content in `AdminShell` (components/admin/AdminShell.tsx), which calls requireAdmin() before loading anything.
+- Admin writes go through database functions that check `private.is_admin()` and log to admin_actions: admin_decide_artist, admin_decide_artwork, admin_update_commission, admin_set_shop_status, admin_set_curation, admin_take_down_artwork. After catalogue changes call `updateTag("catalog")`; after the commission `updateTag("settings")`.
+
 ## The owner
 - A beginner in coding. Explain what you did and why in plain language; define jargon the first time.
 - Build in stages (BLUEPRINT §10). Finish, test and show one stage before starting the next.
