@@ -1,7 +1,14 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { hasSessionCookie } from "@/lib/session-hint";
+
+// The Supabase library is loaded only when it's needed (logged-in visitors),
+// so logged-out pages stay light on phones.
+async function supabase() {
+  const { createClient } = await import("@/lib/supabase/client");
+  return createClient();
+}
 
 /*
   THE WISHLIST (Stage 11a, D52). A copy always lives on this device
@@ -23,7 +30,8 @@ const listeners = new Set<() => void>();
 let cache: string[] | null = null;
 let cacheRaw: string | null = null;
 let owner: string | null = null; // logged-in user id, once known
-let started = false;
+let mode: "none" | "in" | "out" = "none"; // which login state we last synced for
+let listening = false;
 
 function read(): string[] {
   if (typeof localStorage === "undefined") return EMPTY;
@@ -45,7 +53,6 @@ function write(ids: string[]) {
 }
 
 async function syncWith(userId: string | null) {
-  const supabase = createClient();
   const savedOwner = localStorage.getItem(OWNER);
   if (!userId) {
     owner = null;
@@ -56,14 +63,15 @@ async function syncWith(userId: string | null) {
     }
     return;
   }
-  const { data, error } = await supabase.from("wishlist_items").select("artwork_id").order("created_at");
+  const db = await supabase();
+  const { data, error } = await db.from("wishlist_items").select("artwork_id").order("created_at");
   if (error) return; // keep the device copy; try again next visit
   const server = (data ?? []).map((r) => r.artwork_id as string);
   let list = server;
   if (savedOwner !== userId) {
     const extra = read().filter((id) => !server.includes(id));
     if (extra.length) {
-      await supabase.from("wishlist_items").upsert(
+      await db.from("wishlist_items").upsert(
         extra.map((artwork_id) => ({ artwork_id })),
         { onConflict: "user_id,artwork_id", ignoreDuplicates: true },
       );
@@ -75,16 +83,28 @@ async function syncWith(userId: string | null) {
   write(list);
 }
 
+/** Re-checked whenever a part of the page using the wishlist appears, so a
+    login or logout without a full reload is picked up. */
 function start() {
-  if (started || typeof window === "undefined") return;
-  started = true;
-  const supabase = createClient();
-  supabase.auth.getSession().then(({ data }) => syncWith(data.session?.user.id ?? null));
-  supabase.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
-      // run outside the auth callback (Supabase advises against awaiting inside it)
-      setTimeout(() => syncWith(session?.user.id ?? null), 0);
-    }
+  if (typeof window === "undefined") return;
+  const want = hasSessionCookie() ? "in" : "out";
+  if (mode === want) return;
+  mode = want;
+  if (want === "out") {
+    // logged out: no need for Supabase at all (just clear an account's device copy)
+    syncWith(null);
+    return;
+  }
+  supabase().then((db) => {
+    db.auth.getSession().then(({ data }) => syncWith(data.session?.user.id ?? null));
+    if (listening) return;
+    listening = true;
+    db.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+        // run outside the auth callback (Supabase advises against awaiting inside it)
+        setTimeout(() => syncWith(session?.user.id ?? null), 0);
+      }
+    });
   });
 }
 
@@ -112,10 +132,10 @@ export async function toggleWishlist(artworkId: string): Promise<boolean> {
   const saving = !list.includes(artworkId);
   write(saving ? [...list, artworkId] : list.filter((id) => id !== artworkId));
   if (owner) {
-    const supabase = createClient();
+    const db = await supabase();
     const { error } = saving
-      ? await supabase.from("wishlist_items").insert({ artwork_id: artworkId })
-      : await supabase.from("wishlist_items").delete().eq("artwork_id", artworkId);
+      ? await db.from("wishlist_items").insert({ artwork_id: artworkId })
+      : await db.from("wishlist_items").delete().eq("artwork_id", artworkId);
     if (error && error.code !== "23505") {
       // put the device copy back so it matches the account
       write(saving ? read().filter((id) => id !== artworkId) : [...read(), artworkId]);
@@ -129,6 +149,6 @@ export function removeFromWishlist(ids: string[]) {
   const list = read().filter((id) => !ids.includes(id));
   write(list);
   if (owner && ids.length) {
-    createClient().from("wishlist_items").delete().in("artwork_id", ids).then(() => {});
+    supabase().then((db) => db.from("wishlist_items").delete().in("artwork_id", ids)).then(() => {});
   }
 }

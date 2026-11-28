@@ -1,43 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { User } from "lucide-react";
 import { TransitionLink } from "@/components/motion/TransitionLink";
-import { createClient } from "@/lib/supabase/client";
+import { sessionDisplayName } from "@/lib/session-hint";
 
 /*
   The account icon in the header. Logged-out visitors see the person icon
   (it opens the login page); logged-in visitors see their initial in a
-  saffron circle. It reads the login state in the browser, so every page can
-  still be served ready-made. (What you can actually SEE is always checked on
-  the server.)
+  saffron circle.
+
+  It reads the login cookie directly instead of loading the Supabase library,
+  which keeps every page much lighter on phones. It re-checks after each page
+  change, so logging in or out updates it. (What you can actually SEE is
+  always checked on the server.)
 */
 export function AccountLink() {
   const [initial, setInitial] = useState<string | null>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
-    const supabase = createClient();
-    const show = (
-      meta: Record<string, unknown> | undefined,
-      email: string | undefined,
-    ) => {
-      const name =
-        (meta?.full_name as string | undefined) ??
-        (meta?.name as string | undefined) ??
-        email ??
-        "";
-      setInitial(name ? name.trim().charAt(0).toUpperCase() : "•");
-    };
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session)
-        show(data.session.user.user_metadata, data.session.user.email);
-    });
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) show(session.user.user_metadata, session.user.email);
-      else setInitial(null);
-    });
-    return () => data.subscription.unsubscribe();
-  }, []);
+    const name = sessionDisplayName();
+    // reading a browser-only value after the page appears (cookies aren't known on the server here)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setInitial(name ? name.trim().charAt(0).toUpperCase() || "•" : null);
+  }, [pathname]);
 
   return (
     <TransitionLink
@@ -53,5 +41,14 @@ export function AccountLink() {
         <User size={19} strokeWidth={1.6} />
       )}
     </TransitionLink>
+  );
+}
+
+/** Shown for a moment while the account icon works out the login state. */
+export function AccountLinkFallback() {
+  return (
+    <span aria-hidden className="grid size-10 place-items-center rounded-full text-current/80">
+      <User size={19} strokeWidth={1.6} />
+    </span>
   );
 }

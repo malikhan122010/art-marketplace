@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { sellLink } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
-import { AccountLink } from "./AccountLink";
+import { AccountLink, AccountLinkFallback } from "./AccountLink";
 import { BagLink } from "./BagLink";
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
@@ -70,7 +70,7 @@ export function Header({ searchIndex }: { searchIndex?: SearchIndex }) {
         className={cn(
           "site-header sticky top-0 z-40 h-18 border-b transition-[background-color,border-color,backdrop-filter] duration-500 ease-gallery",
           scrolled
-            ? "border-ink/10 bg-paper/85 backdrop-blur-md"
+            ? "border-ink/10 bg-paper/[0.97] md:bg-paper/85 md:backdrop-blur-md" // blur is costly on phones while scrolling
             : "border-transparent bg-transparent",
         )}
       >
@@ -104,7 +104,9 @@ export function Header({ searchIndex }: { searchIndex?: SearchIndex }) {
             </span>
             <BagLink />
             <span className="hidden xl:contents">
-              <AccountLink />
+              <Suspense fallback={<AccountLinkFallback />}>
+                <AccountLink />
+              </Suspense>
               <Button
                 href={sellLink.href}
                 variant="accent"

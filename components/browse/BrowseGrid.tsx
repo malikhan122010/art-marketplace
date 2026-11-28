@@ -412,7 +412,7 @@ export function BrowseGrid({
       </div>
 
       {/* ---------- Phone bar (sticky under the header) ---------- */}
-      <div className="sticky top-18 z-30 -mx-5 flex items-center gap-2 bg-studio-bg/90 px-5 py-3 backdrop-blur-md sm:-mx-8 sm:px-8 md:hidden">
+      <div className="sticky top-18 z-30 -mx-5 flex items-center gap-2 bg-studio-bg px-5 py-3 sm:-mx-8 sm:px-8 md:hidden">
         <button
           type="button"
           onClick={() => setSheetOpen(true)}

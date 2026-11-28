@@ -138,3 +138,15 @@
     border-radius: calc(var(--radius-xl, 12px) - 4px);
   }
 }
+
+/* Phones: plain blending instead of "multiply", which is costly to redraw while
+   scrolling. Kept outside the layer so it wins over the rules above. */
+@media (max-width: 767px) {
+  .texture-grain::before,
+  .texture-paper::before,
+  .texture-wood::before,
+  .texture-canvas::before,
+  .texture-halftone::before {
+    mix-blend-mode: normal;
+  }
+}

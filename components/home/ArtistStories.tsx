@@ -69,7 +69,7 @@ export function ArtistStories({ stories }: { stories: Story[] }) {
           <Reveal key={s.slug} delay={i * 0.08}>
             <TransitionLink
               href={`/artists/${s.slug}`}
-              className="group grid h-full grid-cols-[0.8fr_1.2fr] items-center gap-6 rounded-[2px] bg-paper/75 p-5 backdrop-blur-sm transition-colors duration-500 hover:bg-paper sm:gap-8 sm:p-6"
+              className="group grid h-full grid-cols-[0.8fr_1.2fr] items-center gap-6 rounded-[2px] bg-paper/90 p-5 md:bg-paper/75 md:backdrop-blur-sm transition-colors duration-500 hover:bg-paper sm:gap-8 sm:p-6"
             >
               <ArtworkFrame image={s.artwork.image} mat={s.artwork.mat} stageRatio={4 / 5} interactive sizes="(min-width: 1024px) 18vw, 36vw" />
               <div>
