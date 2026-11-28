@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { JsonLd, absolute } from "@/components/seo/JsonLd";
+import { site } from "@/lib/site";
 import { BadgeCheck, Banknote, Brush, Package, Truck } from "lucide-react";
 import { ArtworkRow } from "@/components/artwork/ArtworkRow";
 import { ArtworkViewer } from "@/components/artwork/ArtworkViewer";
@@ -36,11 +38,21 @@ export async function generateMetadata({
   const { slug } = await params;
   const data = await getArtworkPage(slug);
   if (!data) return {};
+  const title = `${data.artwork.title} by ${data.artwork.artist.name}`;
+  const description = short(`${data.artwork.medium}, ${data.artwork.dimensions}. ${data.detail.description}`);
   return {
-    title: `${data.artwork.title} by ${data.artwork.artist.name}`,
-    description: data.detail.description,
+    title,
+    description,
+    alternates: { canonical: `/artwork/${slug}` },
+    openGraph: { title, description, url: `/artwork/${slug}` },
   };
 }
+
+function short(t: string, n = 158) {
+  const s = t.replace(/\s+/g, " ").trim();
+  return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s;
+}
+
 
 const KIND_LABEL = {
   original: "Original artwork",
@@ -86,8 +98,43 @@ export default async function ArtworkPage({
       : []),
   ];
 
+  const avg = reviews.length ? reviews.reduce((t, r) => t + r.rating, 0) / reviews.length : 0;
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: artwork.title,
+    description: short(detail.description, 500),
+    image: absolute(site.url, artwork.image.src),
+    url: `${site.url}/artwork/${artwork.slug}`,
+    category: categoryName,
+    material: artwork.medium,
+    brand: { "@type": "Brand", name: artwork.artist.name },
+    offers: {
+      "@type": "Offer",
+      price: artwork.pricePKR,
+      priceCurrency: "PKR",
+      availability: soldOut ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition",
+      seller: { "@type": "Person", name: artwork.artist.name },
+      url: `${site.url}/artwork/${artwork.slug}`,
+    },
+    ...(reviews.length
+      ? {
+          aggregateRating: { "@type": "AggregateRating", ratingValue: Number(avg.toFixed(1)), reviewCount: reviews.length },
+          review: reviews.slice(0, 5).map((r) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: r.name },
+            datePublished: r.date,
+            reviewBody: r.text,
+            reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5 },
+          })),
+        }
+      : {}),
+  };
+
   return (
     <>
+      <JsonLd data={ld} />
       {/* 1 · Main: viewer + details, tinted with the artwork's own colours */}
       <section
         className="texture-grain"

@@ -10,6 +10,11 @@ export const site = {
   description:
     "A gallery-marketplace where verified Pakistani artists sell original paintings, sketches, manga art, truck art, sculpture and handmade crafts.",
   currency: "PKR",
+  /** The public web address. Set NEXT_PUBLIC_SITE_URL at launch (e.g. https://untitledgallery.pk). */
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  /** Search engines may index the site only when NEXT_PUBLIC_ALLOW_INDEXING=1 (set at launch, Stage 13d). */
+  allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "1",
+  locale: "en_PK",
   /* Fixed rather than "current year" so pages can be fully pre-rendered. */
   copyrightYear: 2026,
 

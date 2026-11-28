@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { ArtworkRow } from "@/components/artwork/ArtworkRow";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { site } from "@/lib/site";
 import { ArtistStories } from "@/components/home/ArtistStories";
 import { ClosingInvite } from "@/components/home/ClosingInvite";
 import { CustomArtwork } from "@/components/home/CustomArtwork";
@@ -34,6 +37,8 @@ import {
     8 Closing ......... Truck-art Night wash (colour)
 */
 
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 export default async function HomePage() {
   const [featured, trending, recent, categories, stories, dawn, chai, resin, standee] = await Promise.all([
     getFeaturedArtworks(),
@@ -47,8 +52,17 @@ export default async function HomePage() {
     getArtworkBySlug("sky-courier-standee"),
   ]);
 
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", name: site.name, url: site.url, description: site.description, inLanguage: "en-PK" },
+      { "@type": "Organization", name: site.name, url: site.url, email: site.contact.email, areaServed: "PK" },
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={ld} />
       <OpeningSequence />
       <Hero main={dawn!} side={[chai!, resin!]} />
 

@@ -34,7 +34,12 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
   const { slug } = await params;
   const data = await getCategoryBySlug(slug);
   if (!data) return {};
-  return { title: data.category.name, description: data.category.intro };
+  return {
+    title: `${data.category.name} by Pakistani artists`,
+    description: data.category.intro.slice(0, 158),
+    alternates: { canonical: `/category/${slug}` },
+    openGraph: { title: data.category.name, description: data.category.intro.slice(0, 158), url: `/category/${slug}` },
+  };
 }
 
 export default async function CategoryPage({ params }: PageProps<"/category/[slug]">) {

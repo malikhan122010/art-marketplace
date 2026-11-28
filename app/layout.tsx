@@ -25,11 +25,23 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: {
     default: `${site.name} — ${site.tagline}`,
     template: `%s · ${site.name}`,
   },
   description: site.description,
+  applicationName: site.name,
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    locale: site.locale,
+    title: `${site.name} — ${site.tagline}`,
+    description: site.description,
+  },
+  twitter: { card: "summary_large_image" },
+  // until launch (Stage 13d) search engines are asked not to list any page
+  ...(site.allowIndexing ? {} : { robots: { index: false, follow: false } }),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

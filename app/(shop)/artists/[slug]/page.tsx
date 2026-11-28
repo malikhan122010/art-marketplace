@@ -26,7 +26,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const artist = await getArtistBySlug(slug);
   if (!artist) return {};
-  return { title: artist.name, description: artist.bio };
+  const description = `${artist.discipline} from ${artist.city}. ${artist.bio}`.replace(/\s+/g, " ").trim().slice(0, 158);
+  return {
+    title: `${artist.name}, ${artist.discipline}`,
+    description,
+    alternates: { canonical: `/artists/${slug}` },
+    openGraph: { title: artist.name, description, url: `/artists/${slug}` },
+  };
 }
 
 const D = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
