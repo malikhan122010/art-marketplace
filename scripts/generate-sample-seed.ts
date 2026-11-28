@@ -149,7 +149,7 @@ for (const s of sampleArtistStories) {
 out.push("", "-- Reviews");
 for (const r of sampleReviews) {
   out.push(
-    `insert into public.reviews (artwork_id, author_name, city, rating, text, reviewed_on, is_sample) values ((select id from public.artworks where slug = ${q(slugOf(r.artworkId))}), ${q(r.name)}, ${q(r.city)}, ${r.rating}, ${q(r.text)}, ${q(r.date)}, true);`,
+    `insert into public.reviews (artwork_id, artist_id, author_name, city, rating, text, reviewed_on, is_sample) values ((select id from public.artworks where slug = ${q(slugOf(r.artworkId))}), (select artist_id from public.artworks where slug = ${q(slugOf(r.artworkId))}), ${q(r.name)}, ${q(r.city)}, ${r.rating}, ${q(r.text)}, ${q(r.date)}, true);`,
   );
 }
 

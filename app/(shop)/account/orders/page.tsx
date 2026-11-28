@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
+import { AccountNav } from "@/components/account/AccountNav";
 import { TransitionLink } from "@/components/motion/TransitionLink";
 import { formatDay, matBg, StatusBadge } from "@/components/shop/OrderBits";
 import { Button } from "@/components/ui/Button";
@@ -20,11 +21,10 @@ export const metadata: Metadata = {
 export default function MyOrdersPage() {
   return (
     <section className="bg-paper-deep min-h-[70vh] py-16 lg:py-24">
-      <Container className="max-w-4xl">
-        <TransitionLink href="/account" className="text-sm font-semibold text-ink/60 hover:text-ink">
-          ← Your account
-        </TransitionLink>
-        <h1 className="text-display-lg mt-4">Your orders</h1>
+      <Container>
+        <p className="text-eyebrow text-ink/60">Your account</p>
+        <h1 className="text-display-lg mt-3">Your orders</h1>
+        <AccountNav />
         <Suspense fallback={<p className="mt-8 text-ink/60">Loading your orders…</p>}>
           <OrdersList />
         </Suspense>

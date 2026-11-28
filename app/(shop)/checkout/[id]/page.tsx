@@ -123,6 +123,9 @@ async function OrderContent({ params }: { params: PageProps<"/checkout/[id]">["p
               <footer className="grid gap-1.5 border-t border-ink/10 pt-4 text-sm">
                 <p className="flex justify-between"><span className="text-ink/60">Shipping</span><span className="tabular-nums">{o.shipping ? formatPKR(o.shipping) : "Free"}</span></p>
                 <p className="flex justify-between font-semibold"><span>Order total</span><span className="tabular-nums">{formatPKR(o.total)}</span></p>
+                {o.depositPkr > 0 && (
+                  <p className="flex justify-between"><span className="text-ink/60">Deposit already paid</span><span className="tabular-nums">− {formatPKR(o.depositPkr)}</span></p>
+                )}
                 {o.cancelReason && <p className="text-ink/60">{o.cancelReason}</p>}
                 {o.status !== "awaiting_payment" && (
                   <TransitionLink href={`/account/orders/${o.id}`} className="mt-2 justify-self-start font-semibold underline underline-offset-4">

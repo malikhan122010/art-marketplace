@@ -23,6 +23,8 @@ export const checkoutSchema = z.object({
     .max(300, "Please keep it under 300 characters."),
   ship_notes: z.string().trim().max(300).default(""),
   method: z.enum(["cod", "online"], { error: "Please choose how to pay." }),
+  save_address: z.boolean().default(false),
+  address_label: z.string().trim().max(30).default("Home"),
   items: z
     .array(z.object({ slug: z.string().regex(/^[a-z0-9-]{1,80}$/), qty: z.number().int().min(1).max(100) }))
     .min(1, "Your bag is empty.")

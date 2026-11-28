@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { BadgeCheck, Banknote, Brush, Package, Truck } from "lucide-react";
 import { ArtworkRow } from "@/components/artwork/ArtworkRow";
@@ -269,7 +270,7 @@ export default async function ArtworkPage({
                       {artist.commissionTime}.
                     </p>
                     <Button
-                      href="/custom"
+                      href={`/custom/new?artist=${artist.slug}`}
                       variant="ghost"
                       className="mt-3 text-sm"
                     >
@@ -364,13 +365,13 @@ export default async function ArtworkPage({
             title={reviews.length ? "What collectors say" : "No reviews yet"}
           >
             {reviews.length
-              ? "Reviews come from verified buyers of this piece."
+              ? `${(reviews.reduce((t, r) => t + r.rating, 0) / reviews.length).toFixed(1)} out of 5 from ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}. Only buyers whose piece was delivered can review.`
               : "Reviews appear here from verified buyers once this piece finds a home."}
           </SectionIntro>
           {reviews.length > 0 && (
             <InView className="rv-stagger grid gap-6 md:grid-cols-2">
               {reviews.map((r) => (
-                <figure key={r.name} className="rounded-[2px] bg-paper p-7">
+                <figure key={r.id} className="rounded-[2px] bg-paper p-7">
                   <Stars rating={r.rating} />
                   <blockquote className="mt-4 font-display text-xl leading-snug">
                     &ldquo;{r.text}&rdquo;
@@ -387,6 +388,25 @@ export default async function ArtworkPage({
                       },
                     )}
                   </figcaption>
+                  {r.photo && (
+                    <a
+                      href={r.photo}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-5 block w-32 rounded-[2px] bg-mat-ivory p-1.5"
+                      aria-label={`Photo from ${r.name} (opens full size)`}
+                    >
+                      <span className="relative block aspect-square">
+                        <Image src={r.photo} alt="" fill sizes="128px" className="object-contain" />
+                      </span>
+                    </a>
+                  )}
+                  {r.reply && (
+                    <div className="mt-5 border-l-2 border-ink/15 pl-4 text-sm">
+                      <p className="font-semibold">Reply from {artist.name}</p>
+                      <p className="mt-1 leading-relaxed text-ink/70">{r.reply}</p>
+                    </div>
+                  )}
                 </figure>
               ))}
             </InView>

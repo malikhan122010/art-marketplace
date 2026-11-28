@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 export function AdminNav({
   counts,
 }: {
-  counts: { applications: number; listings: number; commission: number };
+  counts: { applications: number; listings: number; commission: number; problems: number };
 }) {
   const path = usePathname();
   const tabs = [
@@ -25,6 +25,8 @@ export function AdminNav({
     { href: "/admin/artists", label: "Artists" },
     { href: "/admin/artworks", label: "Artworks" },
     { href: "/admin/commission", label: "Commission", badge: counts.commission },
+    { href: "/admin/problems", label: "Problems", badge: counts.problems },
+    { href: "/admin/reviews", label: "Reviews" },
     { href: "/admin/settings", label: "Settings" },
     { href: "/admin/activity", label: "Activity" },
   ];

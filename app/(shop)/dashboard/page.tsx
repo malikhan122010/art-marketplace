@@ -5,6 +5,8 @@ import {
   Clock,
   ExternalLink,
   ImagePlus,
+  MessageSquareQuote,
+  Palette,
   Package,
   PencilLine,
   PhoneCall,
@@ -214,6 +216,32 @@ async function DashboardContent({
             <p className="mt-4 font-display text-xl">Earnings</p>
             <p className="mt-1 text-sm text-ink/60">
               Sales, monthly commission statements and payments.
+            </p>
+            <span className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">
+              Open
+            </span>
+          </TransitionLink>
+          <TransitionLink
+            href="/dashboard/requests"
+            className="group rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 transition-shadow hover:shadow-[0_20px_40px_-26px_rgb(22_19_15/0.5)]"
+          >
+            <Palette aria-hidden size={22} />
+            <p className="mt-4 font-display text-xl">Custom requests</p>
+            <p className="mt-1 text-sm text-ink/60">
+              Briefs from buyers, your quotes and work in progress.
+            </p>
+            <span className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">
+              Open
+            </span>
+          </TransitionLink>
+          <TransitionLink
+            href="/dashboard/reviews"
+            className="group rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 transition-shadow hover:shadow-[0_20px_40px_-26px_rgb(22_19_15/0.5)]"
+          >
+            <MessageSquareQuote aria-hidden size={22} />
+            <p className="mt-4 font-display text-xl">Reviews</p>
+            <p className="mt-1 text-sm text-ink/60">
+              What buyers say about your work, and your replies.
             </p>
             <span className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">
               Open

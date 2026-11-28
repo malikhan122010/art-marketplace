@@ -126,10 +126,15 @@ export interface ArtistProfile {
 }
 
 export interface Review {
+  id: string;
   artworkId: string;
   name: string;
   city: string;
   rating: number;
   text: string;
   date: string;
+  /** buyer's photo (Stage 11b) */
+  photo: string | null;
+  /** the artist's one reply (Stage 11b) */
+  reply: string | null;
 }

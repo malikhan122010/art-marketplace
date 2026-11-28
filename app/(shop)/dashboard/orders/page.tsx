@@ -8,6 +8,8 @@ import { Container } from "@/components/ui/Container";
 import { requireUser } from "@/lib/auth";
 import { getMyApplication } from "@/lib/data/artist-application";
 import { getShopOrders } from "@/lib/data/orders";
+import { getShopIssues, OPEN_ISSUE } from "@/lib/data/issues";
+import { IssuePanel } from "@/components/issues/IssuePanel";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
@@ -47,7 +49,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/dashboard/o
   const user = await requireUser("/dashboard/orders");
   const mine = await getMyApplication(user.id);
   if (!mine || !["approved", "suspended"].includes(mine.shop.status)) redirect("/dashboard");
-  const [orders, { tab: rawTab }] = await Promise.all([getShopOrders(mine.shop.id), searchParams]);
+  const [orders, { tab: rawTab }, issues] = await Promise.all([
+    getShopOrders(mine.shop.id),
+    searchParams,
+    getShopIssues(mine.shop.id),
+  ]);
+  const openIssues = issues.filter((i) => OPEN_ISSUE.includes(i.status));
   const counts = Object.fromEntries(
     TABS.map((t) => [t.key, orders.filter((o) => (t.statuses as readonly string[]).includes(o.status)).length]),
   );
@@ -62,6 +69,16 @@ async function Content({ searchParams }: { searchParams: PageProps<"/dashboard/o
       <p className="mt-2 text-ink/65">
         Confirm new orders within 3 days, then pack, book a courier and add the tracking number.
       </p>
+      {openIssues.length > 0 && (
+        <section className="mt-8 grid gap-4" aria-labelledby="problems-h">
+          <h2 id="problems-h" className="font-display text-2xl text-madder">
+            Problems to handle ({openIssues.length})
+          </h2>
+          {openIssues.map((i) => (
+            <IssuePanel key={i.id} issue={i} role="artist" />
+          ))}
+        </section>
+      )}
       <nav aria-label="Order status" className="mt-8 flex gap-2 overflow-x-auto pb-1">
         {TABS.map((t) => (
           <TransitionLink

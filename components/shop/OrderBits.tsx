@@ -63,6 +63,7 @@ const EVENT_LABEL: Record<string, string> = {
   cancelled: "Cancelled",
   refunded: "Refunded",
   refused: "Refused at the door",
+  issue: "Problem reported",
 };
 
 export function Timeline({ events }: { events: OrderView["events"] }) {

@@ -314,7 +314,7 @@ export const sampleArtists: ArtistProfile[] = [
   },
 ];
 
-export const sampleReviews: Review[] = [
+export const sampleReviews: Omit<Review, "id" | "photo" | "reply">[] = [
   {
     artworkId: "a1",
     name: "Mehwish K.",

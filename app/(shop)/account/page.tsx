@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BadgeCheck, LogOut, Package, Phone, ShieldCheck, Store } from "lucide-react";
+import { AccountNav } from "@/components/account/AccountNav";
 import { ProfileForm } from "@/components/account/ProfileForm";
 import { TransitionLink } from "@/components/motion/TransitionLink";
 import { Badge } from "@/components/ui/Badge";
@@ -47,6 +48,7 @@ async function AccountContent({
       <h1 className="text-display-lg mt-4">
         {first ? `Hello, ${first}` : "Hello"}
       </h1>
+      <AccountNav />
       {updated === "password" && (
         <p
           role="status"

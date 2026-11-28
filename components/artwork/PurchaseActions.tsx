@@ -1,11 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { Check, Heart } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { TransitionLink } from "@/components/motion/TransitionLink";
 import { addToBag, bagHas, useBag } from "@/lib/bag";
+import { toggleWishlist, useWishlist } from "@/lib/wishlist";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
@@ -13,28 +14,9 @@ import { cn } from "@/lib/cn";
   Add to bag · Buy now · Wishlist (Stage 10a).
   The bag is kept on this device (lib/bag.ts) and never holds more than the
   piece's stock (an original is one of a kind). "Buy now" adds it and goes
-  straight to the bag. The wishlist is remembered on this device too
-  (Stage 11 moves it to the visitor's account).
+  straight to the bag. The wishlist (lib/wishlist.ts) is kept on the device
+  and, once logged in, in the account (Stage 11a).
 */
-
-const KEY = "wishlist";
-const listeners = new Set<() => void>();
-
-function readWishlist(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "[]");
-  } catch {
-    return [];
-  }
-}
-function subscribe(fn: () => void) {
-  listeners.add(fn);
-  window.addEventListener("storage", fn);
-  return () => {
-    listeners.delete(fn);
-    window.removeEventListener("storage", fn);
-  };
-}
 
 export function PurchaseActions({
   artworkId,
@@ -52,11 +34,7 @@ export function PurchaseActions({
   const inBag = bagHas(bag, slug);
   const qtyInBag = bag.find((e) => e.slug === slug)?.qty ?? 0;
   const atLimit = qtyInBag >= stock;
-  const saved = useSyncExternalStore(
-    subscribe,
-    () => readWishlist().includes(artworkId),
-    () => false,
-  );
+  const saved = useWishlist().includes(artworkId);
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
@@ -65,13 +43,9 @@ export function PurchaseActions({
     return () => window.clearTimeout(t);
   }, [note]);
 
-  function toggleWishlist() {
-    const list = readWishlist();
-    const next = list.includes(artworkId)
-      ? list.filter((id) => id !== artworkId)
-      : [...list, artworkId];
-    localStorage.setItem(KEY, JSON.stringify(next));
-    listeners.forEach((fn) => fn());
+  async function onHeart() {
+    const ok = await toggleWishlist(artworkId);
+    if (!ok) setNote("Couldn't update your wishlist. Please try again.");
   }
 
   function add() {
@@ -110,7 +84,7 @@ export function PurchaseActions({
         </Button>
         <button
           type="button"
-          onClick={toggleWishlist}
+          onClick={onHeart}
           aria-pressed={saved}
           aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
           className="icon-pop inline-flex h-14 items-center justify-center gap-2 rounded-full border border-current/25 px-5 text-sm font-semibold transition-colors hover:border-current/70"

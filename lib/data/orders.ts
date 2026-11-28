@@ -25,10 +25,13 @@ export interface OrderView {
   refunded: boolean;
   confirmedAt: string | null;
   checkoutId: string;
+  /** custom pieces: deposit already paid online (Stage 11c) */
+  depositPkr: number;
+  customRequestId: string | null;
   buyerId: string;
   ship: { name: string; phone: string; city: string; address: string; notes: string | null };
   artist: { name: string; slug: string; city: string };
-  items: { slug: string; title: string; kind: string; image: string | null; mat: string; price: number; qty: number }[];
+  items: { artworkId: string | null; slug: string; title: string; kind: string; image: string | null; mat: string; price: number; qty: number }[];
   events: { status: string; note: string | null; at: string }[];
 }
 
@@ -46,7 +49,7 @@ export interface CheckoutView {
 }
 
 const ORDER_FIELDS =
-  "id, order_number, status, payment_method, subtotal, shipping, total, placed_at, dispatched_at, delivered_at, courier, tracking_number, cancel_reason, cancelled_by, refunded_at, confirmed_at, checkout_id, buyer_id, ship_name, ship_phone, ship_city, ship_address, ship_notes, artist:artist_profiles!inner(name, slug, city), items:order_items(slug, title, kind, image_src, mat, price_pkr, qty), events:order_events(status, note, at)";
+  "id, order_number, status, payment_method, subtotal, shipping, total, placed_at, dispatched_at, delivered_at, courier, tracking_number, cancel_reason, cancelled_by, refunded_at, confirmed_at, checkout_id, buyer_id, deposit_pkr, custom_request_id, ship_name, ship_phone, ship_city, ship_address, ship_notes, artist:artist_profiles!inner(name, slug, city), items:order_items(artwork_id, slug, title, kind, image_src, mat, price_pkr, qty), events:order_events(status, note, at)";
 
 function toOrder(o: Record<string, unknown>): OrderView {
   const artist = (Array.isArray(o.artist) ? o.artist[0] : o.artist) as OrderView["artist"];
@@ -68,6 +71,8 @@ function toOrder(o: Record<string, unknown>): OrderView {
     refunded: !!o.refunded_at,
     confirmedAt: (o.confirmed_at as string | null) ?? null,
     checkoutId: o.checkout_id as string,
+    depositPkr: (o.deposit_pkr as number) ?? 0,
+    customRequestId: (o.custom_request_id as string | null) ?? null,
     buyerId: o.buyer_id as string,
     ship: {
       name: o.ship_name as string,
@@ -78,6 +83,7 @@ function toOrder(o: Record<string, unknown>): OrderView {
     },
     artist,
     items: ((o.items as Record<string, unknown>[]) ?? []).map((i) => ({
+      artworkId: (i.artwork_id as string | null) ?? null,
       slug: i.slug as string,
       title: i.title as string,
       kind: i.kind as string,

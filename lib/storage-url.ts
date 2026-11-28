@@ -4,7 +4,7 @@
   use this; they get short-lived signed links instead.
 */
 export function publicStorageUrl(
-  bucket: "avatars" | "artworks",
+  bucket: "avatars" | "artworks" | "review-photos",
   path: string,
 ): string {
   const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "");

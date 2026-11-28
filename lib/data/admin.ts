@@ -20,6 +20,7 @@ export async function getAdminOverview() {
     accounts,
     settings,
     paymentsToCheck,
+    disputedProblems,
   ] = await Promise.all([
     count(
       supabase
@@ -65,6 +66,12 @@ export async function getAdminOverview() {
         .select("id", { count: "exact", head: true })
         .eq("status", "submitted"),
     ),
+    count(
+      supabase
+        .from("order_issues")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "disputed"),
+    ),
   ]);
   return {
     pendingApplications: apps,
@@ -76,6 +83,7 @@ export async function getAdminOverview() {
     commissionRate: Number(settings.data?.commission_rate ?? 0),
     codMaxPKR: Number(settings.data?.cod_max_pkr ?? 0),
     paymentsToCheck,
+    disputedProblems,
     settingsUpdatedAt:
       (settings.data?.updated_at as string | undefined) ?? null,
   };
@@ -221,6 +229,11 @@ const ACTION_LABELS: Record<string, string> = {
   commission_extend: "Gave more time to pay",
   cod_limit_changed: "Changed Cash on Delivery limit",
   payment_details_changed: "Changed payment details",
+  review_hidden: "Hid a review",
+  review_shown: "Showed a review again",
+  issue_refund: "Approved a refund (after return)",
+  issue_reject: "Decided no refund",
+  issue_refunded: "Confirmed a return and refund",
 };
 
 /** The admin log, newest first, in plain words. */

@@ -24,10 +24,24 @@ import { cn } from "@/lib/cn";
   prices, stock and the COD rules again when the order is placed.
 */
 
+export interface CheckoutSavedAddress {
+  id: string;
+  label: string;
+  name: string;
+  phone: string;
+  city: string;
+  address: string;
+  isDefault: boolean;
+}
+
 export function CheckoutForm({
   initial,
+  saved = [],
+  initialSavedId = null,
 }: {
   initial: { name: string; phone: string; city: string; address: string };
+  saved?: CheckoutSavedAddress[];
+  initialSavedId?: string | null;
 }) {
   const router = useRouter();
   const bag = useBag();
@@ -38,6 +52,16 @@ export function CheckoutForm({
   const [result, setResult] = useState<PlaceResult>({});
   const [pending, start] = useTransition();
   const [placed, setPlaced] = useState(false);
+  const [pick, setPick] = useState<string>(initialSavedId ?? "new");
+  const [saveIt, setSaveIt] = useState(saved.length === 0);
+  const [label, setLabel] = useState(saved.length === 0 ? "Home" : "");
+
+  function choose(id: string) {
+    setPick(id);
+    const a = saved.find((x) => x.id === id);
+    if (a) setForm((f) => ({ ...f, name: a.name, phone: a.phone, city: a.city, address: a.address }));
+    else setForm((f) => ({ ...f, city: "", address: "" }));
+  }
 
   useEffect(() => {
     if (!key) return;
@@ -80,6 +104,8 @@ export function CheckoutForm({
         ship_address: form.address,
         ship_notes: form.notes,
         method: chosen,
+        save_address: pick === "new" && saveIt,
+        address_label: label.trim() || "Home",
         items,
       });
       setResult(r);
@@ -112,6 +138,26 @@ export function CheckoutForm({
         <section className="rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 sm:p-8" aria-labelledby="ship-h">
           <h2 id="ship-h" className="font-display text-2xl">Delivery details</h2>
           <p className="mt-1 text-sm text-ink/60">Where each artist should send their parcel.</p>
+          {saved.length > 0 && (
+            <div className="mt-5 flex flex-wrap gap-2" role="radiogroup" aria-label="Saved addresses">
+              {[...saved.map((a) => ({ id: a.id, text: a.label, sub: a.city })), { id: "new", text: "New address", sub: "" }].map((o) => (
+                <button
+                  key={o.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={pick === o.id}
+                  onClick={() => choose(o.id)}
+                  className={cn(
+                    "rounded-full border px-4 py-2 text-sm transition-colors",
+                    pick === o.id ? "border-ink bg-ink text-paper" : "border-ink/20 hover:border-ink/50",
+                  )}
+                >
+                  <span className="font-semibold">{o.text}</span>
+                  {o.sub && <span className={pick === o.id ? "text-paper/70" : "text-ink/50"}> · {o.sub}</span>}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             <Field label="Full name" value={form.name} onChange={(e) => set("name")(e.target.value)} error={err.ship_name} autoComplete="name" maxLength={80} />
             <Field label="Mobile number" value={form.phone} onChange={(e) => set("phone")(e.target.value)} error={err.ship_phone} hint="e.g. 0300 1234567 — the courier will call this" inputMode="tel" autoComplete="tel" maxLength={16} />
@@ -121,6 +167,23 @@ export function CheckoutForm({
             <div className="sm:col-span-2">
               <TextArea label="Full address" value={form.address} onChange={set("address")} error={err.ship_address} hint="e.g. House 12, Street 4, Gulberg III, near Main Market" rows={3} max={300} />
             </div>
+            {pick === "new" && (
+              <div className="grid gap-3 sm:col-span-2 sm:grid-cols-[auto_1fr] sm:items-center">
+                <label className="flex items-center gap-2 text-sm font-semibold">
+                  <input type="checkbox" checked={saveIt} onChange={(e) => setSaveIt(e.target.checked)} className="size-4 accent-ink" />
+                  Save this address for next time
+                </label>
+                {saveIt && (
+                  <input
+                    value={label}
+                    onChange={(e) => setLabel(e.target.value.slice(0, 30))}
+                    placeholder="Name it, e.g. Home or Office"
+                    aria-label="Name for this address"
+                    className="h-10 w-full max-w-xs rounded-[0.5rem] border border-ink/20 bg-transparent px-3 text-sm outline-none focus:border-ink/70"
+                  />
+                )}
+              </div>
+            )}
             <div className="sm:col-span-2">
               <TextArea label="Notes for the artist (optional)" value={form.notes} onChange={set("notes")} error={err.ship_notes} hint="e.g. Please call before coming, gate is on the side street" rows={2} max={300} />
             </div>

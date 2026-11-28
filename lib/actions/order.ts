@@ -27,7 +27,7 @@ export async function placeOrder(input: unknown): Promise<PlaceResult> {
   if (!user) return { message: "Please log in to place your order." };
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), message: "Please check the highlighted parts." };
-  const { method, items, ...address } = parsed.data;
+  const { method, items, save_address, address_label, ...address } = parsed.data;
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("place_order", {
@@ -43,6 +43,18 @@ export async function placeOrder(input: unknown): Promise<PlaceResult> {
     };
   }
   updateTag("catalog"); // stock changed
+  if (save_address) {
+    // best effort: a full address book (10) or a duplicate never blocks the order
+    const { count } = await supabase.from("saved_addresses").select("id", { count: "exact", head: true });
+    await supabase.from("saved_addresses").insert({
+      label: address_label || "Home",
+      name: address.ship_name,
+      phone: address.ship_phone,
+      city: address.ship_city,
+      address: address.ship_address,
+      is_default: !count,
+    });
+  }
   return { ok: true, checkoutId: data as string, method };
 }
 

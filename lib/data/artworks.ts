@@ -79,8 +79,9 @@ async function loadCatalog(): Promise<Catalog> {
     db.from("artworks").select(ARTWORK_FIELDS).order("created_at"),
     db
       .from("reviews")
-      .select("artwork_id, author_name, city, rating, text, reviewed_on")
-      .order("reviewed_on"),
+      .select("id, artwork_id, author_name, city, rating, text, reviewed_on, photo_path, artist_reply")
+      .eq("status", "visible")
+      .order("reviewed_on", { ascending: false }),
   ]);
   if (cats.error) fail("categories", cats.error);
   if (artistRows.error) fail("artists", artistRows.error);
@@ -201,12 +202,15 @@ async function loadCatalog(): Promise<Catalog> {
     }));
 
   const reviews: Review[] = reviewRows.data.map((r) => ({
+    id: r.id,
     artworkId: r.artwork_id,
     name: r.author_name,
     city: r.city ?? "",
     rating: r.rating,
     text: r.text,
     date: r.reviewed_on,
+    photo: r.photo_path ? publicStorageUrl("review-photos", r.photo_path) : null,
+    reply: r.artist_reply ?? null,
   }));
 
   return { artworks, categories, artists, stories, reviews };
@@ -399,6 +403,15 @@ export async function getArtists(): Promise<
     ...p,
     works: artworks.filter((a) => a.artist.slug === p.slug).map(toArtwork),
   }));
+}
+
+/** Reviews of an artist's pieces, newest first, with the piece they're about (Stage 11b). */
+export async function getArtistReviews(slug: string) {
+  const { artworks, reviews } = await loadCatalog();
+  const mine = new Map(artworks.filter((a) => a.artist.slug === slug).map((a) => [a.id, a]));
+  return reviews
+    .filter((r) => mine.has(r.artworkId))
+    .map((r) => ({ ...r, artwork: { slug: mine.get(r.artworkId)!.slug, title: mine.get(r.artworkId)!.title } }));
 }
 
 export async function getArtistBySlug(slug: string) {

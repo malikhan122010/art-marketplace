@@ -8,6 +8,11 @@ import { OrderItems, StatusBadge, Timeline, formatDay, toLocalPhone } from "@/co
 import { Container } from "@/components/ui/Container";
 import { requireUser } from "@/lib/auth";
 import { getOrder } from "@/lib/data/orders";
+import { getMyReviewsForOrder } from "@/lib/data/reviews";
+import { getIssueForOrder } from "@/lib/data/issues";
+import { IssuePanel } from "@/components/issues/IssuePanel";
+import { IssueReportForm } from "@/components/issues/IssueReportForm";
+import { ReviewForm } from "@/components/shop/ReviewForm";
 import { formatPKR } from "@/lib/money";
 
 export const metadata: Metadata = {
@@ -46,6 +51,15 @@ async function OrderContent({ params }: { params: PageProps<"/account/orders/[id
   if (!o || o.status === "awaiting_payment") notFound();
   // artists and admins may read it too, but this page is the buyer's
   if (o.buyerId !== user.id) notFound();
+  const reviewable = o.status === "delivered" ? o.items.filter((i) => i.artworkId) : [];
+  const [myReviews, issue] = await Promise.all([
+    getMyReviewsForOrder(user.id, reviewable.map((i) => i.artworkId!)),
+    o.status === "delivered" ? getIssueForOrder(o.id) : Promise.resolve(null),
+  ]);
+  const hoursLeft =
+    o.status === "delivered" && o.deliveredAt
+      ? Math.floor((new Date(o.deliveredAt).getTime() + 3 * 86400000 - new Date().getTime()) / 3600000)
+      : 0;
 
   return (
     <>
@@ -77,11 +91,56 @@ async function OrderContent({ params }: { params: PageProps<"/account/orders/[id
             </div>
           </div>
 
+          {issue ? (
+            <IssuePanel issue={issue} role="buyer" />
+          ) : (
+            hoursLeft > 0 && (
+              <div className="rounded-[0.75rem] bg-paper p-5 ring-1 ring-ink/8 sm:p-6">
+                <IssueReportForm orderId={o.id} hoursLeft={hoursLeft} />
+              </div>
+            )
+          )}
+
+          {reviewable.length > 0 && (
+            <section className="rounded-[0.75rem] bg-paper p-5 ring-1 ring-ink/8 sm:p-6" aria-labelledby="rev-h">
+              <h2 id="rev-h" className="font-display text-xl">Share what you think</h2>
+              <p className="mt-1 text-sm text-ink/60">Your review helps other collectors and the artist.</p>
+              <ul className="mt-4 grid gap-5 divide-y divide-ink/8">
+                {reviewable.map((i) => {
+                  const r = myReviews.find((x) => x.artworkId === i.artworkId);
+                  return (
+                    <li key={i.slug} className="pt-4 first:pt-0">
+                      <p className="font-display text-lg italic">{i.title}</p>
+                      <ReviewForm
+                        orderId={o.id}
+                        artworkId={i.artworkId!}
+                        title={i.title}
+                        existing={
+                          r
+                            ? { rating: r.rating, text: r.text, photo: r.photo, status: r.status, hiddenReason: r.hiddenReason, reply: r.reply }
+                            : null
+                        }
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+
           <section className="rounded-[0.75rem] bg-paper p-5 ring-1 ring-ink/8 sm:p-6" aria-label="Pieces">
             <OrderItems items={o.items} />
             <div className="grid gap-1.5 border-t border-ink/10 pt-4 text-sm">
               <p className="flex justify-between"><span className="text-ink/60">Shipping</span><span className="tabular-nums">{o.shipping ? formatPKR(o.shipping) : "Free"}</span></p>
               <p className="flex justify-between font-semibold"><span>Total</span><span className="tabular-nums">{formatPKR(o.total)}</span></p>
+              {o.depositPkr > 0 && (
+                <p className="flex justify-between"><span className="text-ink/60">Deposit paid online</span><span className="tabular-nums">− {formatPKR(o.depositPkr)}</span></p>
+              )}
+              {o.customRequestId && (
+                <TransitionLink href={`/account/requests/${o.customRequestId}`} className="mt-1 justify-self-start font-semibold underline underline-offset-4">
+                  See the custom request
+                </TransitionLink>
+              )}
               <p className="flex justify-between"><span className="text-ink/60">Payment</span><span>{o.method === "cod" ? "Cash on Delivery" : o.refunded ? "Refunded" : "Paid online"}</span></p>
             </div>
           </section>

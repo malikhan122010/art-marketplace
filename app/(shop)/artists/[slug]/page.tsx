@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { SectionIntro } from "@/components/ui/SectionIntro";
 import { washFromPalette } from "@/lib/color";
-import { getArtistBySlug, getArtists } from "@/lib/data/artworks";
+import { getArtistBySlug, getArtistReviews, getArtists } from "@/lib/data/artworks";
 
 /* ARTIST PROFILE — the artist's story and everything they have on the wall. */
 
@@ -35,8 +35,9 @@ export default async function ArtistPage({
   params,
 }: PageProps<"/artists/[slug]">) {
   const { slug } = await params;
-  const artist = await getArtistBySlug(slug);
+  const [artist, reviews] = await Promise.all([getArtistBySlug(slug), getArtistReviews(slug)]);
   if (!artist) notFound();
+  const avg = reviews.length ? reviews.reduce((t, r) => t + r.rating, 0) / reviews.length : 0;
   const palette = artist.works[0]?.palette ?? ["#e9a23b", "#d4607a", "#1e8c8a"];
 
   return (
@@ -95,7 +96,7 @@ export default async function ArtistPage({
           </p>
           {artist.customOrders && (
             <div className="rv-fade mt-8" style={D(620)}>
-              <Button href="/custom" size="lg">
+              <Button href={`/custom/new?artist=${artist.slug}`} size="lg">
                 Commission {firstName(artist.name)}{" "}
                 <span className="nudge">→</span>
               </Button>
@@ -130,6 +131,45 @@ export default async function ArtistPage({
           )}
         </Container>
       </section>
+
+      {reviews.length > 0 && (
+        <section className="bg-paper-deep py-24 lg:py-32">
+          <Container>
+            <SectionIntro eyebrow="Reviews" title="What collectors say">
+              {avg.toFixed(1)} out of 5 from {reviews.length} {reviews.length === 1 ? "review" : "reviews"} by
+              buyers whose pieces were delivered.
+            </SectionIntro>
+            <InView className="rv-stagger grid gap-6 md:grid-cols-2">
+              {reviews.slice(0, 4).map((r) => (
+                <figure key={r.id} className="rounded-[2px] bg-paper p-7">
+                  <p className="text-[#c98a1b]" aria-label={`${r.rating} out of 5 stars`}>
+                    {"★".repeat(r.rating)}
+                    <span className="text-ink/15">{"★".repeat(5 - r.rating)}</span>
+                  </p>
+                  <blockquote className="mt-4 font-display text-xl leading-snug">&ldquo;{r.text}&rdquo;</blockquote>
+                  <figcaption className="mt-5 text-sm text-ink/60">
+                    {r.name}
+                    {r.city ? `, ${r.city}` : ""} · on{" "}
+                    <TransitionLink
+                      href={`/artwork/${r.artwork.slug}`}
+                      transition={{ label: r.artwork.title, variant: "artwork" }}
+                      className="italic underline-offset-4 hover:underline"
+                    >
+                      {r.artwork.title}
+                    </TransitionLink>
+                  </figcaption>
+                  {r.reply && (
+                    <div className="mt-5 border-l-2 border-ink/15 pl-4 text-sm">
+                      <p className="font-semibold">Reply from {artist.name}</p>
+                      <p className="mt-1 leading-relaxed text-ink/70">{r.reply}</p>
+                    </div>
+                  )}
+                </figure>
+              ))}
+            </InView>
+          </Container>
+        </section>
+      )}
     </>
   );
 }

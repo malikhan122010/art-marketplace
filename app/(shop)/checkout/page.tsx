@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { CheckoutForm } from "@/components/shop/CheckoutForm";
 import { Container } from "@/components/ui/Container";
 import { requireUser } from "@/lib/auth";
+import { getMyAddresses } from "@/lib/data/addresses";
 import { getLastAddress } from "@/lib/data/orders";
 
 export const metadata: Metadata = {
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
 
 /*
   CHECKOUT (Stage 10b). Needs a login (D41). The address is prefilled from
-  the buyer's last order, or their profile. The bag itself is read in the
+  the buyer's default saved address, else their last order, else their
+  profile; other saved addresses can be picked (Stage 11a). The bag itself is read in the
   browser (it lives on this device) and priced live.
 */
 export default function CheckoutPage() {
@@ -33,14 +35,18 @@ export default function CheckoutPage() {
 
 async function CheckoutContent() {
   const user = await requireUser("/checkout");
-  const last = await getLastAddress();
+  const [saved, last] = await Promise.all([getMyAddresses(), getLastAddress()]);
+  const def = saved.find((a) => a.isDefault) ?? saved[0];
+  const start = def ?? last;
   return (
     <CheckoutForm
+      saved={saved.map((a) => ({ ...a, phone: toLocal(a.phone) }))}
+      initialSavedId={def?.id ?? null}
       initial={{
-        name: last?.name ?? user.fullName ?? "",
-        phone: toLocal(last?.phone ?? user.phone ?? ""),
-        city: last?.city ?? "",
-        address: last?.address ?? "",
+        name: start?.name ?? user.fullName ?? "",
+        phone: toLocal(start?.phone ?? user.phone ?? ""),
+        city: start?.city ?? "",
+        address: start?.address ?? "",
       }}
     />
   );
