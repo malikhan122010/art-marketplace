@@ -109,14 +109,14 @@ async function AccountContent({
             <div>
               <p className="font-semibold">Sell your artwork</p>
               <p className="mt-1 text-sm text-ink/70">
-                Artist applications open soon. You&rsquo;ll apply from here with
-                your portfolio and a few shop details.
+                Apply with a few shop details, photos of your work and a quick
+                identity check.
               </p>
               <TransitionLink
-                href="/sell"
+                href="/dashboard"
                 className="mt-2 inline-block text-sm font-semibold underline underline-offset-4"
               >
-                How selling works
+                Go to your artist dashboard
               </TransitionLink>
             </div>
           </div>

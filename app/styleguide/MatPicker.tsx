@@ -34,7 +34,9 @@ export function MatPicker({ artworks }: { artworks: Artwork[] }) {
                 aria-pressed={i === index}
                 className={cn(
                   "rounded-full border px-4 py-2 text-sm font-semibold transition-colors duration-300",
-                  i === index ? "border-ink bg-ink text-paper" : "border-ink/20 hover:border-ink/60",
+                  i === index
+                    ? "border-ink bg-ink text-paper"
+                    : "border-ink/20 hover:border-ink/60",
                 )}
               >
                 {a.title}
@@ -52,7 +54,9 @@ export function MatPicker({ artworks }: { artworks: Artwork[] }) {
                 aria-pressed={mat === m.tone}
                 className={cn(
                   "flex items-center gap-2.5 rounded-full border py-1.5 pr-4 pl-1.5 text-sm font-semibold transition-colors duration-300",
-                  mat === m.tone ? "border-ink" : "border-ink/20 hover:border-ink/60",
+                  mat === m.tone
+                    ? "border-ink"
+                    : "border-ink/20 hover:border-ink/60",
                 )}
               >
                 <span
@@ -64,17 +68,25 @@ export function MatPicker({ artworks }: { artworks: Artwork[] }) {
                   )}
                 />
                 {m.label}
-                {art.mat === m.tone && <span className="text-ink/45 font-normal">· suggested</span>}
+                {art.mat === m.tone && (
+                  <span className="text-ink/45 font-normal">· suggested</span>
+                )}
               </button>
             ))}
           </div>
         </fieldset>
         <p className="max-w-md text-[0.9375rem] leading-relaxed text-ink/65">
-          Each artist (or our team) picks the mat that suits the piece. Light work usually sits best on ivory,
-          high-contrast ink on stone, and warm wood or gold tones glow on charcoal.
+          Each artist (or our team) picks the mat that suits the piece. Light
+          work usually sits best on ivory, high-contrast ink on stone, and warm
+          wood or gold tones glow on charcoal.
         </p>
       </div>
-      <ArtworkFrame image={art.image} mat={mat} stageRatio={1} sizes="(min-width: 1024px) 45vw, 92vw" />
+      <ArtworkFrame
+        image={art.image}
+        mat={mat}
+        stageRatio={1}
+        sizes="(min-width: 1024px) 45vw, 92vw"
+      />
     </div>
   );
 }

@@ -78,11 +78,21 @@ export default async function ArtistPage({ params }: PageProps<"/artists/[slug]"
 
       <section className="py-24 lg:py-32">
         <Container>
-          <SectionIntro
-            eyebrow="On the wall"
-            title={artist.works.length === 1 ? "One work available" : `${artist.works.length} works available`}
-          />
-          <ArtworkRow artworks={artist.works} />
+          {artist.works.length > 0 ? (
+            <>
+              <SectionIntro
+                eyebrow="On the wall"
+                title={artist.works.length === 1 ? "One work available" : `${artist.works.length} works available`}
+              />
+              <ArtworkRow artworks={artist.works} />
+            </>
+          ) : (
+            // a newly approved artist, before their first piece is approved
+            <SectionIntro eyebrow="New to the gallery" title="First works coming soon">
+              {artist.name.split(" ")[0]} has just joined. Their first pieces will appear here once they&rsquo;re on the
+              wall.
+            </SectionIntro>
+          )}
         </Container>
       </section>
     </>

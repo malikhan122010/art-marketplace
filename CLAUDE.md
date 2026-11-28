@@ -45,6 +45,11 @@ Premium Pakistani art & handmade marketplace. The master plan is **docs/BLUEPRIN
 - Header login state: `components/layout/AccountLink.tsx` (browser-side, keeps pages static).
 - Make someone admin: `npx.cmd supabase db query --remote --yes "update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'person@example.com')"` (never from the website).
 
+## Artist dashboard (Stage 8)
+- 8a application: /dashboard (status card) and /dashboard/apply (ApplicationForm). Files upload from the browser into private buckets `portfolio` and `verification` under `<user id>/…` (lib/upload.ts resizes photos first). The form sends paths + details to `submitApplication` (lib/actions/artist.ts), which checks files exist and calls the DB function `submit_artist_application` (only ever sets status pending). Private review data lives in `artist_applications` / `artist_verifications` (owner + admin read only).
+- New tables start with NO table permissions (default privileges revoked in migration …0700): grant exactly what each table needs.
+- PL/pgSQL gotcha: FOREACH/FOR loops overwrite FOUND; save it in a variable right after the lookup.
+
 ## The owner
 - A beginner in coding. Explain what you did and why in plain language; define jargon the first time.
 - Build in stages (BLUEPRINT §10). Finish, test and show one stage before starting the next.

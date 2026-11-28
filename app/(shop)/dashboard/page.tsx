@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Container } from "@/components/ui/Container";
+import {
+  CheckCircle2,
+  Clock,
+  PencilLine,
+  PhoneCall,
+  XCircle,
+} from "lucide-react";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
 import { requireUser } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { ReviewFeedback } from "@/components/dashboard/ReviewFeedback";
+import { getMyApplication } from "@/lib/data/artist-application";
 
 export const metadata: Metadata = {
   title: "Artist dashboard",
@@ -11,48 +20,180 @@ export const metadata: Metadata = {
 };
 
 /*
-  ARTIST DASHBOARD — locked area (Stage 7c placeholder; built in Stage 8).
-  Needs a login (checked on the server); the database rules separately make
-  sure artists only ever see their own shop and artworks.
+  ARTIST DASHBOARD (Stage 8). Needs a login. Shows where you are:
+  no shop yet → apply; under review / needs changes / approved / not approved.
+  Shop editing (8b) and artwork upload (8c) join the approved view next.
 */
-export default function DashboardPage() {
+export default function DashboardPage({
+  searchParams,
+}: PageProps<"/dashboard">) {
   return (
     <section className="bg-paper-deep min-h-[70vh] py-16 lg:py-24">
       <Container>
         <p className="text-eyebrow text-ink/60">Artist dashboard</p>
         <Suspense fallback={<p className="mt-6 text-ink/60">Loading…</p>}>
-          <DashboardContent />
+          <DashboardContent searchParams={searchParams} />
         </Suspense>
       </Container>
     </section>
   );
 }
 
-async function DashboardContent() {
+const fmt = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+async function DashboardContent({
+  searchParams,
+}: {
+  searchParams: PageProps<"/dashboard">["searchParams"];
+}) {
   const user = await requireUser("/dashboard");
-  const supabase = await createClient();
-  // RLS: only returns a shop that belongs to this person
-  const { data: shop } = await supabase
-    .from("artist_profiles")
-    .select("name, verification_status")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const [mine, { applied }] = await Promise.all([
+    getMyApplication(user.id),
+    searchParams,
+  ]);
+
+  if (!mine) {
+    return (
+      <div className="mt-4 max-w-2xl">
+        <h1 className="text-display-lg">Open your shop</h1>
+        <p className="text-lead mt-6 text-ink/70">
+          Apply in about ten minutes: your shop details, a few photos of your
+          work and a quick identity check. Our team reviews every artist by
+          hand.
+        </p>
+        <div className="mt-10 flex flex-wrap gap-4">
+          <Button href="/dashboard/apply" variant="accent" size="lg">
+            Start your application
+          </Button>
+          <Button href="/sell" variant="outline" size="lg">
+            How selling works
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const { shop, application } = mine;
+  const status = {
+    pending: {
+      icon: Clock,
+      title: "Your application is under review",
+      text: "Thank you! Our team is looking at your work. We'll call you on your mobile number to confirm it, then let you know here.",
+      tone: "bg-paper",
+    },
+    changes_requested: {
+      icon: PencilLine,
+      title: "A few changes needed",
+      text: "Our team reviewed your application and found a few things to fix. Once they're fixed, send it again and we'll take another look.",
+      tone: "bg-saffron/15 ring-saffron/40",
+    },
+    approved: {
+      icon: CheckCircle2,
+      title: "Your shop is approved",
+      text: "Welcome to the gallery! Shop editing and artwork upload arrive in the next steps.",
+      tone: "bg-pista/20 ring-pista/50",
+    },
+    rejected: {
+      icon: XCircle,
+      title: "Not approved this time",
+      text: "Thank you for applying. Our team couldn't approve this application.",
+      tone: "bg-paper",
+    },
+    suspended: {
+      icon: XCircle,
+      title: "Your shop is paused",
+      text: "Please contact us to find out more.",
+      tone: "bg-paper",
+    },
+  }[shop.status];
+  const Icon = status.icon;
 
   return (
-    <div className="mt-4 max-w-2xl">
-      <h1 className="text-display-lg">
-        {shop ? shop.name : "Your shop is coming"}
-      </h1>
-      <p className="text-lead mt-6 text-ink/70">
-        {shop
-          ? `Shop status: ${shop.verification_status}. Uploading artwork, orders and your commission balance arrive in the next stage.`
-          : "Artist applications open in the next stage. You'll add your shop details, portfolio and a verified phone number here, then our team reviews them."}
-      </p>
-      <div className="mt-10">
-        <Button href="/sell" variant="outline">
-          How selling works
-        </Button>
+    <div className="mt-4 max-w-3xl">
+      <h1 className="text-display-lg">{shop.name}</h1>
+      <p className="mt-2 text-ink/60">/artists/{shop.slug}</p>
+
+      {applied && shop.status === "pending" && (
+        <p
+          role="status"
+          className="mt-6 rounded-[0.5rem] bg-pista/25 px-4 py-3 text-sm"
+        >
+          Application sent. Thank you!
+        </p>
+      )}
+
+      <div
+        className={`mt-8 flex gap-5 rounded-[0.75rem] p-6 ring-1 ring-ink/8 sm:p-8 ${status.tone}`}
+      >
+        <Icon aria-hidden size={26} className="mt-1 shrink-0" />
+        <div>
+          <h2 className="font-display text-2xl">{status.title}</h2>
+          <p className="mt-2 leading-relaxed text-ink/75">{status.text}</p>
+          {shop.status === "changes_requested" && application && (
+            <div className="mt-5">
+              <ReviewFeedback
+                reasons={application.reviewReasons}
+                note={application.reviewNote}
+              />
+            </div>
+          )}
+          {(shop.status === "pending" ||
+            shop.status === "changes_requested") && (
+            <div className="mt-6">
+              <Button
+                href="/dashboard/apply"
+                variant={
+                  shop.status === "changes_requested" ? "accent" : "outline"
+                }
+              >
+                {shop.status === "changes_requested"
+                  ? "Update your application"
+                  : "Edit your application"}
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
+
+      {application && (
+        <dl className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="rounded-[0.75rem] bg-paper p-5 ring-1 ring-ink/8">
+            <dt className="text-sm text-ink/60">Sent</dt>
+            <dd className="mt-1 font-semibold">
+              {fmt(application.submittedAt)}
+            </dd>
+          </div>
+          <div className="rounded-[0.75rem] bg-paper p-5 ring-1 ring-ink/8">
+            <dt className="text-sm text-ink/60">Portfolio</dt>
+            <dd className="mt-1 font-semibold">
+              {application.portfolioPhotos.length} photos
+            </dd>
+          </div>
+          <div className="rounded-[0.75rem] bg-paper p-5 ring-1 ring-ink/8">
+            <dt className="flex items-center gap-1.5 text-sm text-ink/60">
+              <PhoneCall aria-hidden size={14} /> Phone
+            </dt>
+            <dd className="mt-1 font-semibold">
+              {application.phoneConfirmed ? "Confirmed" : "We'll call you"}
+            </dd>
+          </div>
+        </dl>
+      )}
+
+      <p className="mt-10 text-sm text-ink/60">
+        Questions?{" "}
+        <TransitionLink
+          href="/sell#faq"
+          className="font-semibold text-ink underline underline-offset-4"
+        >
+          Read the artist FAQ
+        </TransitionLink>
+      </p>
     </div>
   );
 }

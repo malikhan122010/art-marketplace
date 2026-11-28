@@ -297,7 +297,7 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | **5** ✅ approved | Artwork detail page (viewer, zoom), artist profiles, Explore page, **search panel, filters & sorting** on Explore and category pages, **mobile 1/2-per-row toggle** (§4b) | browse, search and filter like a real customer |
 | **6** ✅ approved | Sell Your Artwork landing page (D24–D27) | review the artist pitch |
 | **7** ✅ built (awaiting review) | Supabase in four steps (D28–D31): **7a** catalogue tables + RLS + sample seed, `lib/data` reads Supabase; **7b** real full-text search; **7c** accounts (email + Google), roles, locked `/dashboard` and `/admin`; **7d** security tests | log in; real data and search |
-| **8** | Artist dashboard: registration, shop, upload artwork & images | act as an artist |
+| **8** | Artist dashboard in five steps (D6, D7, D34, D35): **8a** application (shop details, portfolio, CNIC + selfie check, phone confirmed by call); **8b** shop profile; **8c** artwork upload (up to 6 resized photos, details, draft / submit for review); **8d** basic admin queues to approve artists and listings; **8e** security rules and full-journey test | act as an artist |
 | **9** | Admin panel: approvals, listing review, commission settings | act as admin |
 | **10** | Cart, checkout with COD **and online payment** (gateway test mode), order management, commission ledger | place and fulfil test orders both ways |
 | **11** | Custom requests (incl. online deposits), reviews, wishlist, account area | full customer journey |
@@ -315,8 +315,8 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | D3 | Language | Stage 1 | **decided:** English at launch, Urdu-ready structure (all text in one place, RTL-safe layout) |
 | D4 | Payments at launch | Stage 10 | **decided:** COD **and** online payment at launch |
 | D5 | Online gateway (e.g. Safepay, PayFast, JazzCash, Easypaisa) — **urgent because of D4**: gateways need a registered business and approval can take weeks | start onboarding now; integrate in Stage 10 | open |
-| D6 | Phone verification: SMS OTP provider vs manual call confirmation | Stage 7/10 | open |
-| D7 | Artist ID verification method (CNIC upload, video call, portfolio check) | Stage 8 | open |
+| D6 | Phone verification | Stage 8 | **decided for artists (updated):** the admin may call the number and tick "Phone confirmed", but it is **optional**: Approve works without it, and the dashboard shows whether it was confirmed. SMS codes for COD buyers to be decided in Stage 10 |
+| D7 | Artist identity check | Stage 8 | **decided:** CNIC photo (front and back) **plus** a selfie check, either a photo of the artist holding their CNIC or a short (≤10 s) selfie video, like ride-hailing apps use, so the admin can match face to card. Stored in a private bucket only admins can open, never public, deleted 30 days after the decision |
 | D8 | Commission settlement: how artists pay owed commission, and what happens if a balance is overdue (e.g. pause listings above a limit) | Stage 10 | open |
 | D9 | Custom-order deposit default (30% / 50%) and cancellation rules | Stage 11 | open |
 | D10 | Returns/refund policy for original art | before launch | open |
@@ -343,6 +343,9 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | D31 | First admin | Stage 7 | **decided:** the owner's own account, given the admin role by a database command; no way to become admin from the website |
 | D32 | Security review (7d) | Stage 7 | **done:** Supabase advisor clean except Supabase leaked-password protection (Pro plan only; replaced by our own check, D33); rule helpers moved to a private schema; one RLS policy per table/action; safety headers added (full CSP at Stage 13); no secrets in code or history |
 | D33 | Password rules | Stage 7 | **decided:** passwords must be **strong**: 10+ characters with a capital, a small letter, a number and a symbol, not containing the person's name or email, and not in known data leaks (free Have I Been Pwned k-anonymity check on our server: only 5 characters of a SHA-1 hash are sent). Live weak/medium/strong meter on sign-up and new-password forms (`lib/password.ts`, `lib/leaked-password.ts`) |
+| D34 | Payout details | Stage 8 | **decided:** not collected in the artist application; asked in Stage 10 when online payments exist |
+| D35 | Artwork photos | Stage 8 | **decided:** up to 6 per artwork (main + close-ups / process / in-room), resized in the browser to 2400 px on the long side before upload; real width/height stored so nothing is cropped |
+| D36 | Problems in an application | Stage 8 | **decided:** the admin ticks reasons (printed or copied work, unclear or too few photos, unclear CNIC, CNIC doesn't match, unclear selfie, phone unreachable, incomplete details, other + note) and sends it back; the artist sees each reason with a tip, fixes it and re-applies. "Reject permanently" only for clear fakes or fraud (no re-apply). List in `lib/review-reasons.ts` |
 
 ### Things to be aware of (not decisions yet)
 - **COD commission risk:** with COD, cash goes to the artist, so the platform must collect commission afterwards. A clear rule for overdue balances (D8) protects the business.

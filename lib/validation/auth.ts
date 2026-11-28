@@ -6,10 +6,10 @@ import { missingRules } from "@/lib/password";
   Messages are written for customers, in plain words.
 */
 
-/** Pakistani mobile numbers: 03XX XXXXXXX or +92 3XX XXXXXXX → stored as +923XXXXXXXXX. */
+/** Pakistani mobile numbers only (030x–034x and 0355): 03XX XXXXXXX or +92 3XX XXXXXXX → stored as +923XXXXXXXXX. */
 export function normalisePkPhone(raw: string): string | null {
   const digits = raw.replace(/[^\d+]/g, "");
-  const m = digits.match(/^(?:\+92|0092|92|0)?(3\d{9})$/);
+  const m = digits.match(/^(?:\+92|0092|92|0)?(3(?:[0-4]\d|55)\d{7})$/);
   return m ? `+92${m[1]}` : null;
 }
 

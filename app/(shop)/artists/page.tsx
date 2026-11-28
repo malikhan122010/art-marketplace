@@ -67,9 +67,13 @@ export default async function ArtistsPage() {
                   </div>
 
                   <div className="mt-auto flex flex-wrap items-center gap-2 pt-6">
-                    <Badge>
-                      {a.works.length} {a.works.length === 1 ? "work" : "works"}
-                    </Badge>
+                    {a.works.length > 0 ? (
+                      <Badge>
+                        {a.works.length} {a.works.length === 1 ? "work" : "works"}
+                      </Badge>
+                    ) : (
+                      <Badge tone="accent">New to the gallery</Badge>
+                    )}
                     {a.customOrders && <Badge tone="accent">Custom orders open</Badge>}
                   </div>
                 </TransitionLink>
