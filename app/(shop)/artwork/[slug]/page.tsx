@@ -175,7 +175,12 @@ export default async function ArtworkPage({
               </div>
 
               <div className="rv mt-8" style={D(460)}>
-                <PurchaseActions artworkId={artwork.id} soldOut={soldOut} />
+                <PurchaseActions
+                  artworkId={artwork.id}
+                  slug={artwork.slug}
+                  stock={detail.quantity}
+                  soldOut={soldOut}
+                />
               </div>
 
               <dl

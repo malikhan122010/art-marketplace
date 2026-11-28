@@ -142,6 +142,16 @@ export function ArtistsTable({ artists }: { artists: AdminArtist[] }) {
                 {a.discipline} · {a.city} · {a.liveWorks} live of {a.totalWorks}{" "}
                 works
               </span>
+              {a.orders90 > 0 && (
+                <span className="block text-xs text-ink/50">
+                  {a.orders90} {a.orders90 === 1 ? "order" : "orders"} in 90 days
+                  {a.declined90 > 0 && (
+                    <span className="font-semibold text-madder">
+                      {" "}· declined {a.declined90}
+                    </span>
+                  )}
+                </span>
+              )}
             </span>
             <button
               type="button"

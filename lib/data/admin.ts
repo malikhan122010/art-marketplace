@@ -19,6 +19,7 @@ export async function getAdminOverview() {
     liveArtworks,
     accounts,
     settings,
+    paymentsToCheck,
   ] = await Promise.all([
     count(
       supabase
@@ -55,9 +56,15 @@ export async function getAdminOverview() {
     ),
     supabase
       .from("platform_settings")
-      .select("commission_rate, updated_at")
+      .select("commission_rate, cod_max_pkr, updated_at")
       .eq("id", 1)
       .single(),
+    count(
+      supabase
+        .from("commission_statements")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "submitted"),
+    ),
   ]);
   return {
     pendingApplications: apps,
@@ -67,6 +74,8 @@ export async function getAdminOverview() {
     liveArtworks,
     accounts,
     commissionRate: Number(settings.data?.commission_rate ?? 0),
+    codMaxPKR: Number(settings.data?.cod_max_pkr ?? 0),
+    paymentsToCheck,
     settingsUpdatedAt:
       (settings.data?.updated_at as string | undefined) ?? null,
   };
@@ -83,6 +92,9 @@ export interface AdminArtist {
   avatarPath: string | null;
   liveWorks: number;
   totalWorks: number;
+  /** orders in the last 90 days, and how many the artist declined (D48) */
+  orders90: number;
+  declined90: number;
   joined: string;
 }
 
@@ -92,13 +104,17 @@ export async function getAdminArtists(): Promise<AdminArtist[]> {
   const { data, error } = await supabase
     .from("artist_profiles")
     .select(
-      "id, slug, name, city, discipline, verification_status, is_sample, avatar_path, joined, created_at, works:artworks!artworks_artist_id_fkey(status)",
+      "id, slug, name, city, discipline, verification_status, is_sample, avatar_path, joined, created_at, works:artworks!artworks_artist_id_fkey(status), orders(status, cancelled_by, placed_at)",
     )
     .in("verification_status", ["approved", "suspended"])
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Could not load artists: ${error.message}`);
   return (data ?? []).map((a) => {
     const works = (a.works as { status: string }[] | null) ?? [];
+    const since = Date.now() - 90 * 86400000;
+    const recent = ((a.orders as { status: string; cancelled_by: string | null; placed_at: string }[] | null) ?? []).filter(
+      (o) => o.status !== "awaiting_payment" && new Date(o.placed_at).getTime() >= since,
+    );
     return {
       id: a.id,
       slug: a.slug,
@@ -110,6 +126,8 @@ export async function getAdminArtists(): Promise<AdminArtist[]> {
       avatarPath: a.avatar_path,
       liveWorks: works.filter((w) => w.status === "published").length,
       totalWorks: works.filter((w) => w.status !== "archived").length,
+      orders90: recent.length,
+      declined90: recent.filter((o) => o.cancelled_by === "artist").length,
       joined: a.joined,
     };
   });
@@ -197,6 +215,12 @@ const ACTION_LABELS: Record<string, string> = {
   commission_changed: "Changed commission",
   shop_paused: "Paused shop",
   shop_restored: "Restored shop",
+  commission_settled: "Confirmed commission payment",
+  commission_not_found: "Commission payment not found",
+  commission_waived: "Waived commission",
+  commission_extend: "Gave more time to pay",
+  cod_limit_changed: "Changed Cash on Delivery limit",
+  payment_details_changed: "Changed payment details",
 };
 
 /** The admin log, newest first, in plain words. */
@@ -209,7 +233,7 @@ export async function getActivity(limit = 60): Promise<ActivityItem[]> {
     .limit(limit);
   if (error) throw new Error(`Could not load activity: ${error.message}`);
   const rows = data ?? [];
-  const adminIds = [...new Set(rows.map((r) => r.admin_id))];
+  const adminIds = [...new Set(rows.map((r) => r.admin_id).filter(Boolean))];
   const artistIds = [
     ...new Set(
       rows
@@ -264,7 +288,7 @@ export async function getActivity(limit = 60): Promise<ActivityItem[]> {
     return {
       id: r.id,
       at: r.created_at,
-      adminName: admins?.find((a) => a.id === r.admin_id)?.full_name ?? "Admin",
+      adminName: r.admin_id ? (admins?.find((a) => a.id === r.admin_id)?.full_name ?? "Admin") : "Automatic",
       action: ACTION_LABELS[r.action] ?? r.action,
       target:
         artist?.name ??

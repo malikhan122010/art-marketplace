@@ -14,6 +14,8 @@ import { createPublicClient } from "@/lib/supabase/public";
 export interface PlatformSettings {
   /** Commission on each completed sale, as a fraction (0.05 = 5%). */
   commissionRate: number;
+  /** Most a buyer can pay in cash for one artist's part of an order (D43). */
+  codMaxPKR: number;
 }
 
 export async function getPlatformSettings(): Promise<PlatformSettings> {
@@ -22,10 +24,13 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
   cacheLife("hours");
   const { data, error } = await createPublicClient()
     .from("platform_settings")
-    .select("commission_rate")
+    .select("commission_rate, cod_max_pkr")
     .eq("id", 1)
     .single();
   if (error)
     throw new Error(`Could not load platform settings: ${error.message}`);
-  return { commissionRate: Number(data.commission_rate) };
+  return {
+    commissionRate: Number(data.commission_rate),
+    codMaxPKR: Number(data.cod_max_pkr),
+  };
 }

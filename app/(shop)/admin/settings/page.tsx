@@ -1,26 +1,34 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { CodLimitForm, PaymentDetailsForm } from "@/components/admin/CodSettingsForms";
 import { CommissionForm } from "@/components/admin/CommissionForm";
+import { toLocalPhone } from "@/components/shop/OrderBits";
 import { getAdminOverview } from "@/lib/data/admin";
+import { getPaymentDetails } from "@/lib/data/commission";
 
 export const metadata: Metadata = {
   title: "Settings · Admin",
   robots: { index: false },
 };
 
-/* SETTINGS (Stage 9): commission rate. COD rules and deposits join in Stage 10. */
+/* SETTINGS: commission rate (Stage 9), Cash on Delivery limit and payment details (Stage 10d). */
 export default function AdminSettingsPage() {
   return (
     <AdminShell path="/admin/settings" title="Settings">
       {async () => {
-        const o = await getAdminOverview();
+        const [o, pay] = await Promise.all([getAdminOverview(), getPaymentDetails()]);
         return (
           <div className="grid gap-6">
             <CommissionForm currentRate={o.commissionRate} />
-            <p className="max-w-xl text-sm text-ink/55">
-              Cash on Delivery rules and custom-order deposits will appear here
-              with checkout (Stage 10).
-            </p>
+            <CodLimitForm current={o.codMaxPKR} />
+            <PaymentDetailsForm
+              initial={{
+                easypaisaNumber: pay.easypaisaNumber ? toLocalPhone(pay.easypaisaNumber) : "",
+                easypaisaName: pay.easypaisaName ?? "",
+                linkUrl: pay.linkUrl ?? "",
+                linkLabel: pay.linkLabel ?? "",
+              }}
+            />
           </div>
         );
       }}

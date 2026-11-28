@@ -5,11 +5,19 @@ import {
   Clock,
   ExternalLink,
   ImagePlus,
+  Package,
   PencilLine,
   PhoneCall,
   Store,
+  Wallet,
   XCircle,
 } from "lucide-react";
+import {
+  dayName,
+  getMyCommissionAlert,
+  monthName,
+} from "@/lib/data/commission";
+import { formatPKR } from "@/lib/money";
 import { TransitionLink } from "@/components/motion/TransitionLink";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -59,6 +67,11 @@ async function DashboardContent({
     getMyApplication(user.id),
     searchParams,
   ]);
+  const due =
+    mine &&
+    (mine.shop.status === "approved" || mine.shop.status === "suspended")
+      ? await getMyCommissionAlert(mine.shop.id)
+      : null;
 
   if (!mine) {
     return (
@@ -163,49 +176,107 @@ async function DashboardContent({
         </div>
       </div>
 
-      {shop.status === "approved" && (
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      {due && (
+        <div
+          role={due.daysLate > 0 ? "alert" : "status"}
+          className={
+            due.daysLate > 0
+              ? "mt-6 rounded-[0.75rem] bg-madder/10 p-5 ring-1 ring-madder/30"
+              : "mt-6 rounded-[0.75rem] bg-saffron/15 p-5 ring-1 ring-saffron/40"
+          }
+        >
+          <p className="font-semibold">
+            {due.daysLate > 0
+              ? `Commission for ${monthName(due.month)} is ${due.daysLate} days late (${formatPKR(due.commission)}).`
+              : `Commission for ${monthName(due.month)}: ${formatPKR(due.commission)}, due ${dayName(due.dueDate)}.`}
+          </p>
+          <p className="mt-1 text-sm text-ink/70">
+            {due.daysLate > 0
+              ? "After 30 days late Cash on Delivery is switched off for your pieces; after 60 days the shop is paused."
+              : "Pay by Easypaisa or the payment link, then enter the transaction ID."}{" "}
+            <TransitionLink
+              href="/dashboard/earnings"
+              className="font-semibold underline underline-offset-4"
+            >
+              Pay now
+            </TransitionLink>
+          </p>
+        </div>
+      )}
+
+      {(shop.status === "approved" || shop.status === "suspended") && (
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <TransitionLink
-            href="/dashboard/shop"
+            href="/dashboard/earnings"
             className="group rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 transition-shadow hover:shadow-[0_20px_40px_-26px_rgb(22_19_15/0.5)]"
           >
-            <Store aria-hidden size={22} />
-            <p className="mt-4 font-display text-xl">Shop profile</p>
+            <Wallet aria-hidden size={22} />
+            <p className="mt-4 font-display text-xl">Earnings</p>
             <p className="mt-1 text-sm text-ink/60">
-              Photo, bio, story and custom orders.
-            </p>
-            <span className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">
-              Edit
-            </span>
-          </TransitionLink>
-          <TransitionLink
-            href="/dashboard/artworks"
-            className="group rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 transition-shadow hover:shadow-[0_20px_40px_-26px_rgb(22_19_15/0.5)]"
-          >
-            <ImagePlus aria-hidden size={22} />
-            <p className="mt-4 font-display text-xl">Your artworks</p>
-            <p className="mt-1 text-sm text-ink/60">
-              Add pieces, see what&rsquo;s live or in review.
+              Sales, monthly commission statements and payments.
             </p>
             <span className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">
               Open
             </span>
           </TransitionLink>
-          <a
-            href={`/artists/${shop.slug}`}
-            target="_blank"
-            rel="noreferrer"
+          <TransitionLink
+            href="/dashboard/orders"
             className="group rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 transition-shadow hover:shadow-[0_20px_40px_-26px_rgb(22_19_15/0.5)]"
           >
-            <ExternalLink aria-hidden size={22} />
-            <p className="mt-4 font-display text-xl">Public page</p>
+            <Package aria-hidden size={22} />
+            <p className="mt-4 font-display text-xl">Orders</p>
             <p className="mt-1 text-sm text-ink/60">
-              See exactly what buyers see.
+              Confirm, dispatch and track what buyers ordered.
             </p>
             <span className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">
-              Open ↗
+              Open
             </span>
-          </a>
+          </TransitionLink>
+          {shop.status === "approved" && (
+            <>
+              <TransitionLink
+                href="/dashboard/shop"
+                className="group rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 transition-shadow hover:shadow-[0_20px_40px_-26px_rgb(22_19_15/0.5)]"
+              >
+                <Store aria-hidden size={22} />
+                <p className="mt-4 font-display text-xl">Shop profile</p>
+                <p className="mt-1 text-sm text-ink/60">
+                  Photo, bio, story and custom orders.
+                </p>
+                <span className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">
+                  Edit
+                </span>
+              </TransitionLink>
+              <TransitionLink
+                href="/dashboard/artworks"
+                className="group rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 transition-shadow hover:shadow-[0_20px_40px_-26px_rgb(22_19_15/0.5)]"
+              >
+                <ImagePlus aria-hidden size={22} />
+                <p className="mt-4 font-display text-xl">Your artworks</p>
+                <p className="mt-1 text-sm text-ink/60">
+                  Add pieces, see what&rsquo;s live or in review.
+                </p>
+                <span className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">
+                  Open
+                </span>
+              </TransitionLink>
+              <a
+                href={`/artists/${shop.slug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="group rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 transition-shadow hover:shadow-[0_20px_40px_-26px_rgb(22_19_15/0.5)]"
+              >
+                <ExternalLink aria-hidden size={22} />
+                <p className="mt-4 font-display text-xl">Public page</p>
+                <p className="mt-1 text-sm text-ink/60">
+                  See exactly what buyers see.
+                </p>
+                <span className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">
+                  Open ↗
+                </span>
+              </a>
+            </>
+          )}
         </div>
       )}
 

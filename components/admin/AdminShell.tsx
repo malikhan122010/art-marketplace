@@ -51,6 +51,7 @@ async function Guarded({
         counts={{
           applications: overview.pendingApplications,
           listings: overview.pendingListings,
+          commission: overview.paymentsToCheck,
         }}
       />
       <div className="mt-10">{body}</div>

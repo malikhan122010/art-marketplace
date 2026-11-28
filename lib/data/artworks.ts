@@ -52,7 +52,7 @@ const CATEGORY_FIELDS =
 const ARTIST_FIELDS =
   "id, slug, name, city, discipline, bio, years_practising, custom_orders, commission_time, joined, story_quote, story, story_rank, featured_artwork_id, avatar_path, created_at";
 const ARTWORK_FIELDS =
-  "id, slug, title, category_slug, craft, medium, dimensions, price_pkr, mat, palette, kind, is_original, cod_available, custom_orders, year, description, process, materials, quantity, shipping_fee_pkr, dispatch_days, framing, listed_at, featured_rank, trending_rank, created_at, artist:artist_profiles!artworks_artist_id_fkey!inner(slug, name, city), images:artwork_images(src, width, height, alt, kind, sort_order)";
+  "id, slug, title, category_slug, craft, medium, dimensions, price_pkr, mat, palette, kind, is_original, cod_available, custom_orders, year, description, process, materials, quantity, shipping_fee_pkr, dispatch_days, framing, listed_at, featured_rank, trending_rank, created_at, artist:artist_profiles!artworks_artist_id_fkey!inner(slug, name, city, cod_blocked), images:artwork_images(src, width, height, alt, kind, sort_order)";
 
 /** Uploaded photos are stored as "storage:<path>" (set by the database); turn that into the public address. */
 export function imageSrc(src: string): string {
@@ -118,7 +118,8 @@ async function loadCatalog(): Promise<Catalog> {
       mat: w.mat as MatTone,
       palette: w.palette ?? [],
       isOriginal: w.is_original,
-      codAvailable: w.cod_available,
+      // no COD while the artist is 30+ days late with commission (D44)
+      codAvailable: w.cod_available && !(artist as { cod_blocked?: boolean }).cod_blocked,
       customOrders: w.custom_orders,
       listedAt: w.listed_at ?? w.created_at.slice(0, 10),
       ...(w.craft ? { craft: w.craft as CraftType } : {}),
@@ -212,10 +213,18 @@ async function loadCatalog(): Promise<Catalog> {
 }
 
 /** The public Artwork shape (without the extra detail fields). */
-const INTERNAL_KEYS = new Set(["detail", "createdAt", "extraImages", "featuredRank", "trendingRank"]);
+const INTERNAL_KEYS = new Set([
+  "detail",
+  "createdAt",
+  "extraImages",
+  "featuredRank",
+  "trendingRank",
+]);
 
 function toArtwork(a: Detailed): Artwork {
-  return Object.fromEntries(Object.entries(a).filter(([k]) => !INTERNAL_KEYS.has(k))) as unknown as Artwork;
+  return Object.fromEntries(
+    Object.entries(a).filter(([k]) => !INTERNAL_KEYS.has(k)),
+  ) as unknown as Artwork;
 }
 
 function ranked(
@@ -241,6 +250,45 @@ export async function getArtworkBySlug(
 ): Promise<Artwork | undefined> {
   const a = (await loadCatalog()).artworks.find((w) => w.slug === slug);
   return a && toArtwork(a);
+}
+
+/** What the bag shows for each piece (Stage 10a): live price, stock and shipping. */
+export interface BagLine {
+  slug: string;
+  title: string;
+  artist: { name: string; slug: string; city: string };
+  image: Artwork["image"];
+  mat: Artwork["mat"];
+  pricePKR: number;
+  shippingFeePKR: number;
+  stock: number;
+  kind: ArtworkDetail["kind"];
+  codAvailable: boolean;
+  dispatchDays: string;
+}
+
+/** Live details for the pieces in a bag; pieces no longer on sale are left out. */
+export async function getBagLines(slugs: string[]): Promise<BagLine[]> {
+  const { artworks } = await loadCatalog();
+  return slugs.flatMap((slug) => {
+    const a = artworks.find((w) => w.slug === slug);
+    if (!a) return [];
+    return [
+      {
+        slug: a.slug,
+        title: a.title,
+        artist: a.artist,
+        image: a.image,
+        mat: a.mat,
+        pricePKR: a.pricePKR,
+        shippingFeePKR: a.detail.shippingFeePKR,
+        stock: a.detail.quantity,
+        kind: a.detail.kind,
+        codAvailable: a.codAvailable,
+        dispatchDays: a.detail.dispatchDays,
+      },
+    ];
+  });
 }
 
 /** Hand-picked by the curators (featured_rank, set by an admin). */

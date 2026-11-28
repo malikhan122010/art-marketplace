@@ -2,12 +2,13 @@
 
 import { TransitionLink } from "@/components/motion/TransitionLink";
 import { Suspense, useCallback, useEffect, useState } from "react";
-import { Heart, Menu, Search, ShoppingBag } from "lucide-react";
+import { Heart, Menu, Search } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { sellLink } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 import { AccountLink } from "./AccountLink";
+import { BagLink } from "./BagLink";
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 import { SearchPanel } from "./SearchPanel";
@@ -101,9 +102,7 @@ export function Header({ searchIndex }: { searchIndex?: SearchIndex }) {
                 <Heart {...ICON} />
               </IconLink>
             </span>
-            <IconLink href="/cart" label="Shopping bag">
-              <ShoppingBag {...ICON} />
-            </IconLink>
+            <BagLink />
             <span className="hidden xl:contents">
               <AccountLink />
               <Button

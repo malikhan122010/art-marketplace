@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BadgeCheck, LogOut, Phone, ShieldCheck, Store } from "lucide-react";
+import { BadgeCheck, LogOut, Package, Phone, ShieldCheck, Store } from "lucide-react";
 import { ProfileForm } from "@/components/account/ProfileForm";
 import { TransitionLink } from "@/components/motion/TransitionLink";
 import { Badge } from "@/components/ui/Badge";
@@ -72,6 +72,16 @@ async function AccountContent({
         </div>
 
         <div className="grid content-start gap-4">
+          <TransitionLink
+            href="/account/orders"
+            className="flex gap-4 rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 transition-shadow hover:shadow-[0_20px_40px_-26px_rgb(22_19_15/0.5)]"
+          >
+            <Package aria-hidden size={20} className="mt-0.5 shrink-0 text-ink/60" />
+            <div>
+              <p className="font-semibold">Your orders</p>
+              <p className="mt-1 text-sm text-ink/70">Follow your parcels, cancel before dispatch.</p>
+            </div>
+          </TransitionLink>
           <div className="flex gap-4 rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8">
             <Phone
               aria-hidden
