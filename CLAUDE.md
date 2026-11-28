@@ -25,7 +25,7 @@ Premium Pakistani art & handmade marketplace. The master plan is **docs/BLUEPRIN
 
 ## Studio pages (Stage 4)
 - Route: `app/(shop)/category/[slug]/page.tsx` (all six pre-built via generateStaticParams; unknown slug → notFound). Content per studio in `lib/data/sample-content.ts` (headline, intro, notes).
-- Hero: `components/studio/StudioHero.tsx` + `StudioSignature.tsx` (per-studio effect behind content). Transition motif: `components/motion/SweepMotif.tsx` (animated by TransitionProvider via .js-sweep-draw/-grow/-pop/-fade).
+- Category pages now show a slim h1 + BrowseGrid only (D59); `components/studio/StudioHero.tsx` / `StudioSignature.tsx` are no longer used on them (kept for possible reuse). Transition motif: `components/motion/SweepMotif.tsx` (animated by TransitionProvider via .js-sweep-draw/-grow/-pop/-fade).
 - Six worlds (D21/D22): paintings, sketches, manga, truck-art, sculpture, crafts. Woodwork is a craft type inside Handmade Crafts (`craft` field + `?craft=` filter); `/category/woodwork` redirects there.
 - The dark studio (truck-art) starts below the header so the dark header text stays readable.
 - The preview pane throttles frames (~1 fps); motion-preview test builds disable GSAP lag smoothing so timings stay real.

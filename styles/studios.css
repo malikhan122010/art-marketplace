@@ -15,6 +15,7 @@
   --studio-ink: var(--color-ink);
   --studio-muted: var(--color-ink-soft);
   --studio-accent: var(--color-saffron);
+  --studio-accent-2: #d4607a;     /* rose */
   --studio-mat: var(--color-mat-ivory);
 }
 
@@ -25,6 +26,7 @@
   --studio-ink: #1b1611;
   --studio-muted: #3f352b;       /* darker than usual: stays readable on colour */
   --studio-accent: #e4572e;      /* cadmium orange-red */
+  --studio-accent-2: #e9a23b;    /* saffron */
   --studio-mat: #fdfaf4;
   /* Layered pigment washes pooled around the edges, like paint on a
      palette. The centre stays light so the matted artwork reads clearly. */
@@ -44,6 +46,7 @@
   --studio-ink: #1a1a1a;
   --studio-muted: #5c5c5c;
   --studio-accent: #1a1a1a;
+  --studio-accent-2: #b8b2a7;    /* soft graphite */
   --studio-mat: #f8f7f5;
 }
 
@@ -54,6 +57,7 @@
   --studio-ink: #0b0b0b;
   --studio-muted: #4b4b4b;
   --studio-accent: #e5243b;
+  --studio-accent-2: #0b0b0b;    /* ink black */
   --studio-mat: #ffffff;
 }
 
@@ -66,6 +70,7 @@
   --studio-ink: #fff6e2;         /* cream lettering */
   --studio-muted: #f6dfaa;       /* warm gold, readable on blue */
   --studio-accent: #ff4f8b;      /* truck-art pink */
+  --studio-accent-2: #ffc93c;    /* truck-art yellow */
   --studio-mat: #fbf6ef;
   --studio-bg-image:
     radial-gradient(55% 40% at 50% 0%, rgb(31 181 173 / 0.35), transparent 72%),
@@ -82,6 +87,7 @@
   --studio-ink: #2b1f16;         /* deep umber */
   --studio-muted: #5f4836;
   --studio-accent: #a4573a;      /* fired clay / terracotta */
+  --studio-accent-2: #6f7d5c;    /* bronze patina */
   --studio-mat: #efe5d6;         /* plaster */
 }
 
@@ -95,6 +101,7 @@
   --studio-ink: #2a1d14;
   --studio-muted: #5a4433;
   --studio-accent: #b5532f;      /* terracotta */
+  --studio-accent-2: #34437e;    /* indigo thread */
   --studio-thread: #34437e;      /* indigo thread */
   --studio-mat: #fbf7f0;
 }

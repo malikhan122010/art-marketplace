@@ -4,13 +4,10 @@ import { Suspense } from "react";
 import { BrowseGrid } from "@/components/browse/BrowseGrid";
 import { ArrowRight } from "lucide-react";
 import { ArtworkRow } from "@/components/artwork/ArtworkRow";
-import { InView, Stagger, StaggerItem } from "@/components/motion/Reveal";
+import { InView } from "@/components/motion/Reveal";
 import { TransitionLink } from "@/components/motion/TransitionLink";
-import { StudioHero } from "@/components/studio/StudioHero";
 import { StudioMark } from "@/components/studio/StudioPreview";
-import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { SectionIntro } from "@/components/ui/SectionIntro";
 import { getBrowseItems, getBrowseOptions, getCategories, getCategoryBySlug } from "@/lib/data/artworks";
 import { studioTexture } from "@/lib/studios";
 import { cn } from "@/lib/cn";
@@ -59,50 +56,14 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
 
   return (
     <div data-studio={category.studio} className="bg-studio-bg text-studio-ink">
-      <StudioHero category={category} count={artworks.length} />
-
-      {/* 2 · The works */}
-      <section className="py-24 lg:py-32">
+      {/* Slim title, then straight to the artworks and prices (owner request, D59) */}
+      <section className="pt-14 pb-24 lg:pt-20 lg:pb-32">
         <Container>
-          <SectionIntro
-            eyebrow="In the studio"
-            title={artworks.length === 1 ? "One work on the wall" : `${artworks.length} works on the wall`}
-            action={{ label: "Explore all artwork", href: "/explore" }}
-          >
-            Every piece is an original, sold directly by the artist who made it.
-          </SectionIntro>
+          <h1 className="text-display-lg mb-8 lg:mb-10">{category.name}</h1>
           {/* Filters & sorting, already set to this studio (BLUEPRINT §4b) */}
           <Suspense fallback={<ArtworkRow artworks={artworks} />}>
             <BrowseGrid items={browseItems} options={options} lockedCategory={category.slug} />
           </Suspense>
-
-          <InView className="rv-fade mt-20 rounded-[2px] border border-current/15 p-8 text-center lg:p-10">
-            <p className="font-display text-2xl">More work is arriving</p>
-            <p className="mx-auto mt-2 max-w-lg text-[0.9375rem] text-studio-muted">
-              New artists join this studio every week. Looking for something specific? Commission a piece made for you.
-            </p>
-            <div className="mt-6 flex justify-center">
-              <Button href="/custom" variant="outline">
-                Start a commission <span className="nudge">→</span>
-              </Button>
-            </div>
-          </InView>
-        </Container>
-      </section>
-
-      {/* 3 · What to look for */}
-      <section className="bg-studio-surface py-24 lg:py-32">
-        <Container>
-          <SectionIntro eyebrow="Collector's notes" title="What to look for" />
-          <Stagger className="grid gap-10 md:grid-cols-3 md:gap-8" gap={0.16}>
-            {category.notes.map((n, i) => (
-              <StaggerItem key={n.title} className="border-t border-current/15 pt-6">
-                <p className="font-display text-4xl text-studio-accent">{String(i + 1).padStart(2, "0")}</p>
-                <p className="mt-4 font-display text-2xl">{n.title}</p>
-                <p className="mt-2 text-[0.9375rem] leading-relaxed text-studio-muted">{n.text}</p>
-              </StaggerItem>
-            ))}
-          </Stagger>
         </Container>
       </section>
 

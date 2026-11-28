@@ -446,6 +446,15 @@ export function BrowseGrid({
         </div>
       </div>
 
+      {/* ---------- Two-colour line between filters and products (category pages, D60) ---------- */}
+      {lockedCategory && (
+        <div
+          aria-hidden
+          className="mt-6 h-[3px] rounded-full"
+          style={{ background: "linear-gradient(90deg, var(--studio-accent), var(--studio-accent-2, var(--studio-accent)))" }}
+        />
+      )}
+
       {/* ---------- Chips + count ---------- */}
       <div
         className="mt-6 flex flex-wrap items-center gap-2"

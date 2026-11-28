@@ -367,6 +367,8 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | D56 | Visitor statistics | Stage 13 | **decided:** none for now (no tracking, no cookie banner); may add cookie-free statistics at launch |
 | D57 | Brand name | Stage 13 | **decided:** keep "Untitled Gallery" for now, from one setting, changed together with the domain later |
 | D58 | Homepage artwork rows | Stage 13 | **decided by the owner:** Featured, Trending and Recently added sit together right after the opening, one under another with tighter spacing (about 80 px between rows instead of separate full sections) |
+| D59 | Category pages | Stage 13 | **decided by the owner:** category pages show only a slim title and the artworks with prices (filters and sort included); the large studio introduction, collector's notes and "more work is arriving" box were removed. Studio colours and the "Next studio" link stay |
+| D60 | Category divider | Stage 13 | **decided by the owner:** a thin two-colour line (the studio's accent blending into a second studio colour, `--studio-accent-2`) separates the filters from the artworks on category pages |
 | D50 | How artists pay commission | Stage 10d | **decided:** **Easypaisa** and an **online payment link** (e.g. Lemon Squeezy), set by the admin in Settings and shown only to approved artists; the artist enters the transaction ID and the admin confirms. JazzCash and bank transfer not offered for now. ⚠️ Check Lemon Squeezy's terms and Pakistan payout support before relying on it |
 
 ### Things to be aware of (not decisions yet)
