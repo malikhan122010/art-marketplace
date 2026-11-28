@@ -21,6 +21,8 @@ import {
 } from "@/lib/actions/custom";
 import type { CustomDetail } from "@/lib/data/custom";
 import { formatPKR } from "@/lib/money";
+import { normalisePkPhone } from "@/lib/validation/auth";
+import { PhoneVerified, PhoneVerify } from "@/components/shop/PhoneVerify";
 import { cn } from "@/lib/cn";
 
 /*
@@ -36,10 +38,12 @@ export function BuyerCustomPanel({
   r,
   cod,
   initialShip,
+  verifiedPhones = [],
 }: {
   r: CustomDetail;
   cod: { ok: boolean; reason?: string };
   initialShip: { name: string; phone: string; city: string; address: string };
+  verifiedPhones?: string[];
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -110,7 +114,7 @@ export function BuyerCustomPanel({
         </div>
       )}
 
-      {r.status === "ready" && q && <PayRest r={r} balance={balance} cod={cod} initialShip={initialShip} onDone={(id) => router.push(`/checkout/${id}`)} />}
+      {r.status === "ready" && q && <PayRest r={r} balance={balance} cod={cod} initialShip={initialShip} verifiedPhones={verifiedPhones} onDone={(id) => router.push(`/checkout/${id}`)} />}
 
       {r.status === "ordered" && r.orderId && (
         <div className={box}>
@@ -170,14 +174,17 @@ function PayRest({
   balance,
   cod,
   initialShip,
+  verifiedPhones,
   onDone,
 }: {
   r: CustomDetail;
   balance: number;
   cod: { ok: boolean; reason?: string };
   initialShip: { name: string; phone: string; city: string; address: string };
+  verifiedPhones: string[];
   onDone: (checkoutId: string) => void;
 }) {
+  const [verified, setVerified] = useState<string[]>(verifiedPhones);
   const [ship, setShip] = useState({ ...initialShip, notes: "" });
   const [method, setMethod] = useState<"cod" | "online">(cod.ok ? "cod" : "online");
   const [result, setResult] = useState<CustomResult>({});
@@ -185,9 +192,12 @@ function PayRest({
   const shipping = r.quote?.shipping ?? 0;
   const err = result.errors ?? {};
   const set = (k: keyof typeof ship) => (v: string) => setShip((s) => ({ ...s, [k]: v }));
+  const phoneN = normalisePkPhone(ship.phone);
+  const needPhone = method === "cod" && (!phoneN || !verified.includes(phoneN));
 
   function send(e: React.FormEvent) {
     e.preventDefault();
+    if (needPhone) return setResult({ message: "Please confirm your mobile number with the code first." });
     start(async () => {
       const res = await placeCustomOrder({
         requestId: r.id,
@@ -247,13 +257,22 @@ function PayRest({
           </button>
         ))}
       </div>
+      {method === "cod" && phoneN && (
+        <div className="mt-4">
+          {verified.includes(phoneN) ? (
+            <PhoneVerified phone={phoneN} />
+          ) : (
+            <PhoneVerify phone={ship.phone} onVerified={(p) => setVerified((v) => [...v, p])} />
+          )}
+        </div>
+      )}
       {result.message && !result.ok && (
         <div className="mt-4">
           <FormMessage>{result.message}</FormMessage>
         </div>
       )}
       <div className="mt-5">
-        <Button type="submit" size="lg" variant="accent" disabled={pending}>
+        <Button type="submit" size="lg" variant="accent" disabled={pending || needPhone}>
           {pending ? "Placing…" : method === "online" ? "Continue to payment" : "Place order"}
         </Button>
       </div>

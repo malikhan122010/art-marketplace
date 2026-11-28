@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { requireUser } from "@/lib/auth";
 import { getMyAddresses } from "@/lib/data/addresses";
 import { getLastAddress } from "@/lib/data/orders";
+import { getMyCodBlockedPhones, getMyVerifiedPhones } from "@/lib/data/phones";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -35,13 +36,20 @@ export default function CheckoutPage() {
 
 async function CheckoutContent() {
   const user = await requireUser("/checkout");
-  const [saved, last] = await Promise.all([getMyAddresses(), getLastAddress()]);
+  const [saved, last, verifiedPhones, blockedPhones] = await Promise.all([
+    getMyAddresses(),
+    getLastAddress(),
+    getMyVerifiedPhones(),
+    getMyCodBlockedPhones(),
+  ]);
   const def = saved.find((a) => a.isDefault) ?? saved[0];
   const start = def ?? last;
   return (
     <CheckoutForm
       saved={saved.map((a) => ({ ...a, phone: toLocal(a.phone) }))}
       initialSavedId={def?.id ?? null}
+      verifiedPhones={verifiedPhones}
+      blockedPhones={blockedPhones}
       initial={{
         name: start?.name ?? user.fullName ?? "",
         phone: toLocal(start?.phone ?? user.phone ?? ""),

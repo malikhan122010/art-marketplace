@@ -21,6 +21,7 @@ export async function getAdminOverview() {
     settings,
     paymentsToCheck,
     disputedProblems,
+    refusalsToReview,
   ] = await Promise.all([
     count(
       supabase
@@ -72,6 +73,12 @@ export async function getAdminOverview() {
         .select("id", { count: "exact", head: true })
         .eq("status", "disputed"),
     ),
+    count(
+      supabase
+        .from("cod_refusals")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "reported"),
+    ),
   ]);
   return {
     pendingApplications: apps,
@@ -84,6 +91,7 @@ export async function getAdminOverview() {
     codMaxPKR: Number(settings.data?.cod_max_pkr ?? 0),
     paymentsToCheck,
     disputedProblems,
+    refusalsToReview,
     settingsUpdatedAt:
       (settings.data?.updated_at as string | undefined) ?? null,
   };
@@ -234,6 +242,9 @@ const ACTION_LABELS: Record<string, string> = {
   issue_refund: "Approved a refund (after return)",
   issue_reject: "Decided no refund",
   issue_refunded: "Confirmed a return and refund",
+  refusal_confirmed: "Confirmed a refused COD parcel",
+  refusal_dismissed: "Dismissed a refused COD parcel",
+  cod_phone_reset: "Reset a number's COD refusals",
 };
 
 /** The admin log, newest first, in plain words. */

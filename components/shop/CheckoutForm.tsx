@@ -15,6 +15,8 @@ import { placeOrder, type PlaceResult } from "@/lib/actions/order";
 import { clearBag, removeFromBag, useBag } from "@/lib/bag";
 import type { BagLine } from "@/lib/data/artworks";
 import { formatPKR } from "@/lib/money";
+import { normalisePkPhone } from "@/lib/validation/auth";
+import { PhoneVerified, PhoneVerify } from "@/components/shop/PhoneVerify";
 import { cn } from "@/lib/cn";
 
 /*
@@ -38,10 +40,14 @@ export function CheckoutForm({
   initial,
   saved = [],
   initialSavedId = null,
+  verifiedPhones = [],
+  blockedPhones = [],
 }: {
   initial: { name: string; phone: string; city: string; address: string };
   saved?: CheckoutSavedAddress[];
   initialSavedId?: string | null;
+  verifiedPhones?: string[];
+  blockedPhones?: string[];
 }) {
   const router = useRouter();
   const bag = useBag();
@@ -52,6 +58,7 @@ export function CheckoutForm({
   const [result, setResult] = useState<PlaceResult>({});
   const [pending, start] = useTransition();
   const [placed, setPlaced] = useState(false);
+  const [verified, setVerified] = useState<string[]>(verifiedPhones);
   const [pick, setPick] = useState<string>(initialSavedId ?? "new");
   const [saveIt, setSaveIt] = useState(saved.length === 0);
   const [label, setLabel] = useState(saved.length === 0 ? "Home" : "");
@@ -83,9 +90,15 @@ export function CheckoutForm({
   const groups = groupBag(lines, qtys, data?.codMax ?? 0);
   const itemsTotal = groups.reduce((n, g) => n + g.subtotal, 0);
   const shippingTotal = groups.reduce((n, g) => n + g.shipping, 0);
-  const codOk = groups.length > 0 && groups.every((g) => g.cod.ok);
-  const codWhy = groups.find((g) => !g.cod.ok)?.cod.reason;
-  const chosen = method ?? (codOk ? null : "online");
+  const typedN = normalisePkPhone(form.phone);
+  const phoneBlocked = !!typedN && blockedPhones.includes(typedN);
+  const codOk = groups.length > 0 && groups.every((g) => g.cod.ok) && !phoneBlocked;
+  const codWhy = phoneBlocked
+    ? "Not available for this number after several refused parcels. Please pay online."
+    : groups.find((g) => !g.cod.ok)?.cod.reason;
+  const chosen = method === "cod" && !codOk ? "online" : (method ?? (codOk ? null : "online"));
+  const phoneN = normalisePkPhone(form.phone);
+  const needPhone = chosen === "cod" && (!phoneN || !verified.includes(phoneN));
 
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -93,6 +106,10 @@ export function CheckoutForm({
     e.preventDefault();
     if (!chosen) {
       setResult({ errors: { method: "Please choose how to pay." }, message: "Please check the highlighted parts." });
+      return;
+    }
+    if (needPhone) {
+      setResult({ message: "Please confirm your mobile number with the code first." });
       return;
     }
     const items = groups.flatMap((g) => g.lines.map((l) => ({ slug: l.slug, qty: l.qty })));
@@ -210,6 +227,15 @@ export function CheckoutForm({
             />
           </div>
           {err.method && <p className="mt-2 text-sm text-madder">{err.method}</p>}
+          {chosen === "cod" && phoneN && (
+            <div className="mt-4">
+              {verified.includes(phoneN) ? (
+                <PhoneVerified phone={phoneN} />
+              ) : (
+                <PhoneVerify phone={form.phone} onVerified={(p) => setVerified((v) => [...v, p])} />
+              )}
+            </div>
+          )}
         </section>
       </div>
 
@@ -254,7 +280,7 @@ export function CheckoutForm({
         {result.message && !result.ok && (
           <div className="mt-4"><FormMessage>{result.message}</FormMessage></div>
         )}
-        <Button type="submit" size="lg" variant="accent" className="mt-6 w-full" disabled={pending || groups.length === 0} aria-busy={pending}>
+        <Button type="submit" size="lg" variant="accent" className="mt-6 w-full" disabled={pending || groups.length === 0 || needPhone} aria-busy={pending}>
           {pending ? "Placing your order…" : chosen === "online" ? "Continue to payment" : "Place order"}
         </Button>
         <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-ink/55">

@@ -35,7 +35,7 @@ export async function placeOrder(input: unknown): Promise<PlaceResult> {
     p_method: method,
   });
   if (error) {
-    const known = ["OR001", "OR002", "OR003", "OR004", "OR005", "22023"];
+    const known = ["OR001", "OR002", "OR003", "OR004", "OR005", "OR006", "OR007", "22023"];
     return {
       message: known.includes(error.code)
         ? error.message

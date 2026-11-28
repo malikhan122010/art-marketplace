@@ -10,6 +10,7 @@ import { requireUser } from "@/lib/auth";
 import { getMyAddresses } from "@/lib/data/addresses";
 import { getCustomRequest } from "@/lib/data/custom";
 import { getPlatformSettings } from "@/lib/data/settings";
+import { getMyVerifiedPhones } from "@/lib/data/phones";
 import { formatPKR } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 
@@ -41,14 +42,17 @@ async function Content({ params }: { params: PageProps<"/account/requests/[id]">
   if (!r || r.buyerId !== user.id) notFound();
 
   let cod: { ok: boolean; reason?: string } = { ok: true };
+  let verifiedPhones: string[] = [];
   let initialShip = { name: user.fullName ?? "", phone: toLocal(user.phone ?? ""), city: r.shipCity ?? "", address: "" };
   if (r.status === "ready" && r.quote) {
     const supabase = await createClient();
-    const [settings, addresses, { data: shop }] = await Promise.all([
+    const [settings, addresses, { data: shop }, phones] = await Promise.all([
       getPlatformSettings(),
       getMyAddresses(),
       supabase.from("artist_profiles").select("cod_blocked").eq("slug", r.artist.slug).maybeSingle(),
+      getMyVerifiedPhones(),
     ]);
+    verifiedPhones = phones;
     const due = r.quote.price - (r.depositStatus === "paid" ? r.quote.deposit : 0) + r.quote.shipping;
     cod = shop?.cod_blocked
       ? { ok: false, reason: "Not available from this artist right now." }
@@ -73,7 +77,7 @@ async function Content({ params }: { params: PageProps<"/account/requests/[id]">
       </p>
       <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
         <div className="grid gap-6">
-          <BuyerCustomPanel r={r} cod={cod} initialShip={initialShip} />
+          <BuyerCustomPanel r={r} cod={cod} initialShip={initialShip} verifiedPhones={verifiedPhones} />
           <CustomThread requestId={r.id} updates={r.updates} me="buyer" otherName={r.artist.name} open={OPEN_STATUSES.includes(r.status)} />
         </div>
         <aside className="grid gap-4">

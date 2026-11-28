@@ -20,7 +20,7 @@ export interface CustomResult {
 }
 
 const UUID = /^[0-9a-f-]{36}$/i;
-const KNOWN = ["CR001", "CR002", "CR003", "CR010", "CR011", "OR004", "OR005", "22023", "P0002", "28000"];
+const KNOWN = ["CR001", "CR002", "CR003", "CR010", "CR011", "OR004", "OR005", "OR006", "OR007", "22023", "P0002", "28000"];
 
 function explain(error: { code?: string; message: string }) {
   return KNOWN.includes(error.code ?? "") ? error.message : "That didn't work just now. Please try again in a moment.";

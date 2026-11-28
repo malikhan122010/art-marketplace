@@ -53,6 +53,7 @@ async function Guarded({
           listings: overview.pendingListings,
           commission: overview.paymentsToCheck,
           problems: overview.disputedProblems,
+          refusals: overview.refusalsToReview,
         }}
       />
       <div className="mt-10">{body}</div>
