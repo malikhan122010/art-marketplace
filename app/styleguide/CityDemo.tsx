@@ -9,7 +9,7 @@ export function CityDemo() {
   return (
     <div className="max-w-sm">
       <CityPicker label="City" value={city} onChange={setCity} />
-      <p className="mt-3 text-sm text-ink/55">
+      <p className="mt-3 text-sm text-ink/60">
         Chosen: {city || "nothing yet"}
       </p>
     </div>

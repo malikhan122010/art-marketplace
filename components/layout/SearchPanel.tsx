@@ -124,7 +124,7 @@ export function SearchPanel({
               </form>
 
               {search.loading && (
-                <p className="mt-8 text-ink/55" aria-live="polite">
+                <p className="mt-8 text-ink/60" aria-live="polite">
                   Searching…
                 </p>
               )}
@@ -137,7 +137,7 @@ export function SearchPanel({
 
               {!q.trim() && (
                 <div className="mt-8">
-                  <p className="text-eyebrow text-ink/50">Try</p>
+                  <p className="text-eyebrow text-ink/60">Try</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {["Truck art", "Charcoal", "Lahore", "Walnut", "Manga"].map(
                       (s) => (
@@ -166,7 +166,7 @@ export function SearchPanel({
                 <div className="mt-6 grid gap-8 md:grid-cols-[1.4fr_1fr]">
                   {results.artworks.length > 0 && (
                     <div>
-                      <p className="text-eyebrow px-3 text-ink/50">Artworks</p>
+                      <p className="text-eyebrow px-3 text-ink/60">Artworks</p>
                       <ul className="mt-2">
                         {results.artworks.map((a) => (
                           <li key={a.slug}>
@@ -205,7 +205,7 @@ export function SearchPanel({
                   <div className="grid content-start gap-8">
                     {results.artists.length > 0 && (
                       <div>
-                        <p className="text-eyebrow px-3 text-ink/50">Artists</p>
+                        <p className="text-eyebrow px-3 text-ink/60">Artists</p>
                         <ul className="mt-2">
                           {results.artists.map((a) => (
                             <li key={a.slug}>
@@ -231,7 +231,7 @@ export function SearchPanel({
                     )}
                     {results.categories.length > 0 && (
                       <div>
-                        <p className="text-eyebrow px-3 text-ink/50">Studios</p>
+                        <p className="text-eyebrow px-3 text-ink/60">Studios</p>
                         <ul className="mt-2">
                           {results.categories.map((c) => (
                             <li key={c.slug}>

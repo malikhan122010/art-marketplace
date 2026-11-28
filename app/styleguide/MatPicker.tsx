@@ -22,7 +22,7 @@ export function MatPicker({ artworks }: { artworks: Artwork[] }) {
     <div className="grid items-center gap-10 lg:grid-cols-[1fr_minmax(0,1.1fr)] lg:gap-20">
       <div className="flex min-w-0 flex-col gap-8">
         <fieldset>
-          <legend className="text-eyebrow mb-4 text-ink/55">Artwork</legend>
+          <legend className="text-eyebrow mb-4 text-ink/60">Artwork</legend>
           <div className="flex flex-wrap gap-2">
             {artworks.map((a, i) => (
               <button
@@ -45,7 +45,7 @@ export function MatPicker({ artworks }: { artworks: Artwork[] }) {
           </div>
         </fieldset>
         <fieldset>
-          <legend className="text-eyebrow mb-4 text-ink/55">Mat tone</legend>
+          <legend className="text-eyebrow mb-4 text-ink/60">Mat tone</legend>
           <div className="flex flex-wrap gap-3">
             {MATS.map((m) => (
               <button
@@ -69,7 +69,7 @@ export function MatPicker({ artworks }: { artworks: Artwork[] }) {
                 />
                 {m.label}
                 {art.mat === m.tone && (
-                  <span className="text-ink/45 font-normal">· suggested</span>
+                  <span className="text-ink/60 font-normal">· suggested</span>
                 )}
               </button>
             ))}

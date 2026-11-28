@@ -79,7 +79,7 @@ export default function ApplicationsPage() {
                     >
                       <span>
                         <span className="font-semibold">{d.name}</span>{" "}
-                        <span className="text-sm text-ink/55">
+                        <span className="text-sm text-ink/60">
                           /artists/{d.slug}
                         </span>
                       </span>
@@ -106,7 +106,7 @@ export default function ApplicationsPage() {
                 {due.length > 0 ? (
                   <PurgeButton count={due.length} />
                 ) : (
-                  <p className="text-sm text-ink/55">
+                  <p className="text-sm text-ink/60">
                     Nothing due for deletion.
                   </p>
                 )}

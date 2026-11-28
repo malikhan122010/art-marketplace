@@ -39,9 +39,9 @@ export function ArtworkCard({
           </h3>
           <p className="mt-1.5 text-[0.9375rem] text-current/70">
             {artwork.artist.name}
-            <span className="text-current/40"> · {artwork.artist.city}</span>
+            <span className="text-current/90"> · {artwork.artist.city}</span>
           </p>
-          <p className="card-medium mt-1 text-[0.8125rem] text-current/50">
+          <p className="card-medium mt-1 text-[0.8125rem] text-current/60">
             {artwork.medium} · {artwork.dimensions}
           </p>
         </div>

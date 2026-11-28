@@ -74,7 +74,7 @@ async function OrdersList() {
               <span className="mt-1 block truncate text-sm text-ink/65">
                 {o.items.map((i) => i.title).join(", ")} · from {o.artist.name}
               </span>
-              <span className="mt-0.5 block text-xs text-ink/50">
+              <span className="mt-0.5 block text-xs text-ink/60">
                 {formatDay(o.placedAt)} · {o.method === "cod" ? "Cash on Delivery" : "Paid online"}
               </span>
             </span>

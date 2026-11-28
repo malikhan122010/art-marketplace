@@ -71,7 +71,7 @@ export function AddressBook({
               className={cn("rounded-[0.75rem] bg-paper p-5 ring-1", a.isDefault ? "ring-ink/40" : "ring-ink/8")}
             >
               <p className="flex items-center gap-2 font-semibold">
-                <MapPin size={16} aria-hidden className="text-ink/50" /> {a.label}
+                <MapPin size={16} aria-hidden className="text-ink/60" /> {a.label}
                 {a.isDefault && (
                   <span className="rounded-full bg-saffron/30 px-2 py-0.5 text-xs font-semibold">Default</span>
                 )}
@@ -161,7 +161,7 @@ export function AddressBook({
           >
             <Plus size={17} aria-hidden /> Add an address
           </Button>
-          {full && <p className="mt-2 text-sm text-ink/55">You can save up to 10 addresses. Remove one to add another.</p>}
+          {full && <p className="mt-2 text-sm text-ink/60">You can save up to 10 addresses. Remove one to add another.</p>}
           {result.message && !result.ok && (
             <div className="mt-4 max-w-xl">
               <FormMessage>{result.message}</FormMessage>

@@ -61,13 +61,13 @@ export function CommissionForm({ currentRate }: { currentRate: number }) {
             className="w-full bg-transparent font-display text-2xl tabular-nums outline-none"
             aria-describedby="rate-help"
           />
-          <span className="text-lg text-ink/50">%</span>
+          <span className="text-lg text-ink/60">%</span>
         </span>
         <span
           id="rate-help"
           className={
             valid
-              ? "mt-1.5 block text-sm text-ink/55"
+              ? "mt-1.5 block text-sm text-ink/60"
               : "mt-1.5 block text-sm text-madder"
           }
         >
@@ -84,7 +84,7 @@ export function CommissionForm({ currentRate }: { currentRate: number }) {
           ["Artist receives", formatPKR(example - commissionOn(example, rate))],
         ].map(([k, v]) => (
           <div key={k} className="bg-paper-deep px-2 py-3">
-            <p className="text-ink/55">{k}</p>
+            <p className="text-ink/60">{k}</p>
             <p className="mt-0.5 font-display text-lg tabular-nums">{v}</p>
           </div>
         ))}

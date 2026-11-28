@@ -129,7 +129,7 @@ export function BagView() {
           When you find a piece you love, add it here.
         </p>
         {gone > 0 && (
-          <p className="mt-3 text-sm text-ink/55">
+          <p className="mt-3 text-sm text-ink/60">
             Some pieces were removed because they&rsquo;re no longer available.
           </p>
         )}
@@ -163,7 +163,7 @@ export function BagView() {
           >
             <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink/10 pb-4">
               <p>
-                <span className="text-sm text-ink/55">From </span>
+                <span className="text-sm text-ink/60">From </span>
                 <TransitionLink
                   href={`/artists/${g.artist.slug}`}
                   className="font-display text-xl hover:underline"
@@ -171,7 +171,7 @@ export function BagView() {
                   {g.artist.name}
                 </TransitionLink>
               </p>
-              <p className="flex items-center gap-1.5 text-sm text-ink/55">
+              <p className="flex items-center gap-1.5 text-sm text-ink/60">
                 <Truck size={15} aria-hidden /> One parcel from {g.artist.city}
               </p>
             </header>
@@ -258,12 +258,12 @@ export function BagView() {
                             </button>
                           </div>
                         ) : (
-                          <span className="text-sm text-ink/50">1 piece</span>
+                          <span className="text-sm text-ink/60">1 piece</span>
                         )}
                         <button
                           type="button"
                           onClick={() => removeFromBag(l.slug)}
-                          className="inline-flex items-center gap-1 text-sm font-semibold text-ink/55 hover:text-ink"
+                          className="inline-flex items-center gap-1 text-sm font-semibold text-ink/60 hover:text-ink"
                         >
                           <X size={15} aria-hidden /> Remove
                         </button>
@@ -331,7 +331,7 @@ export function BagView() {
         <Button href="/checkout" size="lg" variant="accent" className="mt-6 w-full">
           Checkout
         </Button>
-        <p className="mt-3 text-center text-xs leading-relaxed text-ink/55">
+        <p className="mt-3 text-center text-xs leading-relaxed text-ink/60">
           Each artist ships their own parcel. You&rsquo;ll choose Cash on
           Delivery or online payment at checkout.
         </p>

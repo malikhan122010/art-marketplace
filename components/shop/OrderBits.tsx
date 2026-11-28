@@ -44,7 +44,7 @@ export function OrderItems({ items, size = 20 }: { items: OrderView["items"]; si
           </span>
           <span className="min-w-0 flex-1">
             <span className="block font-display text-lg leading-snug italic">{i.title}</span>
-            {i.qty > 1 && <span className="text-sm text-ink/55">× {i.qty}</span>}
+            {i.qty > 1 && <span className="text-sm text-ink/60">× {i.qty}</span>}
           </span>
           <span className="tabular-nums">{formatPKR(i.price * i.qty)}</span>
         </li>
@@ -79,7 +79,7 @@ export function Timeline({ events }: { events: OrderView["events"] }) {
             )}
           />
           <p className="text-sm font-semibold">{EVENT_LABEL[e.status] ?? e.status}</p>
-          <p className="text-xs text-ink/55">{formatWhen(e.at)}</p>
+          <p className="text-xs text-ink/60">{formatWhen(e.at)}</p>
           {e.note && <p className="mt-0.5 text-sm text-ink/70">{e.note}</p>}
         </li>
       ))}

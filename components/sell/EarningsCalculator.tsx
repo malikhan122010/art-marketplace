@@ -43,7 +43,7 @@ export function EarningsCalculator({ rate }: { rate: number }) {
         <div className="relative min-w-0 flex-1">
           <span
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 font-display text-2xl text-ink/45"
+            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 font-display text-2xl text-ink/60"
           >
             Rs
           </span>

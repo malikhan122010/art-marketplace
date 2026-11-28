@@ -40,7 +40,7 @@ export function ArtistsTable({ artists }: { artists: AdminArtist[] }) {
           <Search
             aria-hidden
             size={17}
-            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink/45"
+            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink/60"
           />
           <input
             type="search"
@@ -93,7 +93,7 @@ export function ArtistsTable({ artists }: { artists: AdminArtist[] }) {
 
       <ul className="mt-6 divide-y divide-ink/10 rounded-[0.75rem] bg-paper ring-1 ring-ink/8">
         {list.length === 0 && (
-          <li className="px-5 py-6 text-ink/55">No shops match.</li>
+          <li className="px-5 py-6 text-ink/60">No shops match.</li>
         )}
         {list.map((a) => (
           <li
@@ -143,7 +143,7 @@ export function ArtistsTable({ artists }: { artists: AdminArtist[] }) {
                 works
               </span>
               {a.orders90 > 0 && (
-                <span className="block text-xs text-ink/50">
+                <span className="block text-xs text-ink/60">
                   {a.orders90} {a.orders90 === 1 ? "order" : "orders"} in 90 days
                   {a.declined90 > 0 && (
                     <span className="font-semibold text-madder">

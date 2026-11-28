@@ -173,7 +173,7 @@ export default async function ArtworkPage({
             </Reveal>
 
             <InView className="lg:sticky lg:top-24">
-              <p className="rv text-eyebrow text-ink/55">
+              <p className="rv text-eyebrow text-ink/60">
                 {categoryName} · {KIND_LABEL[detail.kind]}
               </p>
               <h1
@@ -192,7 +192,7 @@ export default async function ArtworkPage({
                 >
                   {artist.name}
                 </TransitionLink>
-                <span className="text-ink/55">, {artist.city}</span>
+                <span className="text-ink/60">, {artist.city}</span>
                 <BadgeCheck
                   aria-label="Verified artist"
                   size={18}
@@ -240,7 +240,7 @@ export default async function ArtworkPage({
                     key={k}
                     className="grid grid-cols-[8.5rem_1fr] gap-4 py-3"
                   >
-                    <dt className="text-ink/55">{k}</dt>
+                    <dt className="text-ink/60">{k}</dt>
                     <dd>{v}</dd>
                   </div>
                 ))}
@@ -335,7 +335,7 @@ export default async function ArtworkPage({
       <section className="py-24 lg:py-32">
         <Container className="grid gap-14 lg:grid-cols-2 lg:gap-24">
           <InView>
-            <p className="rv text-eyebrow text-ink/55">About this piece</p>
+            <p className="rv text-eyebrow text-ink/60">About this piece</p>
             <p
               className="rv mt-6 font-display text-[1.75rem] leading-snug text-balance"
               style={D(120)}
@@ -344,7 +344,7 @@ export default async function ArtworkPage({
             </p>
           </InView>
           <InView>
-            <p className="rv text-eyebrow text-ink/55">How it was made</p>
+            <p className="rv text-eyebrow text-ink/60">How it was made</p>
             <p className="rv mt-6 text-lead text-ink/75" style={D(120)}>
               {detail.process}
             </p>
@@ -372,7 +372,7 @@ export default async function ArtworkPage({
                 .join("")}
             </span>
             <div>
-              <p className="rv text-eyebrow text-ink/55">
+              <p className="rv text-eyebrow text-ink/60">
                 The artist · {artist.discipline} · {artist.city}
               </p>
               <p className="rv mt-3 font-display text-3xl" style={D(100)}>

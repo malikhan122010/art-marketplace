@@ -45,7 +45,7 @@ function QueueRow({ r }: { r: Refusal }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-semibold tabular-nums">
-            {toLocal(r.phone)} <span className="font-normal text-ink/55">· {r.shipName}, {r.shipCity}</span>
+            {toLocal(r.phone)} <span className="font-normal text-ink/60">· {r.shipName}, {r.shipCity}</span>
           </p>
           <p className="mt-1 text-sm text-ink/60">
             Order {r.orderNumber} from {r.artistName} · {formatPKR(r.amount)} to collect · {day(r.createdAt)}
@@ -110,7 +110,7 @@ function PhoneRow({ p }: { p: PhoneSummary }) {
     <li className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
       <div>
         <p className="font-semibold tabular-nums">
-          {toLocal(p.phone)} <span className="font-normal text-ink/55">· {p.lastName}</span>
+          {toLocal(p.phone)} <span className="font-normal text-ink/60">· {p.lastName}</span>
         </p>
         <p className="mt-0.5 text-sm text-ink/60">
           {p.confirmed} confirmed of 3{p.reported ? ` · ${p.reported} waiting for review` : ""}

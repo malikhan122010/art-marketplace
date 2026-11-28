@@ -51,7 +51,7 @@ export function SixWorlds({ categories }: { categories: World[] }) {
                     href={`#world-${c.slug}`}
                     className="inline-flex h-10 items-center gap-2 rounded-full border border-ink/15 px-4 text-sm font-semibold transition-colors duration-300 hover:border-ink/60"
                   >
-                    <span className="font-display text-ink/45 tabular-nums">
+                    <span className="font-display text-ink/60 tabular-nums">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     {c.name}

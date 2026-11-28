@@ -100,7 +100,7 @@ function Card({
 }) {
   return (
     <section className="rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 sm:p-8">
-      <p className="text-eyebrow text-ink/50">Part {n} of 4</p>
+      <p className="text-eyebrow text-ink/60">Part {n} of 4</p>
       <h2 className="mt-2 font-display text-2xl">{title}</h2>
       {intro && (
         <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink/65">
@@ -356,7 +356,7 @@ export function ArtworkForm({
                 )}
                 {p.status === "uploading" && (
                   <Loader2
-                    className="animate-spin text-ink/50"
+                    className="animate-spin text-ink/60"
                     size={22}
                     aria-label="Uploading"
                   />
@@ -723,7 +723,7 @@ export function ArtworkForm({
               <span
                 className={cn(
                   "text-sm",
-                  v.mat === "charcoal" ? "text-paper/60" : "text-ink/45",
+                  v.mat === "charcoal" ? "text-paper/60" : "text-ink/60",
                 )}
               >
                 Your main photo appears here
@@ -781,7 +781,7 @@ export function ArtworkForm({
             </button>
           )}
           {uploading && (
-            <span className="text-sm text-ink/55">
+            <span className="text-sm text-ink/60">
               Waiting for photos to finish…
             </span>
           )}

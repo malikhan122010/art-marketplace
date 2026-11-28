@@ -49,7 +49,7 @@ export function CustomThread({
           const mine = u.role === me;
           if (u.role === "system") {
             return (
-              <li key={u.id} className="text-center text-xs text-ink/50">
+              <li key={u.id} className="text-center text-xs text-ink/60">
                 {u.body} · {when(u.at)}
               </li>
             );
@@ -57,7 +57,7 @@ export function CustomThread({
           return (
             <li key={u.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
               <div className={cn("max-w-[85%] rounded-[0.75rem] px-4 py-3", mine ? "bg-ink text-paper" : "bg-ink/[0.05]")}>
-                <p className={cn("text-xs font-semibold", mine ? "text-paper/70" : "text-ink/55")}>
+                <p className={cn("text-xs font-semibold", mine ? "text-paper/70" : "text-ink/60")}>
                   {mine ? "You" : u.role === "artist" ? otherName : otherName} · {when(u.at)}
                 </p>
                 {u.body && <p className="mt-1 text-[0.9375rem] leading-relaxed whitespace-pre-line">{u.body}</p>}

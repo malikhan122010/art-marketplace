@@ -59,7 +59,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub: string
     <div className="rounded-[0.75rem] bg-paper p-5 ring-1 ring-ink/8">
       <dt className="text-sm text-ink/60">{label}</dt>
       <dd className="mt-1 font-display text-3xl tabular-nums">{value}</dd>
-      <dd className="text-sm text-ink/55 tabular-nums">{sub}</dd>
+      <dd className="text-sm text-ink/60 tabular-nums">{sub}</dd>
     </div>
   );
 }

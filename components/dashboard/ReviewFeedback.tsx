@@ -38,7 +38,7 @@ export function ReviewFeedback({
       )}
       {note && (
         <div className="mt-4 rounded-[0.5rem] bg-paper px-4 py-3">
-          <p className="text-eyebrow text-ink/50">Note from our team</p>
+          <p className="text-eyebrow text-ink/60">Note from our team</p>
           <p className="mt-1 text-[0.9375rem] leading-relaxed whitespace-pre-line">
             {note}
           </p>

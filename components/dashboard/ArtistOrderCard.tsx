@@ -50,11 +50,11 @@ export function ArtistOrderCard({ order: o, placedLabel }: { order: OrderView; p
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold tabular-nums">{o.number}</span>
           <StatusBadge status={o.status} />
-          <span className="text-sm text-ink/55">{placedLabel}</span>
+          <span className="text-sm text-ink/60">{placedLabel}</span>
         </div>
         <span className="text-sm">
           <span className="font-semibold tabular-nums">{formatPKR(o.total)}</span>{" "}
-          <span className="text-ink/55">· {cod ? "collect cash on delivery" : "paid online"}</span>
+          <span className="text-ink/60">· {cod ? "collect cash on delivery" : "paid online"}</span>
         </span>
       </header>
 

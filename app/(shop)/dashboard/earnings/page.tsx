@@ -151,7 +151,7 @@ async function Content() {
           </div>
         )}
       </div>
-      <p className="mt-6 text-sm text-ink/55">
+      <p className="mt-6 text-sm text-ink/60">
         Late payments: 30 days after the due date Cash on Delivery is switched off for your pieces; after 60 days the shop is
         paused. Both come back automatically once the payment is confirmed. Having trouble paying? Contact us before the due
         date and we can give you more time.

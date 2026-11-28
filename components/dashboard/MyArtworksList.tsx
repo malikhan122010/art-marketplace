@@ -75,7 +75,7 @@ export function MyArtworksList({
                       className="max-h-full max-w-full object-contain"
                     />
                   ) : (
-                    <span className="text-xs text-ink/45">No photo</span>
+                    <span className="text-xs text-ink/60">No photo</span>
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -88,7 +88,7 @@ export function MyArtworksList({
                     >
                       {s.label}
                     </span>
-                    <span className="text-xs text-ink/55">
+                    <span className="text-xs text-ink/60">
                       {worldNames[a.category_slug] ?? a.category_slug}
                     </span>
                   </div>

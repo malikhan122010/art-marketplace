@@ -193,7 +193,7 @@ export function ShopForm({
           maxLength={60}
           error={err.name}
         />
-        <p className="-mt-3 text-sm text-ink/55">
+        <p className="-mt-3 text-sm text-ink/60">
           Your shop address stays{" "}
           <span className="font-semibold text-ink">
             /artists/{defaults.slug}

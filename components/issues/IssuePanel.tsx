@@ -61,7 +61,7 @@ export function IssuePanel({ issue: i, role }: { issue: Issue; role: "buyer" | "
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-display text-xl">
           {i.reason === "damaged" ? "Arrived damaged" : "Not as described"}
-          {role !== "buyer" && <span className="ml-2 text-sm font-sans text-ink/55">order {i.orderNumber}</span>}
+          {role !== "buyer" && <span className="ml-2 text-sm font-sans text-ink/60">order {i.orderNumber}</span>}
         </p>
         <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", s.tone)}>{statusText}</span>
       </div>
@@ -85,7 +85,7 @@ export function IssuePanel({ issue: i, role }: { issue: Issue; role: "buyer" | "
         {i.events.map((e, n) => (
           <li key={n}>
             <span className="font-semibold capitalize">{e.role === "admin" ? "Our team" : e.role}</span>
-            <span className="text-ink/45"> · {when(e.at)}</span>
+            <span className="text-ink/60"> · {when(e.at)}</span>
             <p className="text-ink/75">{e.body}</p>
           </li>
         ))}
@@ -120,7 +120,7 @@ export function IssuePanel({ issue: i, role }: { issue: Issue; role: "buyer" | "
           <p className="text-sm font-semibold text-[#3f6b2a]">Refunded {formatPKR(i.refundPkr ?? i.orderTotal)}: {refundWho}.</p>
         )}
         {role === "buyer" && ["open", "disputed", "return_requested"].includes(i.status) && (
-          <button type="button" onClick={() => setMode("withdraw")} className="justify-self-start text-sm font-semibold text-ink/55 hover:text-ink">
+          <button type="button" onClick={() => setMode("withdraw")} className="justify-self-start text-sm font-semibold text-ink/60 hover:text-ink">
             Withdraw the report
           </button>
         )}

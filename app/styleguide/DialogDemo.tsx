@@ -39,7 +39,7 @@ export function DialogDemo() {
           on their dashboard. This can&rsquo;t be undone, and they won&rsquo;t
           be able to apply again with this shop.
         </p>
-        <p className="mt-3 text-sm text-ink/55">
+        <p className="mt-3 text-sm text-ink/60">
           Tip: add a short note first so they know why.
         </p>
       </ConfirmDialog>

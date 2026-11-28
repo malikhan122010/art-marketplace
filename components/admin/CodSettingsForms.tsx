@@ -28,7 +28,7 @@ export function CodLimitForm({ current }: { current: number }) {
       <label className="mt-6 block">
         <span className="text-sm font-semibold">Limit per parcel</span>
         <span className="mt-2 flex h-14 w-56 items-center gap-2 rounded-[0.5rem] border border-ink/20 px-4 focus-within:border-ink/70">
-          <span className="text-lg text-ink/50">Rs</span>
+          <span className="text-lg text-ink/60">Rs</span>
           <input
             inputMode="numeric"
             value={value}
@@ -36,7 +36,7 @@ export function CodLimitForm({ current }: { current: number }) {
             className="w-full bg-transparent font-display text-2xl tabular-nums outline-none"
           />
         </span>
-        <span className="mt-1.5 block text-sm text-ink/55">
+        <span className="mt-1.5 block text-sm text-ink/60">
           {n >= 1000 && n <= 500000 ? `Parcels up to ${formatPKR(n)} can be paid in cash.` : "Between Rs 1,000 and Rs 500,000."}
         </span>
       </label>
@@ -77,7 +77,7 @@ export function PaymentDetailsForm({
         Shown only to approved artists on their Earnings page. Leave a part empty to hide it.
       </p>
       <fieldset className="mt-6 grid gap-4 sm:grid-cols-2">
-        <legend className="mb-2 text-sm font-semibold tracking-wide text-ink/50 uppercase">Easypaisa</legend>
+        <legend className="mb-2 text-sm font-semibold tracking-wide text-ink/60 uppercase">Easypaisa</legend>
         <label className="block text-sm font-semibold">
           Mobile number
           <input value={d.easypaisaNumber} onChange={set("easypaisaNumber")} inputMode="tel" placeholder="0345 1234567" maxLength={16} className={input} />
@@ -88,7 +88,7 @@ export function PaymentDetailsForm({
         </label>
       </fieldset>
       <fieldset className="mt-6 grid gap-4">
-        <legend className="mb-2 text-sm font-semibold tracking-wide text-ink/50 uppercase">Online payment link</legend>
+        <legend className="mb-2 text-sm font-semibold tracking-wide text-ink/60 uppercase">Online payment link</legend>
         <label className="block text-sm font-semibold">
           Link
           <input value={d.linkUrl} onChange={set("linkUrl")} inputMode="url" placeholder="https://… (e.g. a Lemon Squeezy checkout link)" maxLength={300} className={input} />

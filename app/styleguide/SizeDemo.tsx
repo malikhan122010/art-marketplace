@@ -10,11 +10,11 @@ export function SizeDemo() {
   return (
     <div className="grid max-w-3xl gap-10 md:grid-cols-2">
       <div>
-        <p className="mb-3 text-sm text-ink/55">Painting (flat)</p>
+        <p className="mb-3 text-sm text-ink/60">Painting (flat)</p>
         <SizeInput value={flat} onChange={setFlat} withDepth={false} />
       </div>
       <div>
-        <p className="mb-3 text-sm text-ink/55">
+        <p className="mb-3 text-sm text-ink/60">
           Sculpture or craft (with depth)
         </p>
         <SizeInput value={object} onChange={setObject} withDepth />

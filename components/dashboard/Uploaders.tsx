@@ -120,7 +120,7 @@ export function PhotoGrid({
               />
             )}
             {i.status === "uploading" && (
-              <span className="grid size-full place-items-center text-ink/50">
+              <span className="grid size-full place-items-center text-ink/60">
                 <Loader2
                   className="animate-spin"
                   size={22}
@@ -169,7 +169,7 @@ export function PhotoGrid({
         tabIndex={-1}
         onChange={(e) => add(e.target.files)}
       />
-      <p className={cn("mt-2 text-sm", error ? "text-madder" : "text-ink/55")}>
+      <p className={cn("mt-2 text-sm", error ? "text-madder" : "text-ink/60")}>
         {error ??
           `${done} of ${min}–${max} photos added. They're resized automatically.`}
       </p>
@@ -272,7 +272,7 @@ export function SingleUpload({
             ))}
           {item?.status === "uploading" && (
             <Loader2
-              className="animate-spin text-ink/50"
+              className="animate-spin text-ink/60"
               size={22}
               aria-label="Uploading"
             />
@@ -318,7 +318,7 @@ export function SingleUpload({
       ) : error ? (
         <p className="mt-2 text-sm text-madder">{error}</p>
       ) : hint ? (
-        <p className="mt-2 text-sm text-ink/55">{hint}</p>
+        <p className="mt-2 text-sm text-ink/60">{hint}</p>
       ) : null}
     </div>
   );

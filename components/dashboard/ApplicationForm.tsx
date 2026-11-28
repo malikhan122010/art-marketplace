@@ -52,7 +52,7 @@ function Section({
 }) {
   return (
     <section className="rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 sm:p-8">
-      <p className="text-eyebrow text-ink/50">Step {n} of 5</p>
+      <p className="text-eyebrow text-ink/60">Step {n} of 5</p>
       <h2 className="mt-2 font-display text-2xl">{title}</h2>
       {intro && (
         <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink/65">
@@ -97,11 +97,11 @@ export function TextArea({
       <span
         className={cn(
           "mt-1.5 flex justify-between gap-4 text-sm",
-          error ? "text-madder" : "text-ink/55",
+          error ? "text-madder" : "text-ink/60",
         )}
       >
         <span>{error ?? hint}</span>
-        <span className="shrink-0 tabular-nums text-ink/40">
+        <span className="shrink-0 tabular-nums text-ink/60">
           {value.length}/{max}
         </span>
       </span>
@@ -237,7 +237,7 @@ export function ApplicationForm({
             </p>
           )}
           {slugState === "checking" && (
-            <p className="mt-1 flex items-center gap-1 text-sm text-ink/55">
+            <p className="mt-1 flex items-center gap-1 text-sm text-ink/60">
               <Loader2 size={14} className="animate-spin" /> Checking…
             </p>
           )}
@@ -319,7 +319,7 @@ export function ApplicationForm({
 
         <div>
           <p className="text-sm font-semibold">Photos of your past work</p>
-          <p className="mt-1 mb-3 text-sm text-ink/55">
+          <p className="mt-1 mb-3 text-sm text-ink/60">
             3 to 8 photos. Good daylight, the whole piece in view.
           </p>
           <PhotoGrid
@@ -336,7 +336,7 @@ export function ApplicationForm({
         <div className="grid gap-3">
           <p className="text-sm font-semibold">
             Links{" "}
-            <span className="font-normal text-ink/55">
+            <span className="font-normal text-ink/60">
               (optional: Instagram, Behance, website)
             </span>
           </p>
@@ -441,7 +441,7 @@ export function ApplicationForm({
         </div>
         <fieldset>
           <legend className="text-sm font-semibold">Selfie check</legend>
-          <p className="mt-1 text-sm text-ink/55">
+          <p className="mt-1 text-sm text-ink/60">
             So we can see the CNIC is really yours. Choose one:
           </p>
           <div className="mt-3 inline-flex rounded-full border border-ink/15 p-1">
@@ -523,7 +523,7 @@ export function ApplicationForm({
         <div className="sm:w-72">
           <SubmitButton pendingText="Sending…">Send application</SubmitButton>
         </div>
-        <p className="text-sm text-ink/55">
+        <p className="text-sm text-ink/60">
           We usually reply within a few working days.
         </p>
       </Section>

@@ -21,14 +21,14 @@ export default function AdminActivityPage() {
             </p>
             <ol className="divide-y divide-ink/10 rounded-[0.75rem] bg-paper ring-1 ring-ink/8">
               {items.length === 0 && (
-                <li className="px-5 py-6 text-ink/55">Nothing yet.</li>
+                <li className="px-5 py-6 text-ink/60">Nothing yet.</li>
               )}
               {items.map((r) => (
                 <li
                   key={r.id}
                   className="grid gap-1 px-5 py-4 sm:grid-cols-[11rem_1fr]"
                 >
-                  <time dateTime={r.at} className="text-sm text-ink/50">
+                  <time dateTime={r.at} className="text-sm text-ink/60">
                     {new Date(r.at).toLocaleString("en-GB", {
                       day: "numeric",
                       month: "short",
@@ -53,7 +53,7 @@ export default function AdminActivityPage() {
                       ) : (
                         r.target
                       )}
-                      <span className="text-sm text-ink/50">
+                      <span className="text-sm text-ink/60">
                         {" "}
                         · by {r.adminName}
                       </span>

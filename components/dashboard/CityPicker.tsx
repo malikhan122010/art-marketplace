@@ -101,7 +101,7 @@ export function CityPicker({
         <MapPin
           aria-hidden
           size={17}
-          className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink/45"
+          className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink/60"
         />
         <input
           ref={input}
@@ -141,7 +141,7 @@ export function CityPicker({
                 setOpen(true);
                 input.current?.focus();
               }}
-              className="grid size-8 place-items-center rounded-full text-ink/50 hover:text-ink"
+              className="grid size-8 place-items-center rounded-full text-ink/60 hover:text-ink"
             >
               <X size={16} />
             </button>
@@ -154,7 +154,7 @@ export function CityPicker({
               setOpen((o) => !o);
               input.current?.focus();
             }}
-            className="grid size-8 place-items-center rounded-full text-ink/50 hover:text-ink"
+            className="grid size-8 place-items-center rounded-full text-ink/60 hover:text-ink"
           >
             <ChevronDown
               size={18}
@@ -199,7 +199,7 @@ export function CityPicker({
                   >
                     {o.custom ? `Use “${o.name}”` : o.name}
                   </span>
-                  <span className="block truncate text-[0.8125rem] text-ink/55">
+                  <span className="block truncate text-[0.8125rem] text-ink/60">
                     {o.sub}
                   </span>
                 </span>

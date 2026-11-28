@@ -76,7 +76,7 @@ export function WishlistView({ loggedIn }: { loggedIn: boolean }) {
               <button
                 type="button"
                 onClick={() => toggleWishlist(a.id)}
-                className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/55 hover:text-ink"
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/60 hover:text-ink"
               >
                 <X size={15} aria-hidden /> Remove
               </button>

@@ -40,7 +40,7 @@ export function LegalPage({
         <h1 className="text-display-lg mt-3 max-w-3xl text-balance">{title}</h1>
         <div className="mt-5 max-w-2xl text-lg leading-relaxed text-ink/70">{summary}</div>
         {legal && (
-          <p className="mt-4 text-sm text-ink/50">
+          <p className="mt-4 text-sm text-ink/60">
             Last updated {site.legal.updated}
           </p>
         )}
@@ -56,7 +56,7 @@ export function LegalPage({
 
         <div className="mt-14 grid items-start gap-12 lg:grid-cols-[15rem_1fr]">
           <nav aria-label="On this page" className="hidden lg:sticky lg:top-28 lg:block">
-            <p className="text-eyebrow text-ink/45">On this page</p>
+            <p className="text-eyebrow text-ink/60">On this page</p>
             <ol className="mt-4 grid gap-2 text-sm">
               {sections.map((s, i) => (
                 <li key={s.id}>
@@ -72,7 +72,7 @@ export function LegalPage({
             {sections.map((s, i) => (
               <section key={s.id} id={s.id} className="scroll-mt-28 border-t border-ink/10 py-8 first:border-t-0 first:pt-0">
                 <h2 className="font-display text-2xl">
-                  <span className="mr-2 text-ink/30 tabular-nums">{i + 1}.</span>
+                  <span className="mr-2 text-ink/50 tabular-nums">{i + 1}.</span>
                   {s.heading}
                 </h2>
                 <div className="legal-prose mt-4 grid gap-4 text-[1.0625rem] leading-relaxed text-ink/80">{s.body}</div>
@@ -81,7 +81,7 @@ export function LegalPage({
 
             {related && related.length > 0 && (
               <div className="mt-6 rounded-[0.75rem] bg-paper-deep p-6">
-                <p className="text-eyebrow text-ink/50">Related</p>
+                <p className="text-eyebrow text-ink/60">Related</p>
                 <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
                   {related.map((r) => (
                     <li key={r.href}>
@@ -93,7 +93,7 @@ export function LegalPage({
                 </ul>
               </div>
             )}
-            <p className="mt-10 text-sm text-ink/55">
+            <p className="mt-10 text-sm text-ink/60">
               Questions? Write to{" "}
               <a href={`mailto:${site.contact.email}`} className="font-semibold underline underline-offset-4">
                 {site.contact.email}

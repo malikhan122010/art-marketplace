@@ -32,7 +32,7 @@ export function BriefCard({ r }: { r: CustomDetail }) {
           : null;
   return (
     <section className="rounded-[0.75rem] bg-paper p-5 ring-1 ring-ink/8 sm:p-6" aria-label="The brief">
-      <p className="text-eyebrow text-ink/50">The brief</p>
+      <p className="text-eyebrow text-ink/60">The brief</p>
       <p className="mt-3 text-[0.9375rem] leading-relaxed whitespace-pre-line">{r.brief}</p>
       <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         {r.sizeText && <Item k="Size" v={r.sizeText} />}
@@ -59,7 +59,7 @@ export function QuoteCard({ r }: { r: CustomDetail }) {
   if (!q) return null;
   return (
     <section className="rounded-[0.75rem] bg-paper p-5 ring-1 ring-ink/8 sm:p-6" aria-label="The quote">
-      <p className="text-eyebrow text-ink/50">The quote</p>
+      <p className="text-eyebrow text-ink/60">The quote</p>
       <dl className="mt-3 grid gap-2 text-[0.9375rem]">
         <Row k="Price" v={formatPKR(q.price)} strong />
         <Row k={`Deposit (${q.depositPct}%)`} v={`${formatPKR(q.deposit)}${r.depositStatus === "paid" ? " · paid" : r.depositStatus === "refunded" ? " · refunded" : r.depositStatus === "kept" ? " · kept" : ""}`} />
@@ -74,7 +74,7 @@ export function QuoteCard({ r }: { r: CustomDetail }) {
 function Item({ k, v }: { k: string; v: string }) {
   return (
     <div>
-      <dt className="text-ink/50">{k}</dt>
+      <dt className="text-ink/60">{k}</dt>
       <dd>{v}</dd>
     </div>
   );

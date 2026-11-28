@@ -27,7 +27,7 @@ export function AccountNav() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "-mb-px inline-flex h-11 items-center border-b-2 px-4 text-sm font-semibold transition-colors",
-                  active ? "border-ink text-ink" : "border-transparent text-ink/55 hover:text-ink",
+                  active ? "border-ink text-ink" : "border-transparent text-ink/60 hover:text-ink",
                 )}
               >
                 {t.label}

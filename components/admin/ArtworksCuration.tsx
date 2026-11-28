@@ -104,11 +104,11 @@ export function ArtworksCuration({
             key={key}
             className="rounded-[0.75rem] bg-paper p-5 ring-1 ring-ink/8"
           >
-            <p className="text-eyebrow text-ink/50">{title}</p>
+            <p className="text-eyebrow text-ink/60">{title}</p>
             <ol className="mt-2 grid gap-1 text-sm">
               {picks(key).map((t, i) => (
                 <li key={i}>
-                  <span className="text-ink/45">{i + 1}.</span>{" "}
+                  <span className="text-ink/60">{i + 1}.</span>{" "}
                   <span className={t === "—" ? "text-ink/40" : "font-semibold"}>
                     {t}
                   </span>
@@ -124,7 +124,7 @@ export function ArtworksCuration({
         <Search
           aria-hidden
           size={17}
-          className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink/45"
+          className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink/60"
         />
         <input
           type="search"
@@ -149,7 +149,7 @@ export function ArtworksCuration({
 
       <ul className="mt-6 grid gap-3">
         {list.length === 0 && (
-          <li className="rounded-[0.75rem] bg-paper p-6 text-ink/55 ring-1 ring-ink/8">
+          <li className="rounded-[0.75rem] bg-paper p-6 text-ink/60 ring-1 ring-ink/8">
             No artworks match.
           </li>
         )}

@@ -170,7 +170,7 @@ export function CheckoutForm({
                   )}
                 >
                   <span className="font-semibold">{o.text}</span>
-                  {o.sub && <span className={pick === o.id ? "text-paper/70" : "text-ink/50"}> · {o.sub}</span>}
+                  {o.sub && <span className={pick === o.id ? "text-paper/70" : "text-ink/60"}> · {o.sub}</span>}
                 </button>
               ))}
             </div>
@@ -244,7 +244,7 @@ export function CheckoutForm({
         <div className="mt-4 grid gap-5">
           {groups.map((g) => (
             <div key={g.artist.slug} className="border-b border-ink/10 pb-4">
-              <p className="text-sm text-ink/55">
+              <p className="text-sm text-ink/60">
                 From <span className="font-semibold text-ink">{g.artist.name}</span>
               </p>
               <ul className="mt-3 grid gap-3">
@@ -257,7 +257,7 @@ export function CheckoutForm({
                     </span>
                     <span className="min-w-0 flex-1 text-sm">
                       <span className="block truncate font-display italic">{l.title}</span>
-                      {l.qty > 1 && <span className="text-ink/55">× {l.qty}</span>}
+                      {l.qty > 1 && <span className="text-ink/60">× {l.qty}</span>}
                     </span>
                     <span className="text-sm tabular-nums">{formatPKR(l.pricePKR * l.qty)}</span>
                   </li>
@@ -283,10 +283,10 @@ export function CheckoutForm({
         <Button type="submit" size="lg" variant="accent" className="mt-6 w-full" disabled={pending || groups.length === 0 || needPhone} aria-busy={pending}>
           {pending ? "Placing your order…" : chosen === "online" ? "Continue to payment" : "Place order"}
         </Button>
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-ink/55">
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-ink/60">
           <Lock size={12} aria-hidden /> You can cancel any time before it&rsquo;s dispatched.
         </p>
-        <p className="mt-2 text-center text-xs leading-relaxed text-ink/50">
+        <p className="mt-2 text-center text-xs leading-relaxed text-ink/60">
           By placing your order you agree to our{" "}
           <TransitionLink href="/terms" className="underline underline-offset-2">Terms</TransitionLink> and{" "}
           <TransitionLink href="/help/returns" className="underline underline-offset-2">Returns policy</TransitionLink>.

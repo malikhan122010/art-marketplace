@@ -40,7 +40,7 @@ export function ArtistStories({ stories }: { stories: Story[] }) {
             <ArtworkFrame image={lead.artwork.image} mat={lead.artwork.mat} stageRatio={1} interactive sizes="(min-width: 1024px) 42vw, 92vw" />
           </TransitionLink>
           <div>
-            <p className="rv text-eyebrow text-ink/55" style={{ "--d": "120ms" } as React.CSSProperties}>
+            <p className="rv text-eyebrow text-ink/60" style={{ "--d": "120ms" } as React.CSSProperties}>
               {lead.discipline} · {lead.city}
             </p>
             <blockquote className="rv mt-6" style={{ "--d": "200ms" } as React.CSSProperties}>
@@ -73,7 +73,7 @@ export function ArtistStories({ stories }: { stories: Story[] }) {
             >
               <ArtworkFrame image={s.artwork.image} mat={s.artwork.mat} stageRatio={4 / 5} interactive sizes="(min-width: 1024px) 18vw, 36vw" />
               <div>
-                <p className="text-eyebrow text-ink/50">{s.discipline}</p>
+                <p className="text-eyebrow text-ink/60">{s.discipline}</p>
                 <p className="mt-4 font-display text-xl leading-snug italic sm:text-[1.375rem]">&ldquo;{s.quote}&rdquo;</p>
                 <div className="mt-6 flex items-center gap-3">
                   <Monogram name={s.name} />

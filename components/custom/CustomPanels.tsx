@@ -149,7 +149,7 @@ export function BuyerCustomPanel({
 
       {["requested", "quoted", "accepted", "in_progress", "ready"].includes(r.status) && (
         <div>
-          <button type="button" onClick={() => setAsk(true)} className="inline-flex items-center gap-1 text-sm font-semibold text-ink/55 hover:text-madder">
+          <button type="button" onClick={() => setAsk(true)} className="inline-flex items-center gap-1 text-sm font-semibold text-ink/60 hover:text-madder">
             <X size={15} aria-hidden /> {r.status === "quoted" ? "No thanks, cancel the request" : "Cancel this request"}
           </button>
         </div>
@@ -345,7 +345,7 @@ export function ArtistCustomPanel({ r, buyerName }: { r: CustomDetail; buyerName
               <PackageCheck size={16} aria-hidden /> {pending ? "Saving…" : "Mark ready"}
             </Button>
           </div>
-          <p className="mt-3 text-sm text-ink/55">Use the conversation below for progress photos along the way.</p>
+          <p className="mt-3 text-sm text-ink/60">Use the conversation below for progress photos along the way.</p>
         </div>
       )}
 
@@ -377,12 +377,12 @@ export function ArtistCustomPanel({ r, buyerName }: { r: CustomDetail; buyerName
       {message && !mode && <FormMessage>{message}</FormMessage>}
 
       {(r.status === "requested" || r.status === "quoted") && (
-        <button type="button" onClick={() => setMode("decline")} className="justify-self-start text-sm font-semibold text-ink/55 hover:text-madder">
+        <button type="button" onClick={() => setMode("decline")} className="justify-self-start text-sm font-semibold text-ink/60 hover:text-madder">
           Decline this request
         </button>
       )}
       {["accepted", "in_progress", "ready"].includes(r.status) && (
-        <button type="button" onClick={() => setMode("cancel")} className="justify-self-start text-sm font-semibold text-ink/55 hover:text-madder">
+        <button type="button" onClick={() => setMode("cancel")} className="justify-self-start text-sm font-semibold text-ink/60 hover:text-madder">
           I can&rsquo;t finish this
         </button>
       )}
@@ -449,7 +449,7 @@ function QuoteForm({ r }: { r: CustomDetail }) {
           onChange={(e) => setQ({ ...q, depositPct: Number(e.target.value) })}
           className="mt-2 block w-full max-w-sm accent-ink"
         />
-        <span className="mt-1 block text-sm text-ink/55">Paid up front. Kept if the buyer cancels after you start.</span>
+        <span className="mt-1 block text-sm text-ink/60">Paid up front. Kept if the buyer cancels after you start.</span>
       </label>
       <div className="mt-5">
         <TextArea label="Note for the buyer (optional)" value={q.note} onChange={(v) => setQ({ ...q, note: v })} hint="What's included, materials, framing…" rows={3} max={1000} />

@@ -484,7 +484,7 @@ export default async function SellPage() {
               </StaggerItem>
             ))}
           </Stagger>
-          <p className="mt-10 text-sm text-ink/50">
+          <p className="mt-10 text-sm text-ink/60">
             Sample artists and quotes, shown while the gallery is being built.
           </p>
         </Container>

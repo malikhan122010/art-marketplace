@@ -57,7 +57,7 @@ export function CustomBriefForm({ artist, city }: { artist: { slug: string; name
       </div>
       <div>
         <p className="text-sm font-semibold">Reference photos (optional, up to 3)</p>
-        <p className="mt-1 text-sm text-ink/55">Private: only you, {artist.name} and our team can see them.</p>
+        <p className="mt-1 text-sm text-ink/60">Private: only you, {artist.name} and our team can see them.</p>
         <div className="mt-3">
           <PhotoPicker max={3} value={refs} onChange={setRefs} onError={(m) => setResult({ message: m })} label="Add photos" />
         </div>
@@ -67,7 +67,7 @@ export function CustomBriefForm({ artist, city }: { artist: { slug: string; name
         <Button type="submit" size="lg" variant="accent" disabled={pending}>
           {pending ? "Sending…" : `Send to ${artist.name}`}
         </Button>
-        <p className="mt-3 text-sm text-ink/55">
+        <p className="mt-3 text-sm text-ink/60">
           Nothing is charged now. {artist.name.split(" ")[0]} replies with a price, a deposit (30–50%) and a date. You only pay
           if you accept.
         </p>

@@ -396,7 +396,7 @@ export function BrowseGrid({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search artworks, artists, cities…"
-              className="h-12 w-full rounded-full border border-current/20 bg-transparent pr-5 pl-12 text-[0.9375rem] outline-none transition-colors placeholder:text-current/45 focus:border-current/70"
+              className="h-12 w-full rounded-full border border-current/20 bg-transparent pr-5 pl-12 text-[0.9375rem] outline-none transition-colors placeholder:text-current/60 focus:border-current/70"
             />
           </label>
         )}
@@ -479,6 +479,8 @@ export function BrowseGrid({
       </div>
 
       {/* ---------- The grid ---------- */}
+      {/* screen readers: a section heading above the artwork cards (their titles are h3) */}
+      <h2 className="sr-only">Artworks</h2>
       {search.failed && f.q ? (
         <p className="mt-12 text-[0.9375rem] opacity-70">
           Search isn&rsquo;t available right now. Please try again in a moment.

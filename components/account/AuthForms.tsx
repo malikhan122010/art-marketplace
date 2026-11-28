@@ -131,7 +131,7 @@ export function SignUpForm() {
         <SubmitButton pendingText="Creating your account…">
           Create account
         </SubmitButton>
-        <p className="text-center text-xs leading-relaxed text-ink/55">
+        <p className="text-center text-xs leading-relaxed text-ink/60">
           We only use your number for orders and deliveries, and never show it
           publicly. By creating an account you agree to our{" "}
           <TransitionLink href="/terms" className="underline underline-offset-2">

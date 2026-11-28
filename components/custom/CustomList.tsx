@@ -20,7 +20,7 @@ export function CustomList({ rows, view, base }: { rows: CustomSummary[]; view: 
                 <CustomStatusBadge status={r.status} view={view} />
               </span>
               <span className="mt-1 block truncate font-display text-lg">{r.title}</span>
-              <span className="block text-sm text-ink/55">
+              <span className="block text-sm text-ink/60">
                 {view === "buyer" ? `with ${r.artist.name}` : ""}
                 {r.quotePrice ? `${view === "buyer" ? " · " : ""}${formatPKR(r.quotePrice)}` : ""}
               </span>

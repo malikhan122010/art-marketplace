@@ -89,7 +89,7 @@ export default async function HomePage() {
           <ArtworkRow
             artworks={trending}
             renderAbove={(_, i) => (
-              <p className="rv-left mb-4 font-display text-[1.75rem] leading-none text-ink/25">{String(i + 1).padStart(2, "0")}</p>
+              <p className="rv-left mb-4 font-display text-[1.75rem] leading-none text-ink/50">{String(i + 1).padStart(2, "0")}</p>
             )}
           />
         </Container>

@@ -50,7 +50,7 @@ export default function AdminOverviewPage() {
                   >
                     <span>
                       <span
-                        className={`font-display text-4xl tabular-nums ${t.n ? "" : "text-ink/35"}`}
+                        className={`font-display text-4xl tabular-nums ${t.n ? "" : "text-ink/50"}`}
                       >
                         {t.n}
                       </span>
@@ -98,7 +98,7 @@ export default function AdminOverviewPage() {
               </div>
               <ul className="mt-4 divide-y divide-ink/10 rounded-[0.75rem] bg-paper ring-1 ring-ink/8">
                 {recent.length === 0 && (
-                  <li className="px-5 py-4 text-ink/55">Nothing yet.</li>
+                  <li className="px-5 py-4 text-ink/60">Nothing yet.</li>
                 )}
                 {recent.map((r) => (
                   <li
@@ -109,7 +109,7 @@ export default function AdminOverviewPage() {
                       <span className="font-semibold">{r.action}</span> ·{" "}
                       {r.target}
                     </span>
-                    <span className="text-ink/50">
+                    <span className="text-ink/60">
                       {new Date(r.at).toLocaleString("en-GB", {
                         day: "numeric",
                         month: "short",

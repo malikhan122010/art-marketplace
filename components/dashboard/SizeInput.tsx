@@ -74,7 +74,7 @@ export function SizeInput({
 
   const box = (key: "w" | "h" | "d", label: string) => (
     <label className="grid gap-1.5">
-      <span className="text-xs font-semibold tracking-[0.08em] text-ink/55 uppercase">
+      <span className="text-xs font-semibold tracking-[0.08em] text-ink/60 uppercase">
         {label}
       </span>
       <span
@@ -93,7 +93,7 @@ export function SizeInput({
           aria-label={`${label} in ${s.unit === "in" ? "inches" : "centimetres"}`}
           className="w-full min-w-0 bg-transparent font-display text-2xl tabular-nums outline-none placeholder:text-ink/25"
         />
-        <span className="ml-2 text-sm text-ink/45">{s.unit}</span>
+        <span className="ml-2 text-sm text-ink/60">{s.unit}</span>
       </span>
     </label>
   );
@@ -152,7 +152,7 @@ export function SizeInput({
         )}
       </div>
 
-      <p className={cn("mt-2 text-sm", error ? "text-madder" : "text-ink/55")}>
+      <p className={cn("mt-2 text-sm", error ? "text-madder" : "text-ink/60")}>
         {error ??
           (preview ? (
             <>

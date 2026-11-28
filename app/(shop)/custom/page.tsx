@@ -36,7 +36,7 @@ export default async function CustomPage() {
           <ol className="rv-stagger mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <li key={s.t} className="rounded-[0.75rem] bg-paper/80 p-6">
-                <p className="font-display text-3xl text-ink/30">{i + 1}</p>
+                <p className="font-display text-3xl text-ink/50">{i + 1}</p>
                 <p className="mt-2 font-semibold">{s.t}</p>
                 <p className="mt-1 text-sm text-ink/65">{s.d}</p>
               </li>

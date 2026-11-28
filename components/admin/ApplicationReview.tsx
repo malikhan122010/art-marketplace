@@ -52,7 +52,7 @@ function Shot({ src, label }: { src: string | null; label: string }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt={label} className="size-full object-contain" />
         ) : (
-          <span className="grid size-full place-items-center text-xs text-ink/45">
+          <span className="grid size-full place-items-center text-xs text-ink/60">
             Not available
           </span>
         )}
@@ -124,13 +124,13 @@ export function ApplicationReview({
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
         <div>
-          <p className="text-eyebrow text-ink/50">Bio</p>
+          <p className="text-eyebrow text-ink/60">Bio</p>
           <p className="mt-2 text-[0.9375rem] leading-relaxed whitespace-pre-line">
             {item.bio}
           </p>
           {item.story && (
             <>
-              <p className="text-eyebrow mt-5 text-ink/50">Story</p>
+              <p className="text-eyebrow mt-5 text-ink/60">Story</p>
               <p className="mt-2 text-[0.9375rem] leading-relaxed whitespace-pre-line text-ink/80">
                 {item.story}
               </p>
@@ -153,7 +153,7 @@ export function ApplicationReview({
               ))}
             </ul>
           )}
-          <p className="text-eyebrow mt-6 text-ink/50">
+          <p className="text-eyebrow mt-6 text-ink/60">
             Portfolio ({item.portfolio.length})
           </p>
           <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -212,7 +212,7 @@ export function ApplicationReview({
           </div>
 
           <div>
-            <p className="text-eyebrow text-ink/50">Identity check</p>
+            <p className="text-eyebrow text-ink/60">Identity check</p>
             {item.filesDeleted ? (
               <p className="mt-2 text-sm text-ink/60">
                 ID files were deleted after 30 days (D7).
@@ -231,7 +231,7 @@ export function ApplicationReview({
                         className="aspect-[4/3] w-full rounded-[0.5rem] bg-ink object-contain"
                       />
                     ) : (
-                      <span className="grid aspect-[4/3] place-items-center rounded-[0.5rem] bg-mat-ivory text-xs text-ink/45">
+                      <span className="grid aspect-[4/3] place-items-center rounded-[0.5rem] bg-mat-ivory text-xs text-ink/60">
                         Not available
                       </span>
                     )}
@@ -244,7 +244,7 @@ export function ApplicationReview({
                 )}
               </div>
             )}
-            <p className="mt-2 text-xs text-ink/50">
+            <p className="mt-2 text-xs text-ink/60">
               Private links, valid for one hour. Never share them.
             </p>
           </div>
@@ -270,7 +270,7 @@ export function ApplicationReview({
               <legend className="text-sm font-semibold">
                 If something needs fixing, tick what&rsquo;s wrong
               </legend>
-              <p className="mt-1 text-sm text-ink/55">
+              <p className="mt-1 text-sm text-ink/60">
                 The artist sees these reasons with tips on how to fix them, then
                 re-applies.
               </p>
@@ -308,7 +308,7 @@ export function ApplicationReview({
 
             <label className="mt-5 block">
               <span className="text-sm font-semibold">Note to the artist</span>
-              <span className="ml-2 text-sm text-ink/55">
+              <span className="ml-2 text-sm text-ink/60">
                 (optional; shown to them)
               </span>
               <textarea
@@ -371,7 +371,7 @@ export function ApplicationReview({
                 aria-hidden
               />
             </div>
-            <p className="mt-3 text-sm text-ink/55">
+            <p className="mt-3 text-sm text-ink/60">
               {phoneOk
                 ? "Phone confirmed ✓"
                 : "Phone not confirmed (optional: you can call and tick it above)."}{" "}
@@ -403,7 +403,7 @@ export function ApplicationReview({
           and won&rsquo;t be able to apply again with this shop. This
           can&rsquo;t be undone.
         </p>
-        <p className="mt-3 text-sm text-ink/55">
+        <p className="mt-3 text-sm text-ink/60">
           If the problems can be fixed (printed work, unclear CNIC…), choose
           &ldquo;Keep reviewing&rdquo;, tick the reasons and use &ldquo;Send
           back for changes&rdquo; instead.

@@ -58,7 +58,7 @@ export function Field({
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1.5 text-sm text-ink/55">
+        <p id={`${id}-hint`} className="mt-1.5 text-sm text-ink/60">
           {hint}
         </p>
       ) : null}
@@ -110,7 +110,7 @@ export function FormMessage({
 
 export function OrDivider() {
   return (
-    <div className="my-6 flex items-center gap-4 text-xs font-semibold tracking-[0.14em] text-ink/45 uppercase">
+    <div className="my-6 flex items-center gap-4 text-xs font-semibold tracking-[0.14em] text-ink/60 uppercase">
       <span className="h-px flex-1 bg-ink/12" />
       or
       <span className="h-px flex-1 bg-ink/12" />

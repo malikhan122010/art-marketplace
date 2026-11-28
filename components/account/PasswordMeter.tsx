@@ -88,7 +88,7 @@ export function PasswordWithMeter({
         <p
           className={cn(
             "mt-2 text-sm font-semibold",
-            look ? look.text : "text-ink/50",
+            look ? look.text : "text-ink/60",
           )}
         >
           {look ? `Password strength: ${look.label}` : "Password strength"}
@@ -101,7 +101,7 @@ export function PasswordWithMeter({
             key={c.key}
             className={cn(
               "flex items-start gap-2",
-              c.ok ? "text-ink" : "text-ink/55",
+              c.ok ? "text-ink" : "text-ink/60",
             )}
           >
             {c.ok ? (

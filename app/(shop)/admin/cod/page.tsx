@@ -34,7 +34,7 @@ export default function AdminCodPage() {
                     <li key={r.id} className="flex flex-wrap justify-between gap-2 px-5 py-3">
                       <span>
                         <span className="font-semibold tabular-nums">{r.phone}</span> · order {r.orderNumber} · {formatPKR(r.amount)}
-                        {r.adminNote ? <span className="text-ink/55"> · {r.adminNote}</span> : null}
+                        {r.adminNote ? <span className="text-ink/60"> · {r.adminNote}</span> : null}
                       </span>
                       <span className="capitalize text-ink/60">{r.status}</span>
                     </li>

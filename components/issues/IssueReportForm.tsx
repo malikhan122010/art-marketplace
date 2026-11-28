@@ -26,7 +26,7 @@ export function IssueReportForm({ orderId, hoursLeft }: { orderId: string; hours
         <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
           <AlertTriangle size={15} aria-hidden /> Report a problem
         </button>
-        <span className="text-xs text-ink/50">
+        <span className="text-xs text-ink/60">
           Damaged or not as described? You can report it for {hoursLeft > 24 ? `${Math.floor(hoursLeft / 24)} more day${hoursLeft >= 48 ? "s" : ""}` : `${hoursLeft} more hours`}.
         </span>
       </div>
@@ -77,7 +77,7 @@ export function IssueReportForm({ orderId, hoursLeft }: { orderId: string; hours
       </label>
       <div>
         <p className="text-sm font-semibold">Photos of the problem (1 to 4)</p>
-        <p className="mt-1 text-sm text-ink/55">Include the packaging if it was damaged. Only you, the artist and our team can see them.</p>
+        <p className="mt-1 text-sm text-ink/60">Include the packaging if it was damaged. Only you, the artist and our team can see them.</p>
         <div className="mt-3">
           <PhotoPicker max={4} value={photos} onChange={setPhotos} onError={setMessage} label="Add photos" bucket="issue-photos" folder="issues" />
         </div>

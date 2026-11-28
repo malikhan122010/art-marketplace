@@ -47,7 +47,7 @@ export function AdminNav({
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative inline-flex h-11 items-center gap-2 px-3.5 text-sm font-semibold transition-colors",
-                  active ? "text-ink" : "text-ink/55 hover:text-ink",
+                  active ? "text-ink" : "text-ink/60 hover:text-ink",
                 )}
               >
                 {t.label}

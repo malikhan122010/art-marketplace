@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   /* Photos from our own Supabase public storage (profile photos, artwork). */
   images: {
+    // Stage 13c: modern formats first (AVIF is much smaller for photos), WebP as fallback
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
         protocol: "https",

@@ -142,7 +142,7 @@ export function ReviewForm({
           placeholder="How does it look in person? How was the packing and delivery?"
           className="mt-2 w-full rounded-[0.5rem] border border-ink/20 bg-paper px-4 py-3 text-[0.9375rem] leading-relaxed outline-none focus:border-ink/70"
         />
-        <span className="mt-1 block text-right text-xs text-ink/40 tabular-nums">{text.length}/1000</span>
+        <span className="mt-1 block text-right text-xs text-ink/60 tabular-nums">{text.length}/1000</span>
       </label>
 
       <div>
@@ -191,7 +191,7 @@ export function ReviewForm({
           Cancel
         </Button>
       </div>
-      <p className="text-xs text-ink/50">Shown with your first name and initial, and your city.</p>
+      <p className="text-xs text-ink/60">Shown with your first name and initial, and your city.</p>
     </form>
   );
 }

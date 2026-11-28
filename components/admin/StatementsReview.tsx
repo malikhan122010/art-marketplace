@@ -129,7 +129,7 @@ function Row({ r }: { r: AdminStatementRow }) {
               <span className="font-semibold select-all">{r.paidReference}</span>
             </p>
           )}
-          {r.adminNote && <p className="mt-1 text-sm text-ink/55">Note: {r.adminNote}</p>}
+          {r.adminNote && <p className="mt-1 text-sm text-ink/60">Note: {r.adminNote}</p>}
         </div>
         <p className="font-display text-2xl tabular-nums">{formatPKR(r.commission)}</p>
       </div>

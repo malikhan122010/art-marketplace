@@ -136,18 +136,18 @@ export function ListingReview({
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
             {facts.map(([k, v]) => (
               <div key={k} className="contents">
-                <dt className="text-ink/55">{k}</dt>
+                <dt className="text-ink/60">{k}</dt>
                 <dd className="font-semibold">{v}</dd>
               </div>
             ))}
           </dl>
-          <p className="text-eyebrow mt-5 text-ink/50">Description</p>
+          <p className="text-eyebrow mt-5 text-ink/60">Description</p>
           <p className="mt-1.5 text-[0.9375rem] leading-relaxed whitespace-pre-line">
             {item.description || "—"}
           </p>
           {item.process && (
             <>
-              <p className="text-eyebrow mt-4 text-ink/50">How it was made</p>
+              <p className="text-eyebrow mt-4 text-ink/60">How it was made</p>
               <p className="mt-1.5 text-[0.9375rem] leading-relaxed whitespace-pre-line text-ink/80">
                 {item.process}
               </p>
@@ -208,7 +208,7 @@ export function ListingReview({
             </fieldset>
             <label className="mt-5 block">
               <span className="text-sm font-semibold">Note to the artist</span>
-              <span className="ml-2 text-sm text-ink/55">
+              <span className="ml-2 text-sm text-ink/60">
                 (optional; shown to them)
               </span>
               <textarea
@@ -291,7 +291,7 @@ export function ListingReview({
           own work, mass-produced, or against our rules). {item.artistName}{" "}
           won&rsquo;t be able to edit or resend this listing.
         </p>
-        <p className="mt-3 text-sm text-ink/55">
+        <p className="mt-3 text-sm text-ink/60">
           If it can be fixed (photos, details, price…), choose &ldquo;Keep
           reviewing&rdquo; and send it back instead.
         </p>

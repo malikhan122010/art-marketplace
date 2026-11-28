@@ -205,7 +205,7 @@ export default async function StyleguidePage() {
         <Container className="flex h-14 items-center justify-between gap-6">
           <p className="font-display text-lg tracking-tight">
             {site.name}
-            <span className="ml-3 font-sans text-xs font-semibold tracking-[0.14em] text-ink/45 uppercase">
+            <span className="ml-3 font-sans text-xs font-semibold tracking-[0.14em] text-ink/60 uppercase">
               Design system · draft
             </span>
           </p>
@@ -290,7 +290,7 @@ export default async function StyleguidePage() {
               <p className="mt-4 font-display text-lg leading-tight">
                 {p.name}
               </p>
-              <p className="mt-1 font-mono text-xs text-ink/50">{p.hex}</p>
+              <p className="mt-1 font-mono text-xs text-ink/60">{p.hex}</p>
               <p className="mt-2 text-[0.8125rem] leading-snug text-ink/60">
                 {p.note}
               </p>
@@ -298,7 +298,7 @@ export default async function StyleguidePage() {
           ))}
         </Stagger>
 
-        <h3 className="text-eyebrow mt-20 text-ink/55">Neutrals & mats</h3>
+        <h3 className="text-eyebrow mt-20 text-ink/60">Neutrals & mats</h3>
         <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[2px] border border-ink/10 bg-ink/10 sm:grid-cols-4 lg:grid-cols-7">
           {neutrals.map((n) => (
             <div
@@ -369,11 +369,11 @@ export default async function StyleguidePage() {
               descriptions, artist stories and every detail a buyer needs to
               feel confident.
             </p>
-            <p className="text-eyebrow text-ink/55">Eyebrow · section label</p>
+            <p className="text-eyebrow text-ink/60">Eyebrow · section label</p>
           </div>
           <dl className="space-y-6 border-t border-ink/10 pt-10 text-[0.9375rem]">
             <div>
-              <dt className="text-eyebrow text-ink/50">Display</dt>
+              <dt className="text-eyebrow text-ink/60">Display</dt>
               <dd className="mt-2 font-display text-3xl">Fraunces</dd>
               <dd className="mt-1 text-ink/60">
                 Soft, warm serif with a hand-made quality. Has an expressive
@@ -381,7 +381,7 @@ export default async function StyleguidePage() {
               </dd>
             </div>
             <div>
-              <dt className="text-eyebrow text-ink/50">Text & interface</dt>
+              <dt className="text-eyebrow text-ink/60">Text & interface</dt>
               <dd className="mt-2 text-3xl font-semibold tracking-tight">
                 Manrope
               </dd>
@@ -390,7 +390,7 @@ export default async function StyleguidePage() {
               </dd>
             </div>
             <div>
-              <dt className="text-eyebrow text-ink/50">
+              <dt className="text-eyebrow text-ink/60">
                 Urdu (later, decision D3)
               </dt>
               <dd
@@ -412,13 +412,13 @@ export default async function StyleguidePage() {
 
         <div className="mt-24 grid gap-px overflow-hidden rounded-[2px] border border-ink/10 bg-ink/10 md:grid-cols-2">
           <div className="bg-paper p-8 lg:p-12">
-            <p className="text-eyebrow text-ink/50">Headline in use</p>
+            <p className="text-eyebrow text-ink/60">Headline in use</p>
             <p className="mt-6 font-display text-5xl leading-[1.02] tracking-[-0.02em] lg:text-6xl">
               Your art deserves <em>to be seen</em>
             </p>
           </div>
           <div className="bg-paper p-8 lg:p-12">
-            <p className="text-eyebrow text-ink/50">Detail text in use</p>
+            <p className="text-eyebrow text-ink/60">Detail text in use</p>
             <p className="mt-6 text-2xl font-semibold tracking-tight">
               Hand-carved walnut · Rs 145,000
             </p>
@@ -582,7 +582,7 @@ export default async function StyleguidePage() {
         />
         <div className="mt-14 grid gap-12 lg:grid-cols-3">
           <div className="space-y-6">
-            <h3 className="text-eyebrow text-ink/55">Buttons</h3>
+            <h3 className="text-eyebrow text-ink/60">Buttons</h3>
             <div className="flex flex-wrap items-center gap-4">
               <Button>Add to Cart</Button>
               <Button variant="accent">Sell Your Artwork</Button>
@@ -599,7 +599,7 @@ export default async function StyleguidePage() {
             </div>
           </div>
           <div className="space-y-6">
-            <h3 className="text-eyebrow text-ink/55">Badges</h3>
+            <h3 className="text-eyebrow text-ink/60">Badges</h3>
             <div className="flex flex-wrap gap-2">
               <Badge>Original</Badge>
               <Badge tone="success">Cash on Delivery</Badge>
@@ -609,18 +609,18 @@ export default async function StyleguidePage() {
             </div>
           </div>
           <div className="space-y-6">
-            <h3 className="text-eyebrow text-ink/55">Prices</h3>
+            <h3 className="text-eyebrow text-ink/60">Prices</h3>
             <div className="space-y-3">
               <PriceTag amount={18500} className="block text-xl" />
               <PriceTag amount={145000} className="block text-3xl" />
-              <p className="text-sm text-ink/55">
+              <p className="text-sm text-ink/60">
                 Stored as whole rupees. Shipping is always shown separately.
               </p>
             </div>
           </div>
         </div>
         <div className="mt-16 space-y-6">
-          <h3 className="text-eyebrow text-ink/55">
+          <h3 className="text-eyebrow text-ink/60">
             City picker (artist application)
           </h3>
           <p className="max-w-xl text-sm text-ink/60">
@@ -630,7 +630,7 @@ export default async function StyleguidePage() {
           <CityDemo />
         </div>
         <div className="mt-16 space-y-6">
-          <h3 className="text-eyebrow text-ink/55">Confirmation dialog</h3>
+          <h3 className="text-eyebrow text-ink/60">Confirmation dialog</h3>
           <p className="max-w-xl text-sm text-ink/60">
             For serious, final actions (like rejecting an application). Cancel
             is focused first; Escape or the backdrop cancels.
@@ -638,7 +638,7 @@ export default async function StyleguidePage() {
           <DialogDemo />
         </div>
         <div className="mt-16 space-y-6">
-          <h3 className="text-eyebrow text-ink/55">Artwork size</h3>
+          <h3 className="text-eyebrow text-ink/60">Artwork size</h3>
           <SizeDemo />
         </div>
       </Section>
@@ -722,7 +722,7 @@ export default async function StyleguidePage() {
       </section>
 
       <footer className="py-10">
-        <Container className="flex flex-wrap justify-between gap-4 text-sm text-ink/50">
+        <Container className="flex flex-wrap justify-between gap-4 text-sm text-ink/60">
           <p>{site.name} (placeholder name) · Design system draft, Stage 1</p>
           <p>All artwork on this page is placeholder art made for review.</p>
         </Container>

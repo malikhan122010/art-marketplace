@@ -42,7 +42,7 @@ export function Footer() {
           </div>
           {footerNav.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <p className="text-eyebrow text-ink/50">{col.title}</p>
+              <p className="text-eyebrow text-ink/60">{col.title}</p>
               <ul className="mt-5 space-y-3">
                 {col.links.map((l) => (
                   <li key={l.href}>
@@ -56,7 +56,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-ink/10 py-8 text-sm text-ink/50 sm:flex-row sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-ink/10 py-8 text-sm text-ink/60 sm:flex-row sm:justify-between">
           <p>
             © {site.copyrightYear} {site.name}. Made in Pakistan, for Pakistan&rsquo;s artists.
           </p>
