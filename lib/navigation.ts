@@ -52,6 +52,7 @@ export const footerNav: { title: string; links: NavItem[] }[] = [
       { label: "How selling works", href: "/sell#how-it-works" },
       { label: "Commission & fees", href: "/sell#commission" },
       { label: "Artist FAQ", href: "/sell#faq" },
+      { label: "Seller agreement", href: "/seller-agreement" },
     ],
   },
   {
@@ -59,8 +60,8 @@ export const footerNav: { title: string; links: NavItem[] }[] = [
     links: [
       { label: "Shipping & delivery", href: "/help/shipping" },
       { label: "Cash on Delivery", href: "/help/cash-on-delivery" },
-      { label: "Returns", href: "/help/returns" },
-      { label: "Custom artwork", href: "/custom" },
+      { label: "Returns & refunds", href: "/help/returns" },
+      { label: "Custom orders", href: "/help/custom-orders" },
       { label: "Contact us", href: "/contact" },
     ],
   },

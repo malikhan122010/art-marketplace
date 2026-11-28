@@ -133,7 +133,15 @@ export function SignUpForm() {
         </SubmitButton>
         <p className="text-center text-xs leading-relaxed text-ink/55">
           We only use your number for orders and deliveries, and never show it
-          publicly.
+          publicly. By creating an account you agree to our{" "}
+          <TransitionLink href="/terms" className="underline underline-offset-2">
+            Terms
+          </TransitionLink>{" "}
+          and{" "}
+          <TransitionLink href="/privacy" className="underline underline-offset-2">
+            Privacy
+          </TransitionLink>
+          .
         </p>
       </form>
       <p className="mt-6 text-center text-sm text-ink/70">

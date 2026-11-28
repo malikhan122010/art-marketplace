@@ -286,6 +286,11 @@ export function CheckoutForm({
         <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-ink/55">
           <Lock size={12} aria-hidden /> You can cancel any time before it&rsquo;s dispatched.
         </p>
+        <p className="mt-2 text-center text-xs leading-relaxed text-ink/50">
+          By placing your order you agree to our{" "}
+          <TransitionLink href="/terms" className="underline underline-offset-2">Terms</TransitionLink> and{" "}
+          <TransitionLink href="/help/returns" className="underline underline-offset-2">Returns policy</TransitionLink>.
+        </p>
         <p className="mt-2 text-center text-xs">
           <TransitionLink href="/bag" className="font-semibold text-ink/60 underline underline-offset-4 hover:text-ink">Back to your bag</TransitionLink>
         </p>

@@ -509,7 +509,11 @@ export function ApplicationForm({
           <span>
             The work I&rsquo;ll sell is my own original work (or clearly
             labelled prints of it), and I agree to the identity check described
-            above.
+            above and to the{" "}
+            <a href="/seller-agreement" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-4">
+              seller agreement
+            </a>
+            .
           </span>
         </label>
         {err.consent && (
