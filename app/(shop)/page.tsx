@@ -66,7 +66,8 @@ export default async function HomePage() {
       <OpeningSequence />
       <Hero main={dawn!} side={[chai!, resin!]} />
 
-      <section className="py-24 lg:py-36">
+      {/* Featured, Trending and Recently added, one under another (owner request, D58) */}
+      <section className="pt-24 lg:pt-32 pb-0">
         <Container>
           <SectionIntro
             eyebrow="Featured masterpieces"
@@ -77,9 +78,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <SixWorlds categories={categories} />
-
-      <section className="py-24 lg:py-36">
+      <section className="pt-14 lg:pt-20 pb-0">
         <Container>
           <SectionIntro
             eyebrow="Trending"
@@ -94,6 +93,26 @@ export default async function HomePage() {
           />
         </Container>
       </section>
+
+      <section className="pt-14 lg:pt-20 pb-24 lg:pb-32">
+        <Container>
+          <SectionIntro
+            eyebrow="Recently added"
+            title="Fresh from the studio"
+            action={{ label: "Explore everything", href: "/explore?sort=newest" }}
+          />
+          <ArtworkRow
+            artworks={recent}
+            renderAbove={() => (
+              <div className="rv-pop mb-4 origin-left" style={{ "--d": "520ms" } as React.CSSProperties}>
+                <Badge tone="accent">Just listed</Badge>
+              </div>
+            )}
+          />
+        </Container>
+      </section>
+
+      <SixWorlds categories={categories} />
 
       <section className="wash-henna-clay texture-grain py-24 lg:py-36">
         <PaintDrops
@@ -113,24 +132,6 @@ export default async function HomePage() {
       </section>
 
       <CustomArtwork example={standee!} />
-
-      <section className="py-24 lg:py-36">
-        <Container>
-          <SectionIntro
-            eyebrow="Recently added"
-            title="Fresh from the studio"
-            action={{ label: "Explore everything", href: "/explore?sort=newest" }}
-          />
-          <ArtworkRow
-            artworks={recent}
-            renderAbove={() => (
-              <div className="rv-pop mb-4 origin-left" style={{ "--d": "520ms" } as React.CSSProperties}>
-                <Badge tone="accent">Just listed</Badge>
-              </div>
-            )}
-          />
-        </Container>
-      </section>
 
       <ClosingInvite />
     </>

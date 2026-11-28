@@ -15,6 +15,13 @@ import { getArtistBySlug, getArtistReviews, getArtists } from "@/lib/data/artwor
 
 /* ARTIST PROFILE — the artist's story and everything they have on the wall. */
 
+/*
+  These pages read their address (the slug) at the top, so they can't share one
+  general "instant" frame. Let them load as whole pages (still pre-built and
+  cached). Without this, background refreshes failed with a white screen.
+*/
+export const instant = false;
+
 export async function generateStaticParams() {
   const all = await getArtists();
   return all.map((a) => ({ slug: a.slug }));

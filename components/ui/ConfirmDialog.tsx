@@ -53,18 +53,31 @@ export function ConfirmDialog({
   const bodyId = useId();
   const box = useRef<HTMLDivElement>(null);
   const cancelBtn = useRef<HTMLButtonElement>(null);
+  // Keep the latest onCancel without restarting the dialog. Pages pass a new
+  // function on every render (e.g. each keystroke in a reason box); if the
+  // setup below depended on it, it would re-run and pull the cursor away.
+  const cancelRef = useRef(onCancel);
+  useEffect(() => {
+    cancelRef.current = onCancel;
+  }, [onCancel]);
 
   useEffect(() => {
     if (!open) return;
     const opener = document.activeElement as HTMLElement | null;
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
-    const t = window.setTimeout(() => cancelBtn.current?.focus(), 30);
+    // a reason box gets the cursor first; otherwise the safe "Cancel" button
+    const t = window.setTimeout(() => {
+      const field = box.current?.querySelector<HTMLElement>("textarea, input:not([type=hidden])");
+      (field ?? cancelBtn.current)?.focus();
+    }, 30);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
+      if (e.key === "Escape") cancelRef.current();
       if (e.key !== "Tab" || !box.current) return;
       const items = [
-        ...box.current.querySelectorAll<HTMLElement>("button:not([disabled])"),
+        ...box.current.querySelectorAll<HTMLElement>(
+          "button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled])",
+        ),
       ];
       if (!items.length) return;
       const first = items[0];
@@ -84,7 +97,7 @@ export function ConfirmDialog({
       document.body.style.overflow = overflow;
       opener?.focus();
     };
-  }, [open, onCancel]);
+  }, [open]);
 
   if (!inBrowser) return null;
   return createPortal(

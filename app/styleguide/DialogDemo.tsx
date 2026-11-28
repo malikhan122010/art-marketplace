@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 export function DialogDemo() {
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState("");
+  const [note, setNote] = useState("");
   return (
     <div className="flex flex-wrap items-center gap-4">
       <button
@@ -28,7 +29,7 @@ export function DialogDemo() {
         }}
         onConfirm={() => {
           setOpen(false);
-          setResult("Confirmed");
+          setResult(note ? `Confirmed: ${note}` : "Confirmed");
         }}
       >
         <p>
@@ -39,9 +40,16 @@ export function DialogDemo() {
           on their dashboard. This can&rsquo;t be undone, and they won&rsquo;t
           be able to apply again with this shop.
         </p>
-        <p className="mt-3 text-sm text-ink/60">
-          Tip: add a short note first so they know why.
-        </p>
+        <label className="mt-4 block">
+          <span className="text-sm font-semibold text-ink">Reason (they see it)</span>
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value.slice(0, 300))}
+            rows={2}
+            placeholder="e.g. The portfolio photos show printed copies"
+            className="mt-2 w-full rounded-[0.5rem] border border-ink/20 bg-transparent px-3 py-2 text-sm text-ink outline-none focus:border-ink/60"
+          />
+        </label>
       </ConfirmDialog>
     </div>
   );

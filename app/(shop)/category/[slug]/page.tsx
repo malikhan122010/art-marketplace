@@ -25,6 +25,13 @@ import { cn } from "@/lib/cn";
 */
 
 // All six studios are known ahead of time, so every page is pre-built.
+/*
+  These pages read their address (the slug) at the top, so they can't share one
+  general "instant" frame. Let them load as whole pages (still pre-built and
+  cached). Without this, background refreshes failed with a white screen.
+*/
+export const instant = false;
+
 export async function generateStaticParams() {
   const categories = await getCategories();
   return categories.map((c) => ({ slug: c.slug }));

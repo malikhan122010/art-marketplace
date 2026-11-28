@@ -114,7 +114,7 @@ Each theme = colour variables + background texture + one signature transition + 
 
 | Page | Route | Key contents |
 |---|---|---|
-| Home | `/` | opening animation → featured masterpieces → **"Six creative worlds" chapter (D22)** → trending → artist stories → custom artwork → recently added → closing + footer |
+| Home | `/` | opening animation → **featured masterpieces, trending and recently added, one under another (D58)** → **"Six creative worlds" chapter (D22)** → artist stories → custom artwork → closing + footer |
 | Explore | `/explore` | all artwork, filters (category, price, city, size, availability, custom-order), sort, search |
 | Category studio (the category's shop) | `/category/[slug]` — paintings, sketches, manga, truck-art, sculpture, crafts | themed hero, search + filters + sorting, product grid, collector's notes, next studio. `/category/woodwork` redirects to `/category/crafts?craft=woodwork` |
 | Artwork detail | `/artwork/[slug]` | hybrid layout from brief §6 (gallery + zoom left, details/actions right; story, process, related, reviews below) |
@@ -366,6 +366,7 @@ Images live in Supabase Storage buckets (`artworks`, `avatars`, `custom-referenc
 | D55 | Contact details | Stage 13 | **decided:** placeholders for now, kept in one settings file so they change in one place |
 | D56 | Visitor statistics | Stage 13 | **decided:** none for now (no tracking, no cookie banner); may add cookie-free statistics at launch |
 | D57 | Brand name | Stage 13 | **decided:** keep "Untitled Gallery" for now, from one setting, changed together with the domain later |
+| D58 | Homepage artwork rows | Stage 13 | **decided by the owner:** Featured, Trending and Recently added sit together right after the opening, one under another with tighter spacing (about 80 px between rows instead of separate full sections) |
 | D50 | How artists pay commission | Stage 10d | **decided:** **Easypaisa** and an **online payment link** (e.g. Lemon Squeezy), set by the admin in Settings and shown only to approved artists; the artist enters the transaction ID and the admin confirms. JazzCash and bank transfer not offered for now. ⚠️ Check Lemon Squeezy's terms and Pakistan payout support before relying on it |
 
 ### Things to be aware of (not decisions yet)

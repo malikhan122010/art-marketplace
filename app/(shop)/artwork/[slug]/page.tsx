@@ -27,6 +27,13 @@ import { formatPKR } from "@/lib/money";
   The background is softly tinted with the artwork's own colours (D13).
 */
 
+/*
+  These pages read their address (the slug) at the top, so they can't share one
+  general "instant" frame. Let them load as whole pages (still pre-built and
+  cached). Without this, background refreshes failed with a white screen.
+*/
+export const instant = false;
+
 export async function generateStaticParams() {
   const all = await getArtworks();
   return all.map((a) => ({ slug: a.slug }));
