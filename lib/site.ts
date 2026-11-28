@@ -15,6 +15,8 @@ export const site = {
   /** Search engines may index the site only when NEXT_PUBLIC_ALLOW_INDEXING=1 (set at launch, Stage 13d). */
   allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "1",
   locale: "en_PK",
+  /** Shows the "Preview site" strip (NEXT_PUBLIC_PREVIEW=1 on the private Vercel preview). */
+  preview: process.env.NEXT_PUBLIC_PREVIEW === "1",
   /* Fixed rather than "current year" so pages can be fully pre-rendered. */
   copyrightYear: 2026,
 
