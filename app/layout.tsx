@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Manrope } from "next/font/google";
+import { SitePaint } from "@/components/motion/SitePaint";
 import { TransitionProvider } from "@/components/motion/TransitionProvider";
 import { FORCE_MOTION_SCRIPT, MOTION_TOOLS } from "@/lib/motion";
 import { site } from "@/lib/site";
@@ -55,6 +56,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-dvh bg-paper text-ink antialiased">
         <TransitionProvider>{children}</TransitionProvider>
+        {/* paint that follows the mouse, on every page (computers only, never on artwork) */}
+        <SitePaint />
       </body>
     </html>
   );

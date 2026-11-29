@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
-import { ArtworkRow } from "@/components/artwork/ArtworkRow";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { site } from "@/lib/site";
 import { ArtistStories } from "@/components/home/ArtistStories";
 import { ClosingInvite } from "@/components/home/ClosingInvite";
-import { CustomArtwork } from "@/components/home/CustomArtwork";
-import { Hero } from "@/components/home/Hero";
+import { WhatWeDo } from "@/components/home/WhatWeDo";
+import { HeroRing, type RingWorld } from "@/components/home/HeroRing";
+import { SwipeRow } from "@/components/artwork/SwipeRow";
 import { OpeningSequence } from "@/components/home/OpeningSequence";
-import { SixWorlds } from "@/components/home/SixWorlds";
 import { PaintDrops } from "@/components/motion/PaintDrops";
-import { Badge } from "@/components/ui/Badge";
 import { Container } from "@/components/ui/Container";
 import { SectionIntro } from "@/components/ui/SectionIntro";
 import {
   getArtistStories,
-  getArtworkBySlug,
+  getArtworks,
   getCategories,
   getFeaturedArtworks,
   getRecentArtworks,
@@ -28,11 +26,9 @@ import {
 
     1 Hero ............ Hunza Dawn wash (colour)
     2 Featured ........ paper (calm)
-    3 Six worlds ...... chapter: calm opening, then six studio-themed
-                        sections (each its own studio colours, §4a)
     4 Trending ........ paper (calm)
     5 Artist stories .. Henna & Clay wash (colour)
-    6 Custom artwork .. paper-deep (calm, with a Pista panel)
+    6 What we do ...... paper-deep (calm, numbered steps)
     7 Recently added .. paper (calm)
     8 Closing ......... Truck-art Night wash (colour)
 */
@@ -40,17 +36,31 @@ import {
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const [featured, trending, recent, categories, stories, dawn, chai, resin, standee] = await Promise.all([
+  const [featured, trending, recent, categories, stories, all] = await Promise.all([
     getFeaturedArtworks(),
     getTrendingArtworks(),
-    getRecentArtworks(3),
+    getRecentArtworks(9),
     getCategories(),
     getArtistStories(),
-    getArtworkBySlug("dawn-over-hunza"),
-    getArtworkBySlug("still-life-with-chai"),
-    getArtworkBySlug("shoreline-resin-tray"),
-    getArtworkBySlug("sky-courier-standee"),
+    getArtworks(),
   ]);
+
+  // hero ring: the six types of art, each with up to three of its pieces (cover first)
+  const ring: RingWorld[] = categories.map((c) => ({
+    slug: c.slug,
+    name: c.name,
+    studio: c.studio,
+    count: c.count,
+    pieces: [c.cover, ...all.filter((a) => a.category === c.slug && a.id !== c.cover.id)]
+      .slice(0, 3)
+      .map((a) => ({ mat: a.mat, image: a.image })),
+  }));
+
+  // Featured: the curators' picks first, then more to swipe through (D64)
+  const featuredMore = [...featured, ...trending, ...all].filter((a, i, list) => list.findIndex((b) => b.id === a.id) === i).slice(0, 9);
+
+  // Trending: the ranked pieces first, then more to swipe through (D63)
+  const trendingMore = [...trending, ...featured, ...all].filter((a, i, list) => list.findIndex((b) => b.id === a.id) === i).slice(0, 9);
 
   const ld = {
     "@context": "https://schema.org",
@@ -64,7 +74,7 @@ export default async function HomePage() {
     <>
       <JsonLd data={ld} />
       <OpeningSequence />
-      <Hero main={dawn!} side={[chai!, resin!]} />
+      <HeroRing worlds={ring} />
 
       {/* Featured, Trending and Recently added, one under another (owner request, D58) */}
       <section className="pt-24 lg:pt-32 pb-0">
@@ -74,7 +84,7 @@ export default async function HomePage() {
             title="Chosen by our curators this month"
             action={{ label: "View all featured", href: "/explore?collection=featured" }}
           />
-          <ArtworkRow artworks={featured} />
+          <SwipeRow label="Featured pieces" artworks={featuredMore} />
         </Container>
       </section>
 
@@ -85,11 +95,10 @@ export default async function HomePage() {
             title="What collectors are loving this week"
             action={{ label: "See what's trending", href: "/explore?sort=trending" }}
           />
-          <ArtworkRow
-            artworks={trending}
-            renderAbove={(_, i) => (
-              <p className="rv-left mb-4 font-display text-[1.75rem] leading-none text-ink/50">{String(i + 1).padStart(2, "0")}</p>
-            )}
+          <SwipeRow
+            label="Trending pieces"
+            artworks={trendingMore}
+            numbered
           />
         </Container>
       </section>
@@ -101,18 +110,9 @@ export default async function HomePage() {
             title="Fresh from the studio"
             action={{ label: "Explore everything", href: "/explore?sort=newest" }}
           />
-          <ArtworkRow
-            artworks={recent}
-            renderAbove={() => (
-              <div className="rv-pop mb-4 origin-left" style={{ "--d": "520ms" } as React.CSSProperties}>
-                <Badge tone="accent">Just listed</Badge>
-              </div>
-            )}
-          />
+          <SwipeRow label="Recently added pieces" artworks={recent} badge="Just listed" />
         </Container>
       </section>
-
-      <SixWorlds categories={categories} />
 
       <section className="wash-henna-clay texture-grain py-24 lg:py-36">
         <PaintDrops
@@ -131,7 +131,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <CustomArtwork example={standee!} />
+      <WhatWeDo />
 
       <ClosingInvite />
     </>

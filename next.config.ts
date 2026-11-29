@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
     address one day, update it here. Only affects `npm run dev`, never the
     live website.
   */
-  allowedDevOrigins: ["192.168.18.107"],
+  allowedDevOrigins: ["192.168.18.151", "192.168.18.107"],
   cacheComponents: true,
   /* Photos from our own Supabase public storage (profile photos, artwork). */
   images: {

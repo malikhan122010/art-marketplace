@@ -1,0 +1,152 @@
+/*
+  HERO LAB animations (preview concepts only, not on the live homepage yet).
+  Every movement is transform / opacity (cheap, smooth on phones) and switches
+  off for visitors who ask for reduced motion.
+*/
+
+/* ---------- Concept A · The Hanging Wall ---------- */
+.hl-hang {
+  transform-origin: 50% -28px; /* swings from its nail */
+  animation: hang 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes hang {
+  0% {
+    opacity: 0;
+    transform: translateY(-36px) rotate(var(--tilt, -3deg));
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(4px) rotate(calc(var(--tilt, -3deg) * -0.45));
+  }
+  80% {
+    transform: translateY(-1px) rotate(calc(var(--tilt, -3deg) * 0.15));
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hl-wire {
+  transform-origin: 50% 0;
+  animation: wire 500ms ease-out both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes wire {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* a soft gallery light drifting slowly across the plaster, behind the art */
+.hl-spotlight {
+  animation: drift 14s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    transform: translateX(-18%);
+  }
+  to {
+    transform: translateX(18%);
+  }
+}
+
+/* ---------- Concept B · Six Worlds ---------- */
+.hl-rise {
+  animation: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Concept C · Studio Window ---------- */
+.hl-stroke {
+  transform-origin: 0 50%;
+  animation: stroke 900ms cubic-bezier(0.65, 0, 0.35, 1) 500ms both;
+}
+@keyframes stroke {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.hl-progress {
+  transform-origin: 0 50%;
+  animation: progress var(--duration, 5000ms) linear both;
+}
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- shared: text fades up ---------- */
+.hl-fadeUp {
+  animation: fadeUp 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-force-motion]) .hl-hang,
+  :root:not([data-force-motion]) .hl-wire,
+  :root:not([data-force-motion]) .hl-spotlight,
+  :root:not([data-force-motion]) .hl-rise,
+  :root:not([data-force-motion]) .hl-stroke,
+  :root:not([data-force-motion]) .hl-progress,
+  :root:not([data-force-motion]) .hl-fadeUp {
+    animation: none;
+  }
+}
+
+/* ---------- Concept B depth: paint shapes drifting slowly on their own ---------- */
+.hl-float {
+  animation: hl-float 16s ease-in-out infinite alternate;
+}
+.hl-float-1 {
+  animation-duration: 21s;
+  animation-delay: -6s;
+}
+.hl-float-2 {
+  animation-duration: 18s;
+  animation-delay: -11s;
+}
+@keyframes hl-float {
+  from {
+    transform: translate3d(-3%, 2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4%, -3%, 0) scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-force-motion]) .hl-float {
+    animation: none;
+  }
+}

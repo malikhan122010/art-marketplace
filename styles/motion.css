@@ -377,3 +377,43 @@
     padding-top: 0;
   }
 }
+
+/* Page-transition sheets on phones: no brush-edge mask and no grain while
+   they slide (both are costly for phones to redraw every frame). */
+@media (max-width: 767px), (pointer: coarse) {
+  .sweep-sheet {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    will-change: transform;
+  }
+  .sweep-sheet::before {
+    display: none;
+  }
+}
+
+/* Homepage hero (HeroWorlds): soft paint shapes drifting slowly on their own */
+.paint-float {
+  animation: paint-float 16s ease-in-out infinite alternate;
+}
+.paint-float-1 {
+  animation-duration: 21s;
+  animation-delay: -6s;
+}
+.paint-float-2 {
+  animation-duration: 18s;
+  animation-delay: -11s;
+}
+@keyframes paint-float {
+  from {
+    transform: translate3d(-3%, 2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4%, -3%, 0) scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-force-motion]) .paint-float {
+    animation: none;
+  }
+}
+

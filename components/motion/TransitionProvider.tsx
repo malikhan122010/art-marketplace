@@ -35,6 +35,8 @@ export interface TransitionOptions {
 
 interface TransitionContextValue {
   navigate: (href: string, options?: TransitionOptions) => void;
+  /** Start loading a page early (on touch / mouse-down), before the click. */
+  prefetch: (href: string) => void;
   /** True once the visitor has moved between pages inside the site. */
   hasNavigated: () => boolean;
 }
@@ -43,6 +45,26 @@ const TransitionContext = createContext<TransitionContextValue | null>(null);
 
 export function useTransitionNav() {
   return useContext(TransitionContext);
+}
+
+/* Timings (seconds). Phones get a shorter, lighter sweep (speed pass after
+   launch prep): the next page starts loading at the click, so the sheets
+   only need to cover the screen briefly. */
+function timings() {
+  const phone = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+  return phone
+    ? { lite: true, cover: 0.4, lag: 0.05, push: 0.42, hold: 100, lift: 0.42, enter: 0.45 }
+    : { lite: false, cover: 0.5, lag: 0.08, push: 0.55, hold: 120, lift: 0.5, enter: 0.6 };
+}
+
+/* Easing curves for the browser's own animation engine (close to GSAP's power3). */
+const EASE_IN_OUT = "cubic-bezier(0.65, 0, 0.35, 1)";
+const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
+const EASE_IN = "cubic-bezier(0.55, 0, 1, 0.45)";
+
+/* Stop any running animations on these elements (and drop their effects). */
+function cancelAnims(...els: (Element | null)[]) {
+  for (const el of els) el?.getAnimations().forEach((x) => x.cancel());
 }
 
 /* The leading colour sheet cycles through the paint washes. */
@@ -92,6 +114,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   // Each click bumps runId; the sweep then starts in a layout effect, after
   // React has drawn this destination's motif onto the sheet.
   const [runId, setRunId] = useState(0);
+  const [lite, setLite] = useState(false);
   const request = useRef<{ target: string; pathname: string } | null>(null);
 
   // The inline script in app/layout.tsx adds "js" before first paint; in
@@ -138,8 +161,10 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
       busy.current = true;
       navigated.current = true;
+      router.prefetch(target); // load the next page while the sheet covers the screen
       request.current = { target, pathname: url.pathname };
       setOptions(opts ?? {});
+      setLite(timings().lite);
       setWashIndex((i) => (i + 1) % WASHES.length);
       setRunId((n) => n + 1);
     },
@@ -159,65 +184,124 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     const safety = new Promise<void>((resolve) => setTimeout(resolve, 4000));
     const label = labelRef.current;
     const stroke = strokeRef.current;
-    const q = gsap.utils.selector(b);
-    const draws = q(".js-sweep-draw");
-    const grows = q(".js-sweep-grow");
-    const pops = q(".js-sweep-pop");
-    const fades = q(".js-sweep-fade");
+    const t = timings();
+    const ms = (sec: number) => Math.round(sec * 1000);
 
-    gsap.killTweensOf([a, b, label, stroke]);
-    const tl = gsap
-      .timeline()
-      .set([a, b], { xPercent: -100, visibility: "visible" })
-      .set(label, { opacity: 0, y: 22, scale: 0.97 })
-      .set(stroke, { attr: { "stroke-dashoffset": 1.02 } })
-      // 1 · cover: colour wash first, the surface layer just behind it
-      .to(a, { xPercent: 0, duration: 0.6, ease: "power3.inOut" }, 0)
-      .to(b, { xPercent: 0, duration: 0.6, ease: "power3.inOut" }, 0.1)
-      .to(label, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0.42)
-      .to(stroke, { attr: { "stroke-dashoffset": 0 }, duration: 0.55, ease: "power2.inOut" }, 0.5);
+    /*
+      The sheets and the page entrance use the browser's own animation engine
+      (Web Animations), which slides them on the graphics chip. That keeps the
+      sweep smooth even while the phone is busy building the next page.
+      GSAP only draws the small strokes and studio motif, and only on
+      computers (redrawing lines inside a moving sheet stutters on phones).
+    */
+    cancelAnims(a, b, label);
+    a.style.visibility = "visible";
+    b.style.visibility = "visible";
 
-    // the studio's signature motif plays while the sheet is over the screen
-    if (draws.length) tl.to(draws, { attr: { "stroke-dashoffset": 0 }, duration: 0.7, ease: "power2.inOut", stagger: 0.05 }, 0.25);
-    if (grows.length) tl.fromTo(grows, { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.out", stagger: 0.08 }, 0.3);
-    if (pops.length) tl.fromTo(pops, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.7)", stagger: 0.07 }, 0.3);
-    if (fades.length) tl.fromTo(fades, { opacity: 0, scaleY: 0.3 }, { opacity: 1, scaleY: 1, duration: 0.8, ease: "power3.out" }, 0.3);
-
-    tl.call(
-      () => {
-        router.push(req.target);
-        const minHold = new Promise<void>((resolve) => setTimeout(resolve, 260));
-        Promise.all([Promise.race([routeReady, safety]), minHold]).then(() => {
-          const main = document.getElementById("main");
-          const out = gsap.timeline({
-            onComplete: () => {
-              gsap.set([a, b], { visibility: "hidden" });
-              busy.current = false;
-            },
-          });
-          // 3 · reveal: name fades, sheets lift, the new page eases in
-          out
-            .to(label, { opacity: 0, y: -12, duration: 0.3, ease: "power2.in" }, 0)
-            .to(b, { xPercent: 100, duration: 0.65, ease: "power3.inOut" }, 0.12)
-            .to(a, { xPercent: 100, duration: 0.65, ease: "power3.inOut" }, 0.22);
-          if (main) {
-            out.fromTo(
-              main,
-              { opacity: 0, y: 24, scale: 0.985, transformOrigin: "50% 0%" },
-              { opacity: 1, y: 0, scale: 1, duration: 1.05, ease: "power3.out", clearProps: "opacity,transform" },
-              0.2,
-            );
-          }
-        });
-      },
-      [],
-      0.72,
+    // 1 · cover: colour wash first, the surface layer just behind it
+    a.animate([{ transform: "translateX(-100%)" }, { transform: "translateX(0)" }], {
+      duration: ms(t.cover),
+      easing: EASE_IN_OUT,
+      fill: "both",
+    });
+    b.animate([{ transform: "translateX(-100%)" }, { transform: "translateX(0)" }], {
+      duration: ms(t.cover),
+      delay: ms(t.lag),
+      easing: EASE_IN_OUT,
+      fill: "both",
+    });
+    label?.animate(
+      [
+        { opacity: 0, transform: "translateY(22px) scale(0.97)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 400, delay: ms(t.cover * 0.6), easing: EASE_OUT, fill: "both" },
     );
+
+    const q = gsap.utils.selector(b);
+    if (t.lite) {
+      if (stroke) gsap.set(stroke, { attr: { "stroke-dashoffset": 0 } }); // shown drawn, not animated
+    } else {
+      const draws = q(".js-sweep-draw");
+      const grows = q(".js-sweep-grow");
+      const pops = q(".js-sweep-pop");
+      const fades = q(".js-sweep-fade");
+      gsap.killTweensOf(stroke);
+      const tl = gsap
+        .timeline()
+        .set(stroke, { attr: { "stroke-dashoffset": 1.02 } })
+        .to(stroke, { attr: { "stroke-dashoffset": 0 }, duration: 0.45, ease: "power2.inOut" }, t.cover * 0.7);
+      if (draws.length) tl.to(draws, { attr: { "stroke-dashoffset": 0 }, duration: 0.55, ease: "power2.inOut", stagger: 0.04 }, 0.2);
+      if (grows.length) tl.fromTo(grows, { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power3.out", stagger: 0.06 }, 0.22);
+      if (pops.length) tl.fromTo(pops, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.7)", stagger: 0.05 }, 0.22);
+      if (fades.length) tl.fromTo(fades, { opacity: 0, scaleY: 0.3 }, { opacity: 1, scaleY: 1, duration: 0.6, ease: "power3.out" }, 0.22);
+    }
+
+    // 2 · when covered: change page underneath
+    const pushTimer = window.setTimeout(() => {
+      router.push(req.target);
+      const minHold = new Promise<void>((resolve) => setTimeout(resolve, t.hold));
+      Promise.all([Promise.race([routeReady, safety]), minHold]).then(() => {
+        const main = document.getElementById("main");
+        // 3 · reveal: name fades, sheets lift, the new page eases in
+        cancelAnims(label);
+        label?.animate(
+          [
+            { opacity: 1, transform: "none" },
+            { opacity: 0, transform: "translateY(-12px)" },
+          ],
+          { duration: 220, easing: EASE_IN, fill: "forwards" },
+        );
+        cancelAnims(a, b);
+        const liftB = b.animate([{ transform: "translateX(0)" }, { transform: "translateX(100%)" }], {
+          duration: ms(t.lift),
+          delay: 60,
+          easing: EASE_IN_OUT,
+          fill: "both",
+        });
+        const liftA = a.animate([{ transform: "translateX(0)" }, { transform: "translateX(100%)" }], {
+          duration: ms(t.lift),
+          delay: 120,
+          easing: EASE_IN_OUT,
+          fill: "both",
+        });
+        // the new page fades up gently (opacity + small rise: cheap to draw)
+        main?.animate(
+          [
+            { opacity: 0, transform: "translateY(16px)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: ms(t.enter), delay: 120, easing: EASE_OUT, fill: "backwards" },
+        );
+        Promise.all([liftA.finished, liftB.finished])
+          .catch(() => {})
+          .then(() => {
+            a.style.visibility = "hidden";
+            b.style.visibility = "hidden";
+            cancelAnims(a, b, label);
+            busy.current = false;
+          });
+      });
+    }, ms(t.push));
+
+    return () => window.clearTimeout(pushTimer);
   }, [runId, router]);
 
+  const prefetch = useCallback(
+    (href: string) => {
+      try {
+        const url = new URL(href, window.location.href);
+        if (url.origin === window.location.origin && url.pathname !== window.location.pathname) {
+          router.prefetch(url.pathname + url.search);
+        }
+      } catch {}
+    },
+    [router],
+  );
+
   const value = useMemo<TransitionContextValue>(
-    () => ({ navigate, hasNavigated: () => navigated.current }),
-    [navigate],
+    () => ({ navigate, prefetch, hasNavigated: () => navigated.current }),
+    [navigate, prefetch],
   );
 
   const variant = options.variant;
@@ -239,7 +323,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       <div
         ref={sheetARef}
         aria-hidden
-        className={cn("texture-grain pointer-events-none invisible fixed inset-y-0 -left-[15vw] z-[70] w-[130vw]", WASHES[washIndex])}
+        className={cn("sweep-sheet texture-grain pointer-events-none invisible fixed inset-y-0 -left-[15vw] z-[70] w-[130vw]", WASHES[washIndex])}
         style={MASK_A}
       />
 
@@ -249,7 +333,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         aria-hidden
         data-studio={studio}
         className={cn(
-          "pointer-events-none invisible fixed inset-y-0 -left-[15vw] z-[71] grid w-[130vw] place-items-center",
+          "sweep-sheet pointer-events-none invisible fixed inset-y-0 -left-[15vw] z-[71] grid w-[130vw] place-items-center",
           studio
             ? cn("bg-studio-bg text-studio-ink", studioTexture[studio])
             : isArtwork
@@ -260,7 +344,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         )}
         style={MASK_B}
       >
-        {(studio || isExplore) && <SweepMotif key={runId} studio={isExplore ? "explore" : studio!} />}
+        {(studio || isExplore) && !lite && <SweepMotif key={runId} studio={isExplore ? "explore" : studio!} />}
         <div ref={labelRef} className="relative flex flex-col items-center px-6 text-center opacity-0">
           {(studio || isArtwork || isExplore) && (
             <p className="text-eyebrow mb-5 opacity-60">{isArtwork ? "Artwork" : isExplore ? "All studios" : "Entering the studio"}</p>

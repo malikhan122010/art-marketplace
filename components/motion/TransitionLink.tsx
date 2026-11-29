@@ -41,8 +41,14 @@ type Props = ComponentProps<typeof Link> & {
   transition?: TransitionOptions;
 };
 
-export function TransitionLink({ href, transition, onClick, target, ...rest }: Props) {
+export function TransitionLink({ href, transition, onClick, onPointerDown, target, ...rest }: Props) {
   const nav = useTransitionNav();
+
+  // start loading the page as soon as a finger or mouse button goes down
+  function handlePointerDown(e: React.PointerEvent<HTMLAnchorElement>) {
+    onPointerDown?.(e);
+    if (nav && e.button === 0 && !href.startsWith("#") && (!target || target === "_self")) nav.prefetch(href);
+  }
 
   function handleClick(e: MouseEvent<HTMLAnchorElement>) {
     onClick?.(e);
@@ -63,5 +69,5 @@ export function TransitionLink({ href, transition, onClick, target, ...rest }: P
     nav.navigate(href, withDefaults(href, transition, e.currentTarget));
   }
 
-  return <Link href={href} target={target} onClick={handleClick} {...rest} />;
+  return <Link href={href} target={target} onClick={handleClick} onPointerDown={handlePointerDown} {...rest} />;
 }
