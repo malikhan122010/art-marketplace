@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1000" viewBox="0 0 1300 1000">
+  <!-- Placeholder artwork (original): studio photo of a small terracotta horse on wheels -->
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".35" r=".85">
+      <stop offset="0" stop-color="#f1eee9"/>
+      <stop offset="1" stop-color="#bdb6ab"/>
+    </radialGradient>
+    <linearGradient id="clay" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e3a77c"/>
+      <stop offset=".55" stop-color="#b8612f"/>
+      <stop offset="1" stop-color="#6e3416"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect id="backdrop" width="1300" height="1000" fill="url(#bg)"/>
+  <ellipse cx="650" cy="930" rx="500" ry="34" fill="url(#shadow)"/>
+  <path d="M300 520 C300 440 360 400 460 400 H820 C900 400 940 360 960 300 L1000 200 C1010 170 1060 160 1080 190 L1140 290 C1160 330 1130 360 1100 350 L1040 330 C1020 420 980 500 900 540 C820 580 460 580 380 570 C330 565 300 550 300 520Z" fill="url(#clay)"/>
+  <path d="M300 500 C240 480 210 520 220 570" stroke="#8a4420" stroke-width="22" fill="none" stroke-linecap="round"/>
+  <path d="M380 570 L360 780 M480 575 L470 790 M800 575 L810 790 M900 545 L930 780" stroke="#9b4f24" stroke-width="44" stroke-linecap="round"/>
+  <rect x="320" y="770" width="660" height="30" rx="14" fill="#7a3c1a"/>
+  <g fill="#5a2c12"><circle cx="400" cy="840" r="70"/><circle cx="900" cy="840" r="70"/></g>
+  <g fill="#c77a48"><circle cx="400" cy="840" r="24"/><circle cx="900" cy="840" r="24"/></g>
+  <g fill="#f3e2c8"><circle cx="520" cy="470" r="14"/><circle cx="600" cy="490" r="14"/><circle cx="680" cy="470" r="14"/><circle cx="760" cy="490" r="14"/></g>
+  <circle cx="1060" cy="240" r="10" fill="#3a1c0a"/>
+</svg>

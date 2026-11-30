@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000">
+  <!-- Placeholder artwork (original): watercolour of a mountain lake with reflections -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe3ec"/>
+      <stop offset="1" stop-color="#f6f1e6"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fa8a8"/>
+      <stop offset="1" stop-color="#2d6f7c"/>
+    </linearGradient>
+  </defs>
+  <rect id="backdrop" width="1400" height="1000" fill="#f6f1e6"/>
+  <rect width="1400" height="560" fill="url(#sky)" opacity=".9"/>
+  <path d="M0 520 L220 260 L330 360 L520 140 L700 380 L860 220 L1050 400 L1200 280 L1400 470 V560 H0Z" fill="#7b8fa6" opacity=".75"/>
+  <path d="M520 140 L590 230 L560 228 L520 190 L480 240 L455 236Z M860 220 L920 290 L860 280 L820 300Z" fill="#fff" opacity=".95"/>
+  <path d="M0 560 L160 430 L300 500 L460 400 L640 520 L820 440 L1000 530 L1180 450 L1400 540 V580 H0Z" fill="#41644f" opacity=".85"/>
+  <rect y="570" width="1400" height="430" fill="url(#lake)" opacity=".9"/>
+  <g opacity=".35" transform="translate(0 1140) scale(1 -1)">
+    <path d="M0 520 L220 260 L330 360 L520 140 L700 380 L860 220 L1050 400 L1200 280 L1400 470 V560 H0Z" fill="#cde0e6"/>
+  </g>
+  <g stroke="#e9f5f3" stroke-width="4" opacity=".55" stroke-linecap="round">
+    <path d="M140 680 H320"/><path d="M520 720 H760"/><path d="M940 660 H1120"/><path d="M300 820 H520"/><path d="M880 860 H1160"/>
+  </g>
+  <path d="M0 930 Q300 880 640 920 T1400 900 V1000 H0Z" fill="#b9a27a" opacity=".7"/>
+</svg>

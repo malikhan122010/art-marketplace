@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import { getArtists, getArtworks, getCategories } from "./artworks";
+import { offlineMode, sampleSearch } from "./offline";
 
 /*
   REAL SEARCH (Stage 7b). The database does the matching and ranking
@@ -34,14 +35,24 @@ export async function searchCatalog(rawQuery: string): Promise<SearchResults> {
   const q = cleanQuery(rawQuery);
   if (!q) return { q, artworks: [], artists: [], categories: [] };
 
-  const db = createPublicClient();
-  const [works, people, categories] = await Promise.all([
-    db.rpc("search_artworks", { q, max_results: 100 }),
-    db.rpc("search_artists", { q }),
-    getCategories(),
-  ]);
-  if (works.error) throw new Error(`Search failed: ${works.error.message}`);
-  if (people.error) throw new Error(`Search failed: ${people.error.message}`);
+  let artworkSlugs: string[];
+  let artistSlugs: string[];
+  const categories = await getCategories();
+  if (offlineMode()) {
+    const found = sampleSearch(q);
+    artworkSlugs = found.artworks;
+    artistSlugs = found.artists;
+  } else {
+    const db = createPublicClient();
+    const [works, people] = await Promise.all([
+      db.rpc("search_artworks", { q, max_results: 100 }),
+      db.rpc("search_artists", { q }),
+    ]);
+    if (works.error) throw new Error(`Search failed: ${works.error.message}`);
+    if (people.error) throw new Error(`Search failed: ${people.error.message}`);
+    artworkSlugs = (works.data as { slug: string }[]).map((r) => r.slug);
+    artistSlugs = (people.data as { slug: string }[]).map((r) => r.slug);
+  }
 
   // Studios: every word typed appears at the start of a word in the name ("truck", "craf…")
   const words = q.toLowerCase().split(" ");
@@ -54,8 +65,8 @@ export async function searchCatalog(rawQuery: string): Promise<SearchResults> {
 
   return {
     q,
-    artworks: (works.data as { slug: string }[]).map((r) => r.slug),
-    artists: (people.data as { slug: string }[]).map((r) => r.slug),
+    artworks: artworkSlugs,
+    artists: artistSlugs,
     categories: cats,
   };
 }

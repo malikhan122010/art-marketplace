@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1400" viewBox="0 0 1000 1400">
+  <!-- Placeholder artwork (original): studio photo of a hand-painted metal lantern -->
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".35" r=".8">
+      <stop offset="0" stop-color="#f1eee9"/>
+      <stop offset="1" stop-color="#bdb6ab"/>
+    </radialGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff3b0"/>
+      <stop offset="1" stop-color="#ffb347"/>
+    </radialGradient>
+    <radialGradient id="shadow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect id="backdrop" width="1000" height="1400" fill="url(#bg)"/>
+  <ellipse cx="500" cy="1330" rx="300" ry="30" fill="url(#shadow)"/>
+  <path d="M440 120 C440 60 560 60 560 120" stroke="#3a3a3a" stroke-width="18" fill="none"/>
+  <path d="M330 280 L500 130 L670 280Z" fill="#d7261e"/>
+  <path d="M360 270 L500 150 L640 270" stroke="#ffd23f" stroke-width="10" fill="none"/>
+  <rect x="300" y="280" width="400" height="40" fill="#1fb5ad"/>
+  <rect x="320" y="320" width="360" height="820" fill="#14234f"/>
+  <rect x="370" y="380" width="260" height="700" rx="20" fill="url(#glow)"/>
+  <path d="M500 380 V1080 M370 730 H630" stroke="#14234f" stroke-width="12"/>
+  <g fill="#ff4f8b"><circle cx="345" cy="360" r="12"/><circle cx="655" cy="360" r="12"/><circle cx="345" cy="1100" r="12"/><circle cx="655" cy="1100" r="12"/></g>
+  <rect x="290" y="1140" width="420" height="60" fill="#d7261e"/>
+  <path d="M300 1170 h400" stroke="#ffd23f" stroke-width="10" stroke-dasharray="20 14"/>
+  <path d="M310 1200 L280 1320 H720 L690 1200Z" fill="#1fb5ad"/>
+  <path d="M300 1260 H700" stroke="#ffd23f" stroke-width="8"/>
+</svg>

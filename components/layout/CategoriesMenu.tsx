@@ -145,6 +145,9 @@ export function CategoriesMenu({
                           width={c.cover.width}
                           height={c.cover.height}
                           sizes="56px"
+                          // tiny, and ready the moment the menu opens (lazy here also
+                          // confused Next's "largest image" check on artwork pages)
+                          loading="eager"
                           className="max-h-full w-auto max-w-full object-contain"
                         />
                       )}

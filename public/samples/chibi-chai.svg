@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1414" viewBox="0 0 1000 1414">
+  <!-- Placeholder artwork (original): three cute chibi characters sharing cups of chai -->
+  <rect id="backdrop" width="1000" height="1414" fill="#fff1e6"/>
+  <g fill="#ffd1dc"><circle cx="140" cy="200" r="40"/><circle cx="860" cy="260" r="30"/><circle cx="820" cy="1180" r="50"/><circle cx="160" cy="1220" r="34"/></g>
+  <g stroke="#3a2a2a" stroke-width="8" stroke-linejoin="round">
+    <g transform="translate(250 620)">
+      <ellipse cx="0" cy="260" rx="120" ry="150" fill="#4f7cff"/>
+      <circle cx="0" cy="0" r="160" fill="#ffe0c8"/>
+      <path d="M-160 -10 C-160 -150 160 -150 160 -10 C120 -80 -120 -80 -160 -10Z" fill="#3a2a2a"/>
+      <circle cx="-55" cy="20" r="16" fill="#3a2a2a"/><circle cx="55" cy="20" r="16" fill="#3a2a2a"/>
+      <path d="M-20 70 q20 16 40 0" fill="none"/>
+    </g>
+    <g transform="translate(750 620)">
+      <ellipse cx="0" cy="260" rx="120" ry="150" fill="#ff6fa0"/>
+      <circle cx="0" cy="0" r="160" fill="#ffe0c8"/>
+      <path d="M-170 40 C-180 -160 180 -160 170 40 C150 -40 60 -90 0 -60 C-60 -90 -150 -40 -170 40Z" fill="#7a3b1e"/>
+      <path d="M-70 20 q15 -14 30 0 M40 20 q15 -14 30 0" fill="none"/>
+      <path d="M-20 70 q20 16 40 0" fill="none"/>
+    </g>
+    <g transform="translate(500 900)">
+      <ellipse cx="0" cy="250" rx="130" ry="150" fill="#ffd23f"/>
+      <circle cx="0" cy="0" r="170" fill="#ffe0c8"/>
+      <path d="M-170 -20 C-150 -170 150 -170 170 -20 L130 -70 L80 -20 L30 -80 L-30 -20 L-80 -80 L-130 -20Z" fill="#111"/>
+      <circle cx="-60" cy="20" r="20" fill="#3a2a2a"/><circle cx="60" cy="20" r="20" fill="#3a2a2a"/>
+      <circle cx="-54" cy="12" r="6" fill="#fff" stroke="none"/><circle cx="66" cy="12" r="6" fill="#fff" stroke="none"/>
+      <ellipse cx="0" cy="80" rx="22" ry="16" fill="#e5243b"/>
+      <path d="M-60 170 h120 l-14 90 h-92z" fill="#fdfdfb"/>
+      <path d="M60 190 q40 0 40 30 t-44 30" fill="none"/>
+    </g>
+  </g>
+  <g stroke="#c9a98a" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8">
+    <path d="M480 1020 q-20 -30 0 -60 q20 -30 0 -60"/><path d="M520 1020 q-20 -30 0 -60 q20 -30 0 -60"/>
+  </g>
+</svg>

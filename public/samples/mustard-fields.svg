@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000">
+  <!-- Placeholder artwork (original): oil landscape of mustard fields in Punjab -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9cc4d8"/>
+      <stop offset=".7" stop-color="#e9dcc0"/>
+      <stop offset="1" stop-color="#f3d9a0"/>
+    </linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8c23a"/>
+      <stop offset="1" stop-color="#c99a12"/>
+    </linearGradient>
+  </defs>
+  <rect id="backdrop" width="1500" height="1000" fill="url(#sky)"/>
+  <circle cx="1180" cy="210" r="70" fill="#fbf1d4" opacity=".85"/>
+  <path d="M0 470 Q120 440 240 462 T480 455 T760 448 T1040 458 T1320 446 T1500 452 V520 H0Z" fill="#7d8f6a" opacity=".8"/>
+  <path d="M0 500 Q200 480 420 496 T880 490 T1500 494 V540 H0Z" fill="#5e7450"/>
+  <rect y="520" width="1500" height="480" fill="url(#field)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M750 520 L-200 1000" stroke="#a8800f" stroke-width="10" opacity=".5"/>
+    <path d="M750 520 L250 1000" stroke="#a8800f" stroke-width="10" opacity=".45"/>
+    <path d="M750 520 L750 1000" stroke="#a8800f" stroke-width="10" opacity=".4"/>
+    <path d="M750 520 L1250 1000" stroke="#a8800f" stroke-width="10" opacity=".45"/>
+    <path d="M750 520 L1700 1000" stroke="#a8800f" stroke-width="10" opacity=".5"/>
+  </g>
+  <g fill="#f6d84a">
+    <circle cx="120" cy="880" r="22"/><circle cx="200" cy="930" r="26"/><circle cx="330" cy="860" r="18"/>
+    <circle cx="560" cy="920" r="24"/><circle cx="900" cy="950" r="28"/><circle cx="1080" cy="880" r="20"/>
+    <circle cx="1290" cy="930" r="26"/><circle cx="1420" cy="860" r="18"/><circle cx="460" cy="700" r="12"/>
+    <circle cx="1010" cy="690" r="12"/><circle cx="640" cy="760" r="14"/><circle cx="1180" cy="760" r="15"/>
+  </g>
+  <g transform="translate(230 340)">
+    <rect x="-8" y="60" width="16" height="140" fill="#5a3f2a"/>
+    <ellipse cx="0" cy="40" rx="90" ry="70" fill="#4e6b3f"/>
+    <ellipse cx="-40" cy="70" rx="60" ry="45" fill="#3f5a33"/>
+    <ellipse cx="45" cy="20" rx="55" ry="40" fill="#628052"/>
+  </g>
+  <g transform="translate(1000 452)">
+    <rect width="120" height="62" fill="#e6d2b4"/>
+    <rect x="-8" y="-8" width="136" height="12" fill="#b86b46"/>
+    <rect x="48" y="24" width="24" height="38" fill="#6d4a33"/>
+  </g>
+</svg>

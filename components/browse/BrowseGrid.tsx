@@ -51,7 +51,7 @@ export interface BrowseOptions {
   cities: string[];
 }
 
-/* ---- remembered phone layout: 1 or 2 per row ---- */
+/* ---- remembered phone layout: 1 or 2 per row (2 unless the visitor chose 1, D69) ---- */
 const COLS_KEY = "browse-cols";
 const colsListeners = new Set<() => void>();
 function useCols(): [1 | 2, (c: 1 | 2) => void] {
@@ -62,10 +62,10 @@ function useCols(): [1 | 2, (c: 1 | 2) => void] {
     },
     () =>
       typeof localStorage !== "undefined" &&
-      localStorage.getItem(COLS_KEY) === "2"
-        ? 2
-        : 1,
-    () => 1,
+      localStorage.getItem(COLS_KEY) === "1"
+        ? 1
+        : 2,
+    () => 2,
   );
   const set = (c: 1 | 2) => {
     localStorage.setItem(COLS_KEY, String(c));

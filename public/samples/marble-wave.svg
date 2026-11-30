@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000">
+  <!-- Placeholder artwork (original): studio photo of a flowing white marble wave form -->
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".35" r=".85">
+      <stop offset="0" stop-color="#eae6df"/>
+      <stop offset="1" stop-color="#a9a196"/>
+    </radialGradient>
+    <linearGradient id="marble" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".6" stop-color="#e8e4dd"/>
+      <stop offset="1" stop-color="#b9b2a7"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect id="backdrop" width="1200" height="1000" fill="url(#bg)"/>
+  <ellipse cx="600" cy="930" rx="460" ry="34" fill="url(#shadow)"/>
+  <path d="M160 900 C160 700 260 520 420 420 C560 330 640 200 760 140 C900 80 1040 160 1040 300 C1040 400 960 440 900 420 C840 400 850 320 900 310 C860 280 800 300 760 360 C700 460 700 600 760 720 C800 800 860 860 940 900Z" fill="url(#marble)"/>
+  <g stroke="#9c958b" stroke-width="3" fill="none" opacity=".45">
+    <path d="M300 820 C340 700 420 620 520 560"/><path d="M560 760 C560 640 600 520 680 440"/><path d="M820 200 C880 180 960 200 1000 260"/>
+  </g>
+  <path d="M220 860 C240 720 320 600 440 500" stroke="#fff" stroke-width="14" fill="none" opacity=".8" stroke-linecap="round"/>
+</svg>

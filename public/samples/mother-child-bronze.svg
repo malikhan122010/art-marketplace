@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1400" viewBox="0 0 1000 1400">
+  <!-- Placeholder artwork (original): studio photo of an abstract bronze mother and child -->
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".35" r=".8">
+      <stop offset="0" stop-color="#f1eee9"/>
+      <stop offset="1" stop-color="#bdb6ab"/>
+    </radialGradient>
+    <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9a066"/>
+      <stop offset=".45" stop-color="#8a5a2b"/>
+      <stop offset="1" stop-color="#3e2612"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect id="backdrop" width="1000" height="1400" fill="url(#bg)"/>
+  <ellipse cx="500" cy="1330" rx="260" ry="30" fill="url(#shadow)"/>
+  <rect x="330" y="1220" width="340" height="100" rx="8" fill="#2c2a28"/>
+  <path d="M420 1220 C380 1000 360 820 420 640 C450 560 470 470 450 380 C440 300 470 220 540 210 C610 200 650 270 640 340 C630 420 600 470 610 560 C640 760 640 1000 600 1220Z" fill="url(#bronze)"/>
+  <path d="M600 620 C700 600 760 680 740 770 C720 860 630 880 580 840 C520 790 530 640 600 620Z" fill="url(#bronze)"/>
+  <circle cx="700" cy="640" r="62" fill="url(#bronze)"/>
+  <path d="M470 380 C500 330 560 320 600 360" stroke="#f0c48e" stroke-width="10" fill="none" opacity=".6" stroke-linecap="round"/>
+  <path d="M440 700 C430 820 440 960 470 1120" stroke="#f0c48e" stroke-width="10" fill="none" opacity=".45" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1400" viewBox="0 0 1400 1400">
+  <!-- Placeholder artwork (original): round metal tray painted truck-art style with two parrots -->
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".4" r=".8">
+      <stop offset="0" stop-color="#f1eee9"/>
+      <stop offset="1" stop-color="#c9c2b6"/>
+    </radialGradient>
+  </defs>
+  <circle cx="700" cy="700" r="640" fill="#b9bcc0"/>
+  <circle cx="700" cy="700" r="610" fill="#d7261e"/>
+  <circle cx="700" cy="700" r="560" fill="#ffd23f"/>
+  <circle cx="700" cy="700" r="530" fill="#14234f"/>
+  <g fill="#1fb5ad">
+    <circle cx="700" cy="140" r="16"/><circle cx="1260" cy="700" r="16"/><circle cx="700" cy="1260" r="16"/><circle cx="140" cy="700" r="16"/>
+    <circle cx="1096" cy="304" r="16"/><circle cx="1096" cy="1096" r="16"/><circle cx="304" cy="1096" r="16"/><circle cx="304" cy="304" r="16"/>
+  </g>
+  <g>
+    <path d="M520 760 C440 640 470 480 600 440 C680 420 720 480 700 560 C690 620 640 680 640 760 L600 980 L560 960Z" fill="#2fbf5a"/>
+    <path d="M600 440 C640 400 700 410 720 450 L690 470Z" fill="#e5243b"/>
+    <circle cx="640" cy="480" r="16" fill="#fff"/><circle cx="644" cy="480" r="7" fill="#0b0b0b"/>
+    <path d="M880 760 C960 640 930 480 800 440 C720 420 680 480 700 560 C710 620 760 680 760 760 L800 980 L840 960Z" fill="#ff4f8b"/>
+    <path d="M800 440 C760 400 700 410 680 450 L710 470Z" fill="#ffd23f"/>
+    <circle cx="760" cy="480" r="16" fill="#fff"/><circle cx="756" cy="480" r="7" fill="#0b0b0b"/>
+    <path d="M520 1000 C600 940 800 940 880 1000" stroke="#ffd23f" stroke-width="18" fill="none" stroke-linecap="round"/>
+  </g>
+  <g>
+    <circle cx="420" cy="560" r="60" fill="#e4572e"/><circle cx="420" cy="560" r="26" fill="#ffd23f"/>
+    <circle cx="980" cy="560" r="60" fill="#e4572e"/><circle cx="980" cy="560" r="26" fill="#ffd23f"/>
+    <circle cx="460" cy="900" r="48" fill="#ff4f8b"/><circle cx="940" cy="900" r="48" fill="#2fbf5a"/>
+  </g>
+</svg>

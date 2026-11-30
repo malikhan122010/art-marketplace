@@ -54,7 +54,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add("js")` }} />
         {MOTION_TOOLS && <script dangerouslySetInnerHTML={{ __html: FORCE_MOTION_SCRIPT }} />}
       </head>
-      <body className="min-h-dvh bg-paper text-ink antialiased">
+      {/* browser extensions (e.g. Grammarly) add their own attributes to <body> before React loads */}
+      <body className="min-h-dvh bg-paper text-ink antialiased" suppressHydrationWarning>
         <TransitionProvider>{children}</TransitionProvider>
         {/* paint that follows the mouse, on every page (computers only, never on artwork) */}
         <SitePaint />

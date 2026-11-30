@@ -9,7 +9,8 @@ import { prefersReducedMotion } from "@/lib/motion";
   colours, all over the website.
 
   Artwork stays clean: every frame, the paint is wiped away from wherever an
-  artwork (its picture and mat) is on screen, so paint never sits on a piece.
+  artwork is on screen (its mat or card, or else the exact shape of the art),
+  so paint never sits on a piece and never leaves an empty box around one.
   The canvas is see-through to clicks, blends gently ("multiply", like
   watercolour on paper) and the paint dries away in about two seconds.
 
@@ -28,16 +29,49 @@ interface Dab {
   color: string;
 }
 
-/* the frame around a picture: its mat if it has one, otherwise the picture itself */
-function artRects(): DOMRect[] {
-  const out: DOMRect[] = [];
+/*
+  Wipe the paint off every artwork on screen.
+  - A picture on a mat (or inside a [data-paint-frame] card): the whole frame.
+  - A picture without one: only the art itself, in its exact shape. The art is
+    "stamped" out of the paint, so a cut-out vase clears just the vase and a
+    letterboxed sketch clears just the paper, never an empty box around them.
+*/
+function clearArt(ctx: CanvasRenderingContext2D) {
   const h = window.innerHeight;
   const w = window.innerWidth;
-  document.querySelectorAll("main img, [role=dialog] img").forEach((img) => {
-    const box = (img.closest("[class*='bg-mat-']") ?? img).getBoundingClientRect();
-    if (box.width > 0 && box.bottom > 0 && box.top < h && box.right > 0 && box.left < w) out.push(box);
+  const onScreen = (b: DOMRect) => b.width > 0 && b.bottom > 0 && b.top < h && b.right > 0 && b.left < w;
+  ctx.globalCompositeOperation = "destination-out";
+  document.querySelectorAll<HTMLImageElement>("main img, [role=dialog] img").forEach((img) => {
+    const frame = img.closest("[class*='bg-mat-'], [data-paint-frame]");
+    if (frame) {
+      const b = frame.getBoundingClientRect();
+      if (onScreen(b)) ctx.clearRect(b.left - 2, b.top - 2, b.width + 4, b.height + 4);
+      return;
+    }
+    const b = img.getBoundingClientRect();
+    if (!onScreen(b)) return;
+    const nw = img.naturalWidth;
+    const nh = img.naturalHeight;
+    if (!img.complete || !nw || !nh) {
+      ctx.clearRect(b.left - 2, b.top - 2, b.width + 4, b.height + 4);
+      return;
+    }
+    // where object-contain actually draws the picture inside its box
+    let { left: x, top: y, width: dw, height: dh } = b;
+    if (img.classList.contains("object-contain")) {
+      const s = Math.min(b.width / nw, b.height / nh);
+      dw = nw * s;
+      dh = nh * s;
+      x = b.left + (b.width - dw) / 2;
+      y = b.top + (b.height - dh) / 2;
+    }
+    try {
+      ctx.drawImage(img, x - 1, y - 1, dw + 2, dh + 2);
+    } catch {
+      ctx.clearRect(x - 2, y - 2, dw + 4, dh + 4);
+    }
   });
-  return out;
+  ctx.globalCompositeOperation = "source-over";
 }
 
 export function SitePaint() {
@@ -83,7 +117,7 @@ export function SitePaint() {
         ctx.fill();
       }
       // keep every artwork clean
-      for (const r of artRects()) ctx.clearRect(r.left - 2, r.top - 2, r.width + 4, r.height + 4);
+      clearArt(ctx);
 
       idleFrames = queue.length ? 0 : idleFrames + 1;
       queue = [];

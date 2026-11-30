@@ -1,0 +1,740 @@
+"use client";
+
+import Image from "next/image";
+import { ChevronLeft, ChevronRight, Eye, Sofa as SofaIcon, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { TransitionLink } from "@/components/motion/TransitionLink";
+import { cn } from "@/lib/cn";
+import { categoryNav } from "@/lib/navigation";
+import { formatPKR } from "@/lib/money";
+import { prefersReducedMotion } from "@/lib/motion";
+import { formatInches, type RealSize } from "@/lib/wall";
+
+/*
+  SEE IT ON YOUR WALL (D71: this room IS the Explore page and every category
+  page; /wall-lab sends visitors to /explore)
+
+  A soft, sunlit room. The chosen artwork hangs in the middle of a painted
+  wall, drawn to its REAL size against a 7 ft sofa (sculpture stands on a
+  4 ft console), with its name and price beneath it. The other pieces in the
+  category float either side as frosted-glass cards with their prices: tap
+  one to hang it. Glass tabs on top pick the category; a glass bar at the
+  bottom shows the piece, its size and the wall colours. On phones the cards
+  become a strip above the bar. Artwork is never cropped.
+*/
+
+export interface WallPiece {
+  slug: string;
+  title: string;
+  artist: string;
+  city: string;
+  price: number;
+  category: string;
+  size: RealSize;
+  /** false when the size couldn't be read and a typical size is shown */
+  sizeKnown: boolean;
+  mat: "ivory" | "stone" | "charcoal";
+  palette: string[];
+  image: { src: string; width: number; height: number; alt: string };
+}
+
+const PAINTS: [string, string][] = [
+  ["Gallery white", "#f2eee7"],
+  ["Warm chalk", "#e6dccb"],
+  ["Sage", "#b4bfa8"],
+  ["Dusty blue", "#a7b6c4"],
+  ["Blush", "#e3c6bb"],
+  ["Terracotta", "#b5654a"],
+  ["Ochre", "#c79a45"],
+  ["Deep teal", "#1f4f4e"],
+  ["Navy", "#25304a"],
+  ["Charcoal", "#34312e"],
+];
+
+
+/** the big soft word behind the artwork */
+const WORDS: Record<string, string> = {
+  all: "ART",
+  paintings: "PAINTINGS",
+  sketches: "SKETCHES",
+  manga: "MANGA",
+  "truck-art": "TRUCK ART",
+  sculpture: "SCULPTURE",
+  crafts: "CRAFTS",
+};
+
+const TABS = [
+  { label: "All", slug: "all" },
+  ...categoryNav.map((c) => ({ label: c.label, slug: c.href.split("/").pop() ?? c.href })),
+];
+
+/* furniture and room, in inches */
+const SOFA = { w: 84, h: 32 }; // a 7 ft sofa
+const CONSOLE = { w: 48, h: 30 };
+const FLOOR_IN = 12; // floor showing below the wall
+const FRONT_IN = 3; // furniture stands a little in front of the wall
+const EYE_IN = 57; // gallery hanging height: centre of the piece
+const LABEL_PX = 64; // room kept for the label under a hanging piece
+const TOP_PX = 64; // room kept for the glass tabs
+
+/** sketches sit on solid white cards: their paper shouldn't look see-through */
+const SOLID = "bg-white ring-1 ring-ink/10 shadow-[0_12px_32px_-14px_rgb(30_20_10/0.45)]";
+const GLASS =
+  "bg-white/55 ring-1 ring-white/70 backdrop-blur-xl shadow-[0_12px_32px_-14px_rgb(30_20_10/0.45)]";
+
+function hexToRgb(hex: string): [number, number, number] {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? h.replace(/./g, "$&$&") : h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function luminance(hex: string) {
+  const [r, g, b] = hexToRgb(hex).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+/** a soft, liveable wall paint from an artwork colour (mixed towards warm white) */
+function paintFrom(hex: string): string {
+  const [r, g, b] = hexToRgb(hex);
+  const mix = (v: number, w: number) => Math.round(v * 0.38 + w * 0.62);
+  return `#${[mix(r, 242), mix(g, 236), mix(b, 226)].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+interface Box {
+  left: number;
+  bottom: number;
+  width: number;
+  height: number;
+}
+interface Placement {
+  ppi: number;
+  zoomed: boolean;
+  floorPx: number;
+  art: Box;
+  furniture: Box;
+}
+
+/** where everything goes, in px; `base` is room kept at the bottom for the glass bar */
+function place(piece: WallPiece, w: number, h: number, base: number, phone: boolean): Placement {
+  const view = w >= 1024 ? 150 : w >= 640 ? 120 : 100; // inches of wall across the screen
+  const avail = Math.max(200, h - base - TOP_PX);
+  const r = piece.image.width / piece.image.height;
+  const artW = Math.min(piece.size.w, piece.size.h * r); // fits the real size, never cropped
+  const artH = artW / r;
+  const furn = piece.size.standing ? CONSOLE : SOFA;
+  const top = furn.h - FRONT_IN;
+
+  let ppi = w / view;
+  let bottomIn = 0;
+  for (let pass = 0; pass < 3; pass++) {
+    bottomIn = piece.size.standing ? top : Math.max(top + Math.max(6, (LABEL_PX + 14) / ppi), EYE_IN - artH / 2);
+    const fitH = avail / (FLOOR_IN + bottomIn + artH + 4);
+    const fitW = (w * (phone ? 0.86 : 0.5)) / artW;
+    const best = Math.min(w / view, fitH, fitW);
+    if (Math.abs(best - ppi) < 0.001) break;
+    ppi = best;
+  }
+  const zoomed = ppi < w / view - 0.01 && (artH > 36 || artW > 60);
+  const floorPx = base + FLOOR_IN * ppi;
+  return {
+    ppi,
+    zoomed,
+    floorPx,
+    art: { left: w / 2 - (artW * ppi) / 2, bottom: floorPx + bottomIn * ppi, width: artW * ppi, height: artH * ppi },
+    furniture: {
+      left: w / 2 - (furn.w * ppi) / 2,
+      bottom: floorPx - FRONT_IN * ppi,
+      width: furn.w * ppi,
+      height: furn.h * ppi,
+    },
+  };
+}
+
+function Sofa() {
+  return (
+    <svg viewBox="0 0 840 320" className="size-full" aria-hidden preserveAspectRatio="none">
+      <rect x="22" y="300" width="14" height="20" rx="3" fill="#8a6542" />
+      <rect x="804" y="300" width="14" height="20" rx="3" fill="#8a6542" />
+      <rect x="50" y="18" width="740" height="180" rx="44" fill="#e7e0d4" />
+      <rect x="50" y="18" width="740" height="60" rx="30" fill="#f1ebe1" opacity=".8" />
+      <rect x="0" y="96" width="118" height="196" rx="48" fill="#ddd5c7" />
+      <rect x="722" y="96" width="118" height="196" rx="48" fill="#ddd5c7" />
+      <rect x="96" y="160" width="324" height="104" rx="26" fill="#ece5da" />
+      <rect x="420" y="160" width="324" height="104" rx="26" fill="#e9e2d6" />
+      <rect x="20" y="250" width="800" height="52" rx="16" fill="#d2c8b8" />
+    </svg>
+  );
+}
+
+function Console() {
+  return (
+    <svg viewBox="0 0 480 300" className="size-full" aria-hidden preserveAspectRatio="none">
+      <rect x="24" y="16" width="14" height="284" fill="#8f6a45" />
+      <rect x="442" y="16" width="14" height="284" fill="#8f6a45" />
+      <rect x="24" y="196" width="432" height="10" fill="#9c764e" />
+      <rect x="0" y="0" width="480" height="22" rx="3" fill="#b88a5a" />
+      <rect x="0" y="0" width="480" height="6" rx="3" fill="#c99d6e" />
+    </svg>
+  );
+}
+
+/** a leafy plant in a stone pot (soft, slightly out of focus) */
+function Plant({ tall }: { tall?: boolean }) {
+  const leaves: [number, number, string][] = tall
+    ? [[-34, 250, "#6f8a5b"], [-14, 300, "#5d7a4c"], [6, 330, "#728f5e"], [24, 280, "#5a7549"], [42, 230, "#7f9a69"], [-50, 190, "#86a070"], [58, 170, "#668253"]]
+    : [[-60, 170, "#86a070"], [-36, 220, "#6f8a5b"], [-12, 250, "#5d7a4c"], [12, 240, "#728f5e"], [36, 210, "#5a7549"], [60, 160, "#7f9a69"]];
+  return (
+    <svg viewBox="0 0 200 420" className="size-full" aria-hidden>
+      {leaves.map(([a, len, c], i) => (
+        <ellipse key={i} cx="100" cy={330 - len / 2} rx={len * 0.13} ry={len / 2} fill={c} transform={`rotate(${a} 100 330)`} />
+      ))}
+      <path d="M58 326 h84 l-11 92 h-62z" fill="#e3dbcf" />
+      <rect x="52" y="318" width="96" height="14" rx="4" fill="#ece5da" />
+    </svg>
+  );
+}
+
+/** the page each tab belongs to: Explore for "All", otherwise the category page */
+const tabHref = (slug: string) => (slug === "all" ? "/explore" : `/category/${slug}`);
+
+export function WallView({
+  pieces: allPieces,
+  initialCat = "all",
+  heading = "See it on your wall",
+}: {
+  pieces: WallPiece[];
+  /** which tab is open first ("all" or a category slug) */
+  initialCat?: string;
+  /** the page's main heading (read by screen readers and search engines) */
+  heading?: string;
+}) {
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const artRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  const [index, setIndex] = useState(0);
+  const [cat, setCat] = useState<string>(initialCat);
+  const [paint, setPaint] = useState<{ name: string; hex: string }>({ name: PAINTS[0][0], hex: PAINTS[0][1] });
+  const [furniture, setFurniture] = useState(true);
+
+  const pieces = cat === "all" ? allPieces : allPieces.filter((a) => a.category === cat);
+  const piece = pieces[Math.min(index, pieces.length - 1)];
+  const fromArt = piece?.palette[0] ? paintFrom(piece.palette[0]) : null;
+  const dark = luminance(paint.hex) < 0.22;
+
+  useLayoutEffect(() => {
+    const el = sceneRef.current;
+    if (!el) return;
+    const update = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const go = useCallback(
+    (d: number) => setIndex((i) => (i + d + pieces.length) % pieces.length),
+    [pieces.length],
+  );
+
+  /* a new piece is hung: it settles onto the wall */
+  useEffect(() => {
+    const el = artRef.current;
+    if (el && !prefersReducedMotion()) {
+      el.animate(
+        [
+          { opacity: 0, transform: "translateY(-14px) scale(.98)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 560, easing: "cubic-bezier(.2,.8,.2,1)" },
+      );
+    }
+    const strip = stripRef.current;
+    const thumb = strip?.querySelector<HTMLElement>(`[data-i="${index}"]`);
+    if (strip && thumb) {
+      strip.scrollTo({
+        left: thumb.offsetLeft - strip.clientWidth / 2 + thumb.clientWidth / 2,
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
+    }
+  }, [index, cat]);
+
+  /* on a phone the tab row scrolls: keep the chosen category in view */
+  useEffect(() => {
+    const row = tabsRef.current;
+    const tab = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && tab && row.scrollWidth > row.clientWidth) {
+      row.scrollTo({ left: tab.offsetLeft - row.clientWidth / 2 + tab.clientWidth / 2, behavior: "auto" });
+    }
+  }, [cat]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [go]);
+
+  /* swipe the room to change piece */
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const onPointerDown = (e: React.PointerEvent) => {
+    swipe.current = { x: e.clientX, y: e.clientY };
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    const s = swipe.current;
+    swipe.current = null;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - s.y)) go(dx < 0 ? 1 : -1);
+  };
+
+  if (!piece) return null;
+
+  const phone = (box?.w ?? 1024) < 768;
+  const base = phone ? 236 : 92;
+  const p = box ? place(piece, box.w, box.h, base, phone) : null;
+  const ink = dark ? "text-paper" : "text-ink";
+  const soft = dark ? "text-paper/75" : "text-ink/70";
+  const word = WORDS[cat] ?? "ART";
+
+  /* the floating glass cards either side (computers and tablets) */
+  const cards: { a: WallPiece; i: number; side: 1 | -1; k: number }[] = [];
+  if (!phone && pieces.length > 1) {
+    const m = pieces.length - 1;
+    const right = Math.min(3, Math.ceil(m / 2));
+    const left = Math.min(3, Math.floor(m / 2));
+    for (let k = 1; k <= right; k++) {
+      const i = (index + k) % pieces.length;
+      cards.push({ a: pieces[i], i, side: 1, k });
+    }
+    for (let k = 1; k <= left; k++) {
+      const i = (index - k + pieces.length * 4) % pieces.length;
+      cards.push({ a: pieces[i], i, side: -1, k });
+    }
+  }
+  const CARD_W = [0, 158, 136, 118];
+  const cardBox = (side: 1 | -1, k: number) => {
+    if (!p || !box) return { left: 0, top: 0, width: 0, height: 0 };
+    const gap = Math.max(p.art.width / 2 + 44, 150);
+    let off = gap;
+    for (let j = 1; j < k; j++) off += CARD_W[j] + 16;
+    const width = CARD_W[k];
+    const height = width * 1.34;
+    const artMid = box.h - (p.art.bottom + p.art.height / 2);
+    const mid = Math.min(Math.max(artMid, box.h * 0.36), box.h * 0.52);
+    const left = side === 1 ? box.w / 2 + off : box.w / 2 - off - width;
+    return { left, top: mid - height / 2 + (k - 1) * 10, width, height };
+  };
+
+  return (
+    <section className="h-[calc(100svh-4.5rem)] min-h-[640px] bg-paper sm:p-4">
+      <h1 className="sr-only">{cat === initialCat ? heading : (TABS.find((t) => t.slug === cat)?.label ?? heading)}</h1>
+      <div
+        ref={sceneRef}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        className="relative size-full touch-pan-y overflow-hidden select-none sm:rounded-[1.75rem]"
+      >
+        {/* ---------- the room ---------- */}
+        <div
+          className="texture-grain absolute inset-x-0 top-0 transition-colors duration-700"
+          style={{ bottom: p?.floorPx ?? 0, backgroundColor: paint.hex }}
+        >
+          {/* window light */}
+          <div
+            aria-hidden
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(112deg, transparent 8%, rgb(255 255 255 / .22) 14%, transparent 22%, transparent 26%, rgb(255 255 255 / .16) 31%, transparent 38%), radial-gradient(60% 70% at 50% 18%, rgb(255 255 255 / .28), transparent 70%), linear-gradient(to bottom, transparent 55%, rgb(0 0 0 / .10))",
+            }}
+          />
+          {/* the big soft word */}
+          {box && p && (
+            <p
+              aria-hidden
+              className="font-display absolute inset-x-0 text-center leading-none font-bold tracking-tight whitespace-nowrap transition-colors duration-700"
+              style={{
+                fontSize: Math.min((box.w * 1.45) / word.length, box.h * 0.34),
+                top: Math.max(TOP_PX, box.h - p.art.bottom - p.art.height * 0.75 - Math.min((box.w * 1.45) / word.length, box.h * 0.34) * 0.6),
+                color: dark
+                  ? `color-mix(in oklab, ${paint.hex} 82%, white)`
+                  : `color-mix(in oklab, ${paint.hex} 84%, #2a2118)`,
+              }}
+            >
+              {word}
+            </p>
+          )}
+          {p && (
+            <div
+              aria-hidden
+              className="absolute inset-x-0 bottom-0 border-t border-black/5"
+              style={{ height: 4 * p.ppi, background: `color-mix(in oklab, ${paint.hex} 50%, #fbf8f3)` }}
+            />
+          )}
+        </div>
+
+        {/* floor */}
+        {p && (
+          <div
+            aria-hidden
+            className="absolute inset-x-0 bottom-0"
+            style={{
+              height: p.floorPx,
+              background:
+                "linear-gradient(to bottom, rgb(0 0 0 / .14), transparent 18%), repeating-linear-gradient(90deg, rgb(0 0 0 / .045) 0 1px, transparent 1px 150px), linear-gradient(to bottom, #c9a983, #b48f66)",
+            }}
+          />
+        )}
+
+        {p && box && (
+          <>
+            {/* plants and furniture, for a real room and real scale */}
+            {furniture && (
+              <>
+                <div
+                  aria-hidden
+                  className="absolute z-[5] blur-[1.5px]"
+                  style={{
+                    left: p.furniture.left - 34 * p.ppi,
+                    bottom: p.floorPx - 2 * p.ppi,
+                    width: 26 * p.ppi,
+                    height: 56 * p.ppi,
+                  }}
+                >
+                  <Plant tall />
+                </div>
+                <div
+                  aria-hidden
+                  className="absolute z-[5] blur-[1px]"
+                  style={{
+                    left: p.furniture.left + p.furniture.width + 6 * p.ppi,
+                    bottom: p.floorPx - 2 * p.ppi,
+                    width: 22 * p.ppi,
+                    height: 44 * p.ppi,
+                  }}
+                >
+                  <Plant />
+                </div>
+                <div
+                  aria-hidden
+                  className="absolute rounded-[50%] blur-md"
+                  style={{
+                    left: p.furniture.left - 4 * p.ppi,
+                    width: p.furniture.width + 8 * p.ppi,
+                    bottom: p.furniture.bottom - 2 * p.ppi,
+                    height: 5 * p.ppi,
+                    background: "rgb(40 28 16 / .25)",
+                  }}
+                />
+                <div
+                  aria-hidden
+                  className="absolute z-[6] transition-[left,width,height,bottom] duration-500 motion-reduce:transition-none"
+                  style={{
+                    left: p.furniture.left,
+                    bottom: p.furniture.bottom,
+                    width: p.furniture.width,
+                    height: p.furniture.height,
+                  }}
+                >
+                  {piece.size.standing ? <Console /> : <Sofa />}
+                </div>
+              </>
+            )}
+            {!furniture && piece.size.standing && (
+              <div
+                aria-hidden
+                className="absolute h-1 rounded-full bg-black/15 blur-[2px]"
+                style={{ left: p.art.left - 6, width: p.art.width + 12, bottom: p.art.bottom - 2 }}
+              />
+            )}
+
+            {/* the floating glass cards */}
+            {cards.map(({ a, i, side, k }) => {
+              const c = cardBox(side, k);
+              return (
+                <button
+                  key={a.slug}
+                  type="button"
+                  onClick={() => setIndex(i)}
+                  aria-label={`Hang ${a.title}, ${formatPKR(a.price)}`}
+                  data-paint-frame
+                  className={cn(
+                    "group absolute z-10 flex flex-col rounded-2xl p-2 text-left transition-all duration-500 hover:-translate-y-1 hover:bg-white/70 motion-reduce:transition-none",
+                    a.category === "sketches" ? SOLID : GLASS,
+                  )}
+                  style={{ ...c, opacity: k === 3 ? 0.7 : 1 }}
+                >
+                  <span className={"relative block min-h-0 flex-1"}>
+                    <Image
+                      src={a.image.src}
+                      alt=""
+                      width={a.image.width}
+                      height={a.image.height}
+                      sizes="160px"
+                      draggable={false}
+                      className="absolute inset-1.5 h-[calc(100%-0.75rem)] w-[calc(100%-0.75rem)] object-contain"
+                    />
+                  </span>
+                  <span className="mt-1.5 truncate text-[0.6875rem] font-semibold text-ink/75">{a.title}</span>
+                  <span className="text-[0.875rem] font-bold text-ink tabular-nums">{formatPKR(a.price)}</span>
+                  <span
+                    className={cn(
+                      "absolute -top-4 -right-4 grid size-14 place-items-center rounded-full bg-white text-[0.5625rem] font-bold tracking-wider text-ink uppercase shadow-lg transition-all duration-300",
+                      side === 1 && k === 1 ? "scale-100 opacity-100" : "scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100",
+                    )}
+                  >
+                    Hang it
+                  </span>
+                </button>
+              );
+            })}
+
+            {/* the artwork, to scale */}
+            <div
+              ref={artRef}
+              key={piece.slug}
+              className="absolute z-20"
+              style={{ left: p.art.left, bottom: p.art.bottom, width: p.art.width, height: p.art.height }}
+            >
+              {piece.size.standing ? (
+                <Image
+                  src={piece.image.src}
+                  alt={piece.image.alt}
+                  width={piece.image.width}
+                  height={piece.image.height}
+                  sizes="(min-width: 1024px) 30vw, 60vw"
+                  draggable={false}
+                  className="size-full object-contain drop-shadow-[0_10px_12px_rgb(30_20_10/0.35)]"
+                />
+              ) : (
+                /* no mat or frame: the piece sits straight on the wall (D70);
+                   the shadow follows its own shape, so cut-outs look right too */
+                <Image
+                  src={piece.image.src}
+                  alt={piece.image.alt}
+                  width={piece.image.width}
+                  height={piece.image.height}
+                  sizes="(min-width: 1024px) 45vw, 80vw"
+                  draggable={false}
+                  className="block size-full object-contain"
+                  style={{
+                    filter: `${piece.category === "sketches" ? "brightness(1.05) contrast(1.06) " : ""}drop-shadow(0 ${Math.round(1.2 * p.ppi)}px ${Math.round(1.6 * p.ppi)}px rgb(20 14 8 / .38)) drop-shadow(0 1px 2px rgb(20 14 8 / .2))`,
+                  }}
+                />
+              )}
+            </div>
+
+            {/* name and price beneath the piece */}
+            <div
+              key={`l-${piece.slug}`}
+              className={cn("absolute z-20 w-max max-w-[16rem] -translate-x-1/2 text-center", ink)}
+              style={
+                piece.size.standing
+                  ? { left: box.w / 2, top: box.h - p.art.bottom - p.art.height - 52 }
+                  : { left: box.w / 2, top: box.h - p.art.bottom + Math.max(10, 1.6 * p.ppi) }
+              }
+            >
+              <p className="font-display text-[1rem] leading-tight font-semibold">{piece.title}</p>
+              <p className={cn("text-[0.8125rem] font-bold tabular-nums", soft)}>{formatPKR(piece.price)}</p>
+            </div>
+          </>
+        )}
+
+        {/* ---------- glass tabs: the six worlds ---------- */}
+        <nav aria-label="Categories" className="absolute inset-x-0 top-3 z-30 flex justify-center px-3 sm:top-4">
+          <div ref={tabsRef} className={cn("relative flex max-w-full gap-0.5 overflow-x-auto rounded-full p-1 [scrollbar-width:none]", GLASS)}>
+            {TABS.map((c) => {
+              const count = c.slug === "all" ? allPieces.length : allPieces.filter((a) => a.category === c.slug).length;
+              const on = cat === c.slug;
+              return (
+                <button
+                  key={c.slug}
+                  type="button"
+                  disabled={count === 0}
+                  aria-pressed={on}
+                  onClick={() => {
+                    setCat(c.slug);
+                    setIndex(0);
+                    // keep the address in step, so a refresh or a shared link opens this tab
+                    window.history.replaceState(null, "", tabHref(c.slug));
+                  }}
+                  className={cn(
+                    "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition",
+                    on ? "bg-white text-ink shadow-sm" : "text-ink/70 hover:text-ink",
+                    count === 0 && "cursor-not-allowed opacity-40",
+                  )}
+                >
+                  {c.label}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+        {p?.zoomed && (
+          <p className={cn("absolute inset-x-0 top-16 z-30 text-center text-[0.6875rem] font-semibold sm:top-[4.5rem]", soft)}>
+            Zoomed out so this large piece fits
+          </p>
+        )}
+
+        {/* ---------- left rail ---------- */}
+        <div className={cn("absolute top-1/2 left-3 z-30 flex -translate-y-1/2 flex-col gap-1 rounded-full p-1 sm:left-4", GLASS)}>
+          <button
+            type="button"
+            onClick={() => setFurniture((f) => !f)}
+            aria-pressed={furniture}
+            aria-label="Show sofa and plants"
+            title="Show sofa and plants"
+            className={cn("grid size-9 place-items-center rounded-full transition", furniture ? "bg-ink text-paper" : "text-ink/70 hover:bg-white")}
+          >
+            <SofaIcon size={16} aria-hidden />
+          </button>
+          {fromArt && (
+            <button
+              type="button"
+              onClick={() => setPaint({ name: "From the artwork", hex: fromArt })}
+              aria-label="Paint the wall a colour from this artwork"
+              title="Wall colour from the artwork"
+              className={cn("grid size-9 place-items-center rounded-full transition", paint.hex === fromArt ? "bg-ink text-paper" : "text-ink/70 hover:bg-white")}
+            >
+              <Sparkles size={16} aria-hidden />
+            </button>
+          )}
+          <TransitionLink
+            href={`/artwork/${piece.slug}`}
+            aria-label="Open this piece"
+            title="Open this piece"
+            className="grid size-9 place-items-center rounded-full text-ink/70 transition hover:bg-white"
+          >
+            <Eye size={16} aria-hidden />
+          </TransitionLink>
+        </div>
+
+        {/* previous / next */}
+        {!phone && (
+          <>
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label="Previous piece"
+              className={cn("absolute top-1/2 left-20 z-30 grid size-9 -translate-y-1/2 place-items-center rounded-full text-ink transition hover:bg-white", GLASS)}
+            >
+              <ChevronLeft size={16} aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label="Next piece"
+              className={cn("absolute top-1/2 right-5 z-30 grid size-9 -translate-y-1/2 place-items-center rounded-full text-ink transition hover:bg-white", GLASS)}
+            >
+              <ChevronRight size={16} aria-hidden />
+            </button>
+          </>
+        )}
+
+        {/* phone: the pieces as a glass strip */}
+        {phone && (
+          <div ref={stripRef} className="absolute inset-x-0 bottom-[8.5rem] z-30 flex gap-2 overflow-x-auto px-3 py-1 [scrollbar-width:none]">
+            {pieces.map((a, i) => (
+              <button
+                key={a.slug}
+                type="button"
+                data-i={i}
+                onClick={() => setIndex(i)}
+                aria-label={`${a.title}, ${formatPKR(a.price)}`}
+                aria-current={i === index}
+                data-paint-frame
+                className={cn(
+                  "flex w-[4.75rem] shrink-0 flex-col rounded-xl p-1.5 text-left transition",
+                  a.category === "sketches" ? SOLID : GLASS,
+                  i === index && "ring-2 ring-ink",
+                )}
+              >
+                <span className={"relative block h-12"}>
+                  <Image src={a.image.src} alt="" width={a.image.width} height={a.image.height} sizes="72px" className="absolute inset-1 h-[calc(100%-0.5rem)] w-[calc(100%-0.5rem)] object-contain" />
+                </span>
+                <span className="mt-1 text-[0.6875rem] font-bold text-ink tabular-nums">{formatPKR(a.price)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* ---------- glass bar: piece, size, wall colour ---------- */}
+        <div
+          className={cn(
+            "absolute inset-x-3 bottom-3 z-30 mx-auto flex max-w-3xl flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl px-3 py-2.5 sm:bottom-5 sm:flex-nowrap sm:px-4",
+            GLASS,
+          )}
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-3 sm:flex-none">
+            <span className={"relative block size-11 shrink-0"}>
+              <Image src={piece.image.src} alt="" width={piece.image.width} height={piece.image.height} sizes="44px" className="absolute inset-1 h-[calc(100%-0.5rem)] w-[calc(100%-0.5rem)] object-contain" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-[0.8125rem] font-semibold text-ink sm:max-w-[11rem]">{piece.title}</span>
+              <span className="block truncate text-[0.6875rem] text-ink/65">
+                {piece.artist} · <span className="font-bold text-ink tabular-nums">{formatPKR(piece.price)}</span>
+              </span>
+            </span>
+          </div>
+
+          <div className="shrink-0">
+            <p className="text-[0.625rem] font-semibold tracking-wide text-ink/60 uppercase">{piece.sizeKnown ? "Real size" : "Size"}</p>
+            <p className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-ink tabular-nums shadow-sm">
+              {piece.sizeKnown ? formatInches(piece.size) : "Not listed"}
+            </p>
+          </div>
+
+          <div className="w-full min-w-0 sm:w-auto sm:flex-1">
+            <p className="text-[0.625rem] font-semibold tracking-wide text-ink/60 uppercase">
+              Wall · <span className="normal-case">{paint.name}</span>
+            </p>
+            <div role="group" aria-label="Wall colour" className="mt-0.5 flex items-center gap-1.5 overflow-x-auto py-1 pl-0.5 [scrollbar-width:none]">
+              {PAINTS.map(([name, hex]) => (
+                <button
+                  key={hex}
+                  type="button"
+                  title={name}
+                  aria-label={name}
+                  aria-pressed={paint.hex === hex}
+                  onClick={() => setPaint({ name, hex })}
+                  className={cn(
+                    "size-5 shrink-0 rounded-full ring-1 ring-ink/15 transition-transform active:scale-90",
+                    paint.hex === hex && "ring-2 ring-ink ring-offset-2 ring-offset-white",
+                  )}
+                  style={{ backgroundColor: hex }}
+                />
+              ))}
+              <label
+                title="Any colour"
+                className="relative grid size-5 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full ring-1 ring-ink/15"
+                style={{ background: "conic-gradient(#e4572e, #e9a23b, #b4bfa8, #1e8c8a, #34437e, #ff4f8b, #e4572e)" }}
+              >
+                <span className="sr-only">Pick any wall colour</span>
+                <input
+                  type="color"
+                  value={paint.hex}
+                  onChange={(e) => setPaint({ name: "Your colour", hex: e.target.value })}
+                  className="absolute inset-0 cursor-pointer opacity-0"
+                />
+              </label>
+            </div>
+          </div>
+
+          <TransitionLink
+            href={`/artwork/${piece.slug}`}
+            className="hidden shrink-0 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-paper transition hover:bg-ink/85 sm:inline-block"
+          >
+            View piece
+          </TransitionLink>
+        </div>
+      </div>
+    </section>
+  );
+}

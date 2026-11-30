@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000">
+  <!-- Placeholder artwork (original): ink drawing of city rooftops with water tanks and antennas -->
+  <rect id="backdrop" width="1500" height="1000" fill="#f3f1ec"/>
+  <g fill="none" stroke="#222" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+    <path d="M80 900 V420 H360 V900"/><path d="M360 900 V300 H620 V900"/><path d="M620 900 V480 H860 V900"/>
+    <path d="M860 900 V260 H1120 V900"/><path d="M1120 900 V400 H1420 V900"/><path d="M40 900 H1460"/>
+    <path d="M140 420 V370 H220 V420"/><ellipse cx="180" cy="370" rx="40" ry="10"/>
+    <path d="M420 300 V240 H520 V300"/><ellipse cx="470" cy="240" rx="50" ry="12"/>
+    <path d="M940 260 V210 H1020 V260"/><ellipse cx="980" cy="210" rx="40" ry="10"/>
+    <path d="M580 300 V150 M550 180 H610 M560 210 H600"/><path d="M1080 260 V120 M1050 150 H1110 M1060 180 H1100"/>
+    <path d="M1300 400 V300 M1270 330 H1330"/>
+    <path d="M1180 400 C1230 380 1260 380 1300 400" stroke-width="3"/>
+    <path d="M360 330 Q300 320 250 360 M620 420 Q700 400 760 440" stroke-width="2"/>
+  </g>
+  <g stroke="#222" stroke-width="3" fill="none">
+    <path d="M120 480 h50 v60 h-50z M230 480 h50 v60 h-50z M120 600 h50 v60 h-50z M230 600 h50 v60 h-50z M120 720 h50 v60 h-50z"/>
+    <path d="M400 360 h60 v70 h-60z M520 360 h60 v70 h-60z M400 500 h60 v70 h-60z M520 500 h60 v70 h-60z M400 640 h60 v70 h-60z M520 640 h60 v70 h-60z"/>
+    <path d="M660 540 h70 v50 h-70z M760 540 h70 v50 h-70z M660 650 h70 v50 h-70z M760 650 h70 v50 h-70z"/>
+    <path d="M900 320 h60 v60 h-60z M1010 320 h60 v60 h-60z M900 440 h60 v60 h-60z M1010 440 h60 v60 h-60z M900 560 h60 v60 h-60z M1010 560 h60 v60 h-60z M900 680 h60 v60 h-60z"/>
+    <path d="M1170 460 h70 v60 h-70z M1290 460 h70 v60 h-70z M1170 580 h70 v60 h-70z M1290 580 h70 v60 h-70z"/>
+  </g>
+  <g stroke="#222" stroke-width="1.6" opacity=".55">
+    <path d="M360 320 L620 600 M360 380 L620 660 M360 440 L620 720 M360 500 L620 780 M360 560 L620 840"/>
+    <path d="M1120 420 L1420 660 M1120 480 L1420 720 M1120 540 L1420 780 M1120 600 L1420 840"/>
+  </g>
+  <path d="M120 180 q20 -14 40 0 M180 150 q20 -14 40 0 M1240 160 q18 -12 36 0" stroke="#222" stroke-width="3" fill="none"/>
+</svg>

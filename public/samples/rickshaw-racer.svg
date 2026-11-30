@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600">
+  <!-- Placeholder artwork (original): bold ink-and-marker illustration of a racing rickshaw -->
+  <rect id="backdrop" width="1200" height="1600" fill="#ffe14d"/>
+  <g stroke="#111" stroke-width="10" stroke-linecap="round" opacity=".9">
+    <path d="M40 500 H320 M60 640 H260 M30 780 H300 M80 920 H240 M40 1060 H330 M100 1200 H250"/>
+  </g>
+  <g transform="rotate(-6 650 900)" stroke="#111" stroke-width="10" stroke-linejoin="round">
+    <path d="M380 1040 V720 C380 600 470 540 600 540 H820 C900 540 960 600 960 700 V1040Z" fill="#1fa35b"/>
+    <path d="M380 760 H960" fill="none"/>
+    <rect x="430" y="600" width="200" height="140" rx="20" fill="#bdeaff"/>
+    <path d="M700 600 H900 V1000 H700Z" fill="#fdfdfb"/>
+    <path d="M300 1040 H1040 V1100 H300Z" fill="#e5243b"/>
+    <circle cx="420" cy="1150" r="90" fill="#fdfdfb"/><circle cx="420" cy="1150" r="30" fill="#111"/>
+    <circle cx="920" cy="1150" r="90" fill="#fdfdfb"/><circle cx="920" cy="1150" r="30" fill="#111"/>
+    <circle cx="780" cy="760" r="44" fill="#f2c2a0"/>
+    <path d="M736 740 Q780 690 824 740" fill="#111"/>
+  </g>
+  <g fill="#e5243b" stroke="#111" stroke-width="6">
+    <path d="M820 300 l30 70 l76 6 l-58 48 l18 74 l-66 -40 l-66 40 l18 -74 l-58 -48 l76 -6z"/>
+  </g>
+  <text x="120" y="320" font-family="Impact, Arial Black, sans-serif" font-size="150" fill="#111">ZOOM</text>
+  <g fill="#111"><circle cx="230" cy="1380" r="20"/><circle cx="160" cy="1320" r="14"/><circle cx="110" cy="1400" r="10"/></g>
+</svg>

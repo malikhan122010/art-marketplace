@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+  <!-- Placeholder artwork (original): acrylic painting of a night kite festival over old rooftops -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f1640"/>
+      <stop offset=".75" stop-color="#2e2a6e"/>
+      <stop offset="1" stop-color="#6b3a74"/>
+    </linearGradient>
+  </defs>
+  <rect id="backdrop" width="1200" height="1200" fill="url(#sky)"/>
+  <g fill="#fdf3c8">
+    <circle cx="120" cy="140" r="3"/><circle cx="300" cy="80" r="2"/><circle cx="520" cy="170" r="3"/>
+    <circle cx="760" cy="90" r="2"/><circle cx="1000" cy="150" r="3"/><circle cx="1100" cy="320" r="2"/>
+    <circle cx="80" cy="420" r="2"/><circle cx="420" cy="360" r="2"/>
+  </g>
+  <circle cx="930" cy="230" r="80" fill="#fff4cf" opacity=".9"/>
+  <g stroke="#f3e6c0" stroke-width="2" opacity=".55" fill="none">
+    <path d="M300 330 Q420 700 560 960"/>
+    <path d="M640 220 Q620 600 600 960"/>
+    <path d="M860 470 Q760 760 640 960"/>
+    <path d="M180 600 Q360 800 520 960"/>
+  </g>
+  <g>
+    <path d="M300 240 L370 330 L300 420 L230 330Z" fill="#e4572e"/><path d="M300 240 L300 420" stroke="#fbd8b0" stroke-width="4"/>
+    <path d="M640 120 L720 220 L640 320 L560 220Z" fill="#ffd23f"/><path d="M560 220 L720 220" stroke="#8a5a10" stroke-width="4"/>
+    <path d="M860 390 L920 470 L860 550 L800 470Z" fill="#1fb5ad"/><path d="M860 390 L860 550" stroke="#e6fffb" stroke-width="3"/>
+    <path d="M180 530 L230 600 L180 670 L130 600Z" fill="#ff4f8b"/>
+    <path d="M300 420 q-14 30 6 60 q-18 30 4 60" stroke="#e4572e" stroke-width="5" fill="none"/>
+    <path d="M640 320 q-14 30 6 60 q-18 30 4 60" stroke="#ffd23f" stroke-width="5" fill="none"/>
+    <path d="M860 550 q-12 26 4 52" stroke="#1fb5ad" stroke-width="5" fill="none"/>
+  </g>
+  <path d="M0 960 H90 V900 H170 V940 H260 V870 H300 V840 H340 V870 H420 V930 H520 V890 H610 V950 H700 V880 H760 V820 H800 V880 H880 V920 H980 V860 H1060 V930 H1200 V1200 H0Z" fill="#120d24"/>
+  <g fill="#ffbf5a">
+    <rect x="120" y="980" width="26" height="36"/><rect x="330" y="900" width="22" height="30"/><rect x="560" y="1000" width="26" height="36"/>
+    <rect x="780" y="900" width="20" height="30"/><rect x="1010" y="960" width="26" height="36"/><rect x="460" y="1080" width="22" height="34"/>
+    <rect x="900" y="1060" width="24" height="34"/><rect x="220" y="1090" width="24" height="34"/>
+  </g>
+</svg>

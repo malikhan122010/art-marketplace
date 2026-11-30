@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000">
+  <!-- Placeholder artwork (original): studio photo of a hand-painted wooden model truck -->
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".35" r=".85">
+      <stop offset="0" stop-color="#f1eee9"/>
+      <stop offset="1" stop-color="#bdb6ab"/>
+    </radialGradient>
+    <radialGradient id="shadow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect id="backdrop" width="1500" height="1000" fill="url(#bg)"/>
+  <ellipse cx="760" cy="930" rx="620" ry="40" fill="url(#shadow)"/>
+  <path d="M520 160 L560 90 L620 140 L680 70 L740 140 L800 90 L840 160Z" fill="#ffd23f" stroke="#d7261e" stroke-width="8"/>
+  <rect x="500" y="160" width="360" height="80" fill="#d7261e"/>
+  <rect x="200" y="240" width="1160" height="480" rx="20" fill="#14234f"/>
+  <rect x="230" y="270" width="820" height="420" fill="#1fb5ad"/>
+  <g>
+    <circle cx="420" cy="480" r="90" fill="#e4572e"/><circle cx="420" cy="480" r="40" fill="#ffd23f"/>
+    <circle cx="860" cy="480" r="90" fill="#ff4f8b"/><circle cx="860" cy="480" r="40" fill="#ffd23f"/>
+    <path d="M560 400 C600 340 700 340 740 400 C700 460 600 460 560 400Z" fill="#fdfdfb"/>
+    <circle cx="650" cy="400" r="28" fill="#0b0b0b"/>
+    <path d="M520 600 H780" stroke="#ffd23f" stroke-width="14"/>
+  </g>
+  <path d="M1080 270 H1260 C1310 270 1340 320 1340 380 V690 H1080Z" fill="#d7261e"/>
+  <rect x="1110" y="300" width="170" height="150" rx="12" fill="#bdeaff"/>
+  <path d="M1080 520 H1340" stroke="#ffd23f" stroke-width="12"/>
+  <rect x="180" y="720" width="1200" height="60" fill="#ffd23f"/>
+  <g fill="#ff4f8b">
+    <path d="M200 780 h40 l-20 40z M280 780 h40 l-20 40z M360 780 h40 l-20 40z M440 780 h40 l-20 40z M520 780 h40 l-20 40z M600 780 h40 l-20 40z M680 780 h40 l-20 40z M760 780 h40 l-20 40z M840 780 h40 l-20 40z M920 780 h40 l-20 40z M1000 780 h40 l-20 40z M1080 780 h40 l-20 40z M1160 780 h40 l-20 40z M1240 780 h40 l-20 40z M1320 780 h40 l-20 40z"/>
+  </g>
+  <g fill="#1a1a1a"><circle cx="380" cy="820" r="90"/><circle cx="1180" cy="820" r="90"/></g>
+  <g fill="#c9c9c9"><circle cx="380" cy="820" r="36"/><circle cx="1180" cy="820" r="36"/></g>
+</svg>

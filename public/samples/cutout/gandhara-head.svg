@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1300" viewBox="0 0 1000 1300">
+  <!-- Placeholder artwork (original): studio photo of a carved grey stone head in a classical style -->
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".35" r=".8">
+      <stop offset="0" stop-color="#efebe5"/>
+      <stop offset="1" stop-color="#b3aca1"/>
+    </radialGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a9aaa6"/>
+      <stop offset=".5" stop-color="#7b7d7a"/>
+      <stop offset="1" stop-color="#454746"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="500" cy="1235" rx="280" ry="28" fill="url(#shadow)"/>
+  <rect x="340" y="1100" width="320" height="130" fill="#3c3b39"/>
+  <path d="M420 1100 V960 H580 V1100Z" fill="url(#stone)"/>
+  <path d="M290 560 C290 330 380 220 500 220 C620 220 710 330 710 560 C710 760 620 960 500 980 C380 960 290 760 290 560Z" fill="url(#stone)"/>
+  <path d="M300 480 C300 280 400 170 500 170 C600 170 700 280 700 480 C660 360 600 300 500 300 C400 300 340 360 300 480Z" fill="#5c5e5b"/>
+  <g fill="#5c5e5b">
+    <circle cx="380" cy="220" r="34"/><circle cx="440" cy="180" r="34"/><circle cx="500" cy="165" r="36"/><circle cx="560" cy="180" r="34"/><circle cx="620" cy="220" r="34"/>
+    <circle cx="500" cy="110" r="50"/>
+  </g>
+  <g stroke="#3c3e3c" stroke-width="7" fill="none" stroke-linecap="round">
+    <path d="M380 560 q40 22 80 0 M540 560 q40 22 80 0"/>
+    <path d="M500 580 V700 q-10 14 -30 16"/>
+    <path d="M450 790 q50 22 100 0"/>
+  </g>
+  <path d="M370 500 q50 -30 100 -10" stroke="#c8c9c5" stroke-width="10" fill="none" opacity=".5" stroke-linecap="round"/>
+  <path d="M286 600 C270 640 270 720 300 760 M714 600 C730 640 730 720 700 760" stroke="url(#stone)" stroke-width="40" fill="none" stroke-linecap="round"/>
+</svg>

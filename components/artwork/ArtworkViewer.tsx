@@ -60,6 +60,7 @@ function DetailImage({
         alt={`${image.alt} (detail)`}
         fill
         sizes={sizes}
+        loading="eager"
         className="object-cover"
         style={{
           transform: `scale(${DETAIL_ZOOM})`,
@@ -195,6 +196,7 @@ export function ArtworkViewer({
                     alt=""
                     fill
                     sizes="120px"
+                    loading="eager"
                     className="object-contain"
                   />
                 </div>

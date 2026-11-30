@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
+import { offlineMode, sampleSettings } from "./offline";
 
 /*
   PLATFORM SETTINGS — values the admin can change without code (BLUEPRINT D24).
@@ -22,6 +23,7 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
   "use cache";
   cacheTag("settings");
   cacheLife("hours");
+  if (offlineMode()) return sampleSettings;
   const { data, error } = await createPublicClient()
     .from("platform_settings")
     .select("commission_rate, cod_max_pkr")

@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import { publicStorageUrl } from "@/lib/storage-url";
+import { offlineMode, sampleCatalog } from "./offline";
 import type {
   Artwork,
   ArtworkDetail,
@@ -71,6 +72,8 @@ async function loadCatalog(): Promise<Catalog> {
   "use cache";
   cacheTag("catalog");
   cacheLife("hours");
+
+  if (offlineMode()) return sampleCatalog();
 
   const db = createPublicClient();
   const [cats, artistRows, works, reviewRows] = await Promise.all([

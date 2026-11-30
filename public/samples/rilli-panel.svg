@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+  <!-- Placeholder artwork (original): Sindhi rilli-style patchwork panel with stitched borders -->
+  <defs>
+    <pattern id="tri" width="200" height="200" patternUnits="userSpaceOnUse">
+      <rect width="200" height="200" fill="#f6efe2"/>
+      <path d="M0 0 H100 L0 100Z M200 200 H100 L200 100Z" fill="#a3302a"/>
+      <path d="M100 0 H200 V100Z M0 200 V100 L100 200Z" fill="#14181f"/>
+      <rect x="80" y="80" width="40" height="40" fill="#e9a23b" transform="rotate(45 100 100)"/>
+    </pattern>
+  </defs>
+  <rect id="backdrop" width="1200" height="1200" fill="#a3302a"/>
+  <rect x="40" y="40" width="1120" height="1120" fill="#14181f"/>
+  <rect x="80" y="80" width="1040" height="1040" fill="#e9a23b"/>
+  <rect x="120" y="120" width="960" height="960" fill="#3f7a55"/>
+  <rect x="200" y="200" width="800" height="800" fill="url(#tri)"/>
+  <g fill="none" stroke="#f6efe2" stroke-width="5" stroke-dasharray="16 12">
+    <rect x="60" y="60" width="1080" height="1080"/>
+    <rect x="160" y="160" width="880" height="880"/>
+  </g>
+  <g fill="#f6efe2">
+    <circle cx="160" cy="160" r="18"/><circle cx="1040" cy="160" r="18"/><circle cx="160" cy="1040" r="18"/><circle cx="1040" cy="1040" r="18"/>
+  </g>
+</svg>

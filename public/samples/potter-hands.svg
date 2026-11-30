@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600">
+  <!-- Placeholder artwork (original): charcoal drawing of a potter's hands shaping a pot -->
+  <rect id="backdrop" width="1200" height="1600" fill="#efece6"/>
+  <g fill="none" stroke="#2a2a2a" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="600" cy="1220" rx="420" ry="70" stroke-width="6" opacity=".7"/>
+    <path d="M200 1220 V1290 M1000 1220 V1290" stroke-width="5" opacity=".6"/>
+    <path d="M440 1200 C420 1060 400 960 470 860 C520 790 520 720 500 660 L700 660 C680 720 680 790 730 860 C800 960 780 1060 760 1200Z" stroke-width="7"/>
+    <ellipse cx="600" cy="660" rx="100" ry="22" stroke-width="6"/>
+    <path d="M300 760 C360 740 420 760 470 820 C500 860 500 920 470 960 C430 1000 360 990 330 960" stroke-width="8"/>
+    <path d="M330 960 C300 930 290 880 310 850 M350 790 C380 830 400 880 395 930 M260 820 C250 860 260 910 300 940" stroke-width="5"/>
+    <path d="M900 740 C840 730 780 760 740 820 C710 870 715 930 750 960 C790 990 860 980 890 950" stroke-width="8"/>
+    <path d="M890 950 C920 920 925 870 905 840 M860 780 C835 830 820 880 830 930 M950 810 C960 850 950 900 910 930" stroke-width="5"/>
+    <path d="M120 760 C180 740 240 750 300 760 M1080 740 C1020 730 960 735 900 740" stroke-width="10" opacity=".8"/>
+  </g>
+  <g stroke="#2a2a2a" stroke-width="3" opacity=".3">
+    <path d="M460 900 L520 1180 M500 880 L560 1190 M540 870 L600 1195 M580 870 L640 1195"/>
+    <path d="M180 1240 L240 1280 M240 1240 L300 1280 M300 1240 L360 1280 M840 1240 L900 1280 M900 1240 L960 1280"/>
+  </g>
+  <g fill="#2a2a2a" opacity=".12"><ellipse cx="600" cy="1240" rx="300" ry="30"/></g>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1300" viewBox="0 0 1000 1300">
+  <!-- Placeholder artwork (original, made for the styleguide): studio photo of a clay form -->
+  <defs>
+    <radialGradient id="backdrop" cx=".5" cy=".3" r=".8">
+      <stop offset="0" stop-color="#f1eee9"/>
+      <stop offset="1" stop-color="#bdb6ab"/>
+    </radialGradient>
+    <radialGradient id="clay" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#e3a77c"/>
+      <stop offset=".55" stop-color="#b8612f"/>
+      <stop offset="1" stop-color="#6e3416"/>
+    </radialGradient>
+    <radialGradient id="head" cx=".35" cy=".3" r=".75">
+      <stop offset="0" stop-color="#eab48c"/>
+      <stop offset="1" stop-color="#8a4420"/>
+    </radialGradient>
+    <radialGradient id="shadow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plinth" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9d4cc"/>
+      <stop offset=".4" stop-color="#f4f1ec"/>
+      <stop offset="1" stop-color="#bfb8ad"/>
+    </linearGradient>
+  </defs>
+  <rect x="270" y="1000" width="460" height="300" fill="url(#plinth)"/>
+  <rect x="270" y="1000" width="460" height="10" fill="#fff" opacity=".6"/>
+  <ellipse cx="500" cy="1004" rx="210" ry="26" fill="url(#shadow)"/>
+  <!-- abstract seated figure -->
+  <path d="M330 1000 C320 860 360 760 430 700 C470 668 530 668 570 700 C640 760 690 860 670 1000Z" fill="url(#clay)"/>
+  <path d="M360 1000 C380 920 450 880 520 900 C600 920 640 960 650 1000Z" fill="#7a3a18" opacity=".45"/>
+  <path d="M440 700 C430 640 450 600 500 590 C550 600 570 640 560 700Z" fill="url(#clay)"/>
+  <ellipse cx="500" cy="520" rx="92" ry="110" fill="url(#head)"/>
+  <path d="M440 470 C470 440 540 440 565 470" stroke="#5c2a10" stroke-width="5" fill="none" opacity=".5"/>
+  <path d="M600 760 C660 800 690 880 660 940" stroke="#6e3416" stroke-width="16" stroke-linecap="round" fill="none" opacity=".55"/>
+</svg>

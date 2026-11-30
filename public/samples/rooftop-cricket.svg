@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1414" viewBox="0 0 1000 1414">
+  <!-- Placeholder artwork (original): three-panel manga page of a rooftop cricket match -->
+  <defs>
+    <pattern id="tone" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r="3" fill="#111"/>
+    </pattern>
+  </defs>
+  <rect id="backdrop" width="1000" height="1414" fill="#fdfdfb"/>
+  <g stroke="#0b0b0b" stroke-width="8" fill="none">
+    <rect x="50" y="50" width="900" height="480"/>
+    <path d="M50 580 H560 L480 1364 H50Z"/>
+    <path d="M610 580 H950 V1364 H530Z"/>
+  </g>
+  <rect x="54" y="54" width="892" height="230" fill="url(#tone)" opacity=".35"/>
+  <path d="M54 420 H946 V526 H54Z" fill="#0b0b0b"/>
+  <g fill="#0b0b0b">
+    <rect x="140" y="300" width="70" height="120"/><rect x="760" y="260" width="110" height="160"/>
+    <path d="M440 420 L470 300 L500 300 L530 420Z"/>
+    <circle cx="485" cy="270" r="30"/>
+    <path d="M500 310 L640 200 L655 214 L520 330Z"/>
+  </g>
+  <g stroke="#0b0b0b" stroke-width="3">
+    <path d="M70 700 L470 900 M70 760 L470 920 M70 820 L470 940 M70 640 L470 880 M70 1000 L470 960 M70 1080 L470 980 M70 1160 L470 1000"/>
+  </g>
+  <circle cx="400" cy="950" r="64" fill="#fdfdfb" stroke="#0b0b0b" stroke-width="8"/>
+  <path d="M352 920 Q400 950 448 920 M352 980 Q400 950 448 980" stroke="#e5243b" stroke-width="6" fill="none"/>
+  <g fill="#0b0b0b">
+    <path d="M700 1300 C700 1140 720 1020 780 960 C820 920 860 930 880 980 C900 1040 880 1180 880 1300Z"/>
+    <circle cx="800" cy="880" r="56"/>
+  </g>
+  <path d="M760 870 q20 -10 36 0" stroke="#fdfdfb" stroke-width="6" fill="none"/>
+  <text x="690" y="720" font-family="Impact, Arial Black, sans-serif" font-size="120" font-weight="900" fill="#e5243b" stroke="#0b0b0b" stroke-width="5" transform="rotate(-8 760 700)">SIX!</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1414" viewBox="0 0 1000 1414">
+  <!-- Placeholder artwork (original): graphite portrait of an elderly woman in a dupatta -->
+  <rect id="backdrop" width="1000" height="1414" fill="#f1efea"/>
+  <g fill="none" stroke="#2b2b2b" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M250 1300 C260 1000 300 760 360 620 C380 470 420 330 500 300 C580 330 620 470 640 620 C700 760 740 1000 750 1300" stroke-width="5"/>
+    <path d="M390 560 C380 470 420 400 500 395 C580 400 620 470 610 560 C605 650 560 720 500 730 C440 720 395 650 390 560Z" stroke-width="5"/>
+    <path d="M430 540 q22 -12 44 0 M526 540 q22 -12 44 0" stroke-width="4"/>
+    <path d="M440 556 q16 8 30 0 M530 556 q16 8 30 0" stroke-width="3"/>
+    <path d="M500 560 C496 600 488 625 500 640 C510 642 518 638 520 632" stroke-width="3"/>
+    <path d="M462 680 Q500 698 540 680" stroke-width="4"/>
+    <path d="M420 600 q10 30 30 46 M580 600 q-10 30 -30 46 M450 500 q50 -16 100 0" stroke-width="2" opacity=".6"/>
+    <path d="M410 760 C450 800 550 800 590 760 M380 900 C450 940 560 940 620 900" stroke-width="3" opacity=".7"/>
+    <path d="M430 1000 L400 1300 M560 1000 L600 1300 M500 960 V1300" stroke-width="2" opacity=".5"/>
+  </g>
+  <g stroke="#2b2b2b" stroke-width="1.5" opacity=".35">
+    <path d="M300 700 L360 640 M290 760 L370 680 M280 820 L380 720 M270 880 L390 760 M640 640 L700 700 M630 680 L710 760 M620 720 L720 820 M610 760 L730 880"/>
+    <path d="M404 600 l20 -20 M404 630 l28 -28 M596 600 l-20 -20 M596 630 l-28 -28"/>
+  </g>
+</svg>
