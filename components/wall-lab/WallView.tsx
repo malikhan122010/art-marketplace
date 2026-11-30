@@ -73,14 +73,15 @@ const SOFA = { w: 84, h: 32 }; // a 7 ft sofa
 const CONSOLE = { w: 48, h: 30 };
 const FLOOR_IN = 12; // floor showing below the wall
 const FRONT_IN = 3; // furniture stands a little in front of the wall
-const EYE_IN = 57; // gallery hanging height: centre of the piece
 const LABEL_PX = 64; // room kept for the label under a hanging piece
 const TOP_PX = 64; // room kept for the glass tabs
 
 /** sketches sit on solid white cards: their paper shouldn't look see-through */
 const SOLID = "bg-white ring-1 ring-ink/10 shadow-[0_12px_32px_-14px_rgb(30_20_10/0.45)]";
 const GLASS =
-  "bg-white/55 ring-1 ring-white/70 backdrop-blur-xl shadow-[0_12px_32px_-14px_rgb(30_20_10/0.45)]";
+  // a light blur: a strong one is redrawn for every card on every frame they move
+  // (phones: none at all, like the header, so the card strip scrolls smoothly)
+  "bg-white/60 ring-1 ring-white/70 backdrop-blur-sm max-sm:bg-white/75 max-sm:backdrop-blur-none shadow-[0_12px_32px_-14px_rgb(30_20_10/0.45)]";
 
 function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace("#", "");
@@ -108,8 +109,10 @@ interface Box {
   height: number;
 }
 interface Placement {
+  /** px per inch for the room (sofa, plants, floor) */
   ppi: number;
-  zoomed: boolean;
+  /** px per inch for the piece: drawn big on its own scale (D72) */
+  artPpi: number;
   floorPx: number;
   art: Box;
   furniture: Box;
@@ -120,34 +123,35 @@ function place(piece: WallPiece, w: number, h: number, base: number, phone: bool
   const view = w >= 1024 ? 150 : w >= 640 ? 120 : 100; // inches of wall across the screen
   const avail = Math.max(200, h - base - TOP_PX);
   const r = piece.image.width / piece.image.height;
-  const artW = Math.min(piece.size.w, piece.size.h * r); // fits the real size, never cropped
+  const artW = Math.min(piece.size.w, piece.size.h * r); // the real shape, never cropped
   const artH = artW / r;
   const furn = piece.size.standing ? CONSOLE : SOFA;
   const top = furn.h - FRONT_IN;
 
-  let ppi = w / view;
-  let bottomIn = 0;
-  for (let pass = 0; pass < 3; pass++) {
-    bottomIn = piece.size.standing ? top : Math.max(top + Math.max(6, (LABEL_PX + 14) / ppi), EYE_IN - artH / 2);
-    const fitH = avail / (FLOOR_IN + bottomIn + artH + 4);
-    const fitW = (w * (phone ? 0.86 : 0.5)) / artW;
-    const best = Math.min(w / view, fitH, fitW);
-    if (Math.abs(best - ppi) < 0.001) break;
-    ppi = best;
-  }
-  const zoomed = ppi < w / view - 0.01 && (artH > 36 || artW > 60);
+  // 1. the room: sofa / console, plants and floor always fully in view, in the
+  //    lower part of the wall (D72)
+  const ppi = Math.min(w / view, (avail * (phone ? 0.28 : 0.3)) / (FLOOR_IN + top));
   const floorPx = base + FLOOR_IN * ppi;
+  const seat = floorPx + top * ppi; // the top of the sofa back / console, from the bottom
+
+  // 2. the piece: as big as the wall above the furniture allows. It is drawn on its
+  //    own scale so it is easy to see; the glass bar gives its real size.
+  const gapPx = piece.size.standing ? 0 : LABEL_PX + 14; // room for the label under a hanging piece
+  const headPx = piece.size.standing ? 60 : 16; // a standing piece has its label above it
+  const space = Math.max(80, h - TOP_PX - seat - gapPx - headPx);
+  // the widest it may be: on computers it leaves room for a side card each way
+  const artPpi = Math.min(space / artH, (w * (phone ? 0.88 : 0.56)) / artW);
+  const aw = artW * artPpi;
+  const ah = artH * artPpi;
+
+  // furniture stretches so it is always a little wider than the piece above it
+  const fw = Math.max(furn.w * ppi, aw * (piece.size.standing ? 1.5 : 1.15));
   return {
     ppi,
-    zoomed,
+    artPpi,
     floorPx,
-    art: { left: w / 2 - (artW * ppi) / 2, bottom: floorPx + bottomIn * ppi, width: artW * ppi, height: artH * ppi },
-    furniture: {
-      left: w / 2 - (furn.w * ppi) / 2,
-      bottom: floorPx - FRONT_IN * ppi,
-      width: furn.w * ppi,
-      height: furn.h * ppi,
-    },
+    art: { left: w / 2 - aw / 2, bottom: seat + gapPx, width: aw, height: ah },
+    furniture: { left: w / 2 - fw / 2, bottom: floorPx - FRONT_IN * ppi, width: fw, height: furn.h * ppi },
   };
 }
 
@@ -283,21 +287,26 @@ export function WallView({
 
   /* swipe the room to change piece */
   const swipe = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
   const onPointerDown = (e: React.PointerEvent) => {
     swipe.current = { x: e.clientX, y: e.clientY };
+    swiped.current = false;
   };
   const onPointerUp = (e: React.PointerEvent) => {
     const s = swipe.current;
     swipe.current = null;
     if (!s) return;
     const dx = e.clientX - s.x;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - s.y)) go(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - s.y)) {
+      swiped.current = true;
+      go(dx < 0 ? 1 : -1);
+    }
   };
 
   if (!piece) return null;
 
   const phone = (box?.w ?? 1024) < 768;
-  const base = phone ? 236 : 92;
+  const base = phone ? 262 : 92;
   const p = box ? place(piece, box.w, box.h, base, phone) : null;
   const ink = dark ? "text-paper" : "text-ink";
   const soft = dark ? "text-paper/75" : "text-ink/70";
@@ -318,7 +327,7 @@ export function WallView({
       cards.push({ a: pieces[i], i, side: -1, k });
     }
   }
-  const CARD_W = [0, 158, 136, 118];
+  const CARD_W = [0, 200, 172, 148];
   const cardBox = (side: 1 | -1, k: number) => {
     if (!p || !box) return { left: 0, top: 0, width: 0, height: 0 };
     const gap = Math.max(p.art.width / 2 + 44, 150);
@@ -386,7 +395,7 @@ export function WallView({
             aria-hidden
             className="absolute inset-x-0 bottom-0"
             style={{
-              height: p.floorPx,
+              height: Math.max(0, p.floorPx),
               background:
                 "linear-gradient(to bottom, rgb(0 0 0 / .14), transparent 18%), repeating-linear-gradient(90deg, rgb(0 0 0 / .045) 0 1px, transparent 1px 150px), linear-gradient(to bottom, #c9a983, #b48f66)",
             }}
@@ -466,10 +475,17 @@ export function WallView({
                   aria-label={`Hang ${a.title}, ${formatPKR(a.price)}`}
                   data-paint-frame
                   className={cn(
-                    "group absolute z-10 flex flex-col rounded-2xl p-2 text-left transition-all duration-500 hover:-translate-y-1 hover:bg-white/70 motion-reduce:transition-none",
+                    "group absolute top-0 left-0 z-10 flex flex-col rounded-2xl p-2 text-left transition-[transform,translate,opacity,background-color] duration-500 hover:-translate-y-1 hover:bg-white/70 motion-reduce:transition-none",
                     a.category === "sketches" ? SOLID : GLASS,
                   )}
-                  style={{ ...c, opacity: k === 3 ? 0.7 : 1 }}
+                  // moved and sized with transform only: sliding cards never re-measure the page
+                  style={{
+                    width: CARD_W[1],
+                    height: CARD_W[1] * 1.34,
+                    transform: `translate3d(${c.left}px, ${c.top}px, 0) scale(${c.width / CARD_W[1]})`,
+                    transformOrigin: "0 0",
+                    opacity: k === 3 ? 0.7 : 1,
+                  }}
                 >
                   <span className={"relative block min-h-0 flex-1"}>
                     <Image
@@ -477,7 +493,7 @@ export function WallView({
                       alt=""
                       width={a.image.width}
                       height={a.image.height}
-                      sizes="160px"
+                      sizes="200px"
                       draggable={false}
                       className="absolute inset-1.5 h-[calc(100%-0.75rem)] w-[calc(100%-0.75rem)] object-contain"
                     />
@@ -496,13 +512,24 @@ export function WallView({
               );
             })}
 
-            {/* the artwork, to scale */}
+            {/* the artwork, drawn big (D72); clicking it opens the piece's page */}
             <div
               ref={artRef}
               key={piece.slug}
               className="absolute z-20"
               style={{ left: p.art.left, bottom: p.art.bottom, width: p.art.width, height: p.art.height }}
             >
+              <TransitionLink
+                href={`/artwork/${piece.slug}`}
+                aria-label={`Open ${piece.title}, ${formatPKR(piece.price)}`}
+                draggable={false}
+                // a swipe that starts on the piece changes piece; it doesn't open it
+                onClick={(e) => {
+                  if (swiped.current) e.preventDefault();
+                  swiped.current = false;
+                }}
+                className="block size-full cursor-pointer rounded-sm transition-transform duration-500 ease-out hover:scale-[1.015] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink motion-reduce:transition-none"
+              >
               {piece.size.standing ? (
                 <Image
                   src={piece.image.src}
@@ -525,10 +552,11 @@ export function WallView({
                   draggable={false}
                   className="block size-full object-contain"
                   style={{
-                    filter: `${piece.category === "sketches" ? "brightness(1.05) contrast(1.06) " : ""}drop-shadow(0 ${Math.round(1.2 * p.ppi)}px ${Math.round(1.6 * p.ppi)}px rgb(20 14 8 / .38)) drop-shadow(0 1px 2px rgb(20 14 8 / .2))`,
+                    filter: `${piece.category === "sketches" ? "brightness(1.05) contrast(1.06) " : ""}drop-shadow(0 ${Math.round(Math.min(12, 1.2 * p.artPpi))}px ${Math.round(Math.min(16, 1.6 * p.artPpi))}px rgb(20 14 8 / .38)) drop-shadow(0 1px 2px rgb(20 14 8 / .2))`,
                   }}
                 />
               )}
+              </TransitionLink>
             </div>
 
             {/* name and price beneath the piece */}
@@ -538,7 +566,7 @@ export function WallView({
               style={
                 piece.size.standing
                   ? { left: box.w / 2, top: box.h - p.art.bottom - p.art.height - 52 }
-                  : { left: box.w / 2, top: box.h - p.art.bottom + Math.max(10, 1.6 * p.ppi) }
+                  : { left: box.w / 2, top: box.h - p.art.bottom + Math.min(20, Math.max(10, 1.6 * p.artPpi)) }
               }
             >
               <p className="font-display text-[1rem] leading-tight font-semibold">{piece.title}</p>
@@ -577,11 +605,6 @@ export function WallView({
             })}
           </div>
         </nav>
-        {p?.zoomed && (
-          <p className={cn("absolute inset-x-0 top-16 z-30 text-center text-[0.6875rem] font-semibold sm:top-[4.5rem]", soft)}>
-            Zoomed out so this large piece fits
-          </p>
-        )}
 
         {/* ---------- left rail ---------- */}
         <div className={cn("absolute top-1/2 left-3 z-30 flex -translate-y-1/2 flex-col gap-1 rounded-full p-1 sm:left-4", GLASS)}>
@@ -651,13 +674,13 @@ export function WallView({
                 aria-current={i === index}
                 data-paint-frame
                 className={cn(
-                  "flex w-[4.75rem] shrink-0 flex-col rounded-xl p-1.5 text-left transition",
+                  "flex w-[6.25rem] shrink-0 flex-col rounded-xl p-1.5 text-left transition",
                   a.category === "sketches" ? SOLID : GLASS,
                   i === index && "ring-2 ring-ink",
                 )}
               >
-                <span className={"relative block h-12"}>
-                  <Image src={a.image.src} alt="" width={a.image.width} height={a.image.height} sizes="72px" className="absolute inset-1 h-[calc(100%-0.5rem)] w-[calc(100%-0.5rem)] object-contain" />
+                <span className={"relative block h-[4.5rem]"}>
+                  <Image src={a.image.src} alt="" width={a.image.width} height={a.image.height} sizes="100px" className="absolute inset-1 h-[calc(100%-0.5rem)] w-[calc(100%-0.5rem)] object-contain" />
                 </span>
                 <span className="mt-1 text-[0.6875rem] font-bold text-ink tabular-nums">{formatPKR(a.price)}</span>
               </button>

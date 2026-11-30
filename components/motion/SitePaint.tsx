@@ -36,6 +36,32 @@ interface Dab {
     "stamped" out of the paint, so a cut-out vase clears just the vase and a
     letterboxed sketch clears just the paper, never an empty box around them.
 */
+/*
+  Drawing an SVG picture is slow (the browser redraws the whole drawing each
+  time), so each picture's shape is drawn once at its on-screen size and kept;
+  every frame then only stamps that ready-made shape.
+*/
+const shapes = new Map<string, HTMLCanvasElement>();
+function shapeOf(img: HTMLImageElement, w: number, h: number): HTMLCanvasElement | null {
+  // sizes rounded to 8px, so a picture that is still settling into place
+  // reuses one shape (it is stretched to the exact box when stamped)
+  const cw = Math.max(8, Math.round(w / 8) * 8);
+  const ch = Math.max(8, Math.round(h / 8) * 8);
+  const key = `${img.currentSrc || img.src}|${cw}x${ch}`;
+  let c = shapes.get(key);
+  if (!c) {
+    c = document.createElement("canvas");
+    c.width = cw;
+    c.height = ch;
+    const g = c.getContext("2d");
+    if (!g) return null;
+    g.drawImage(img, 0, 0, cw, ch);
+    if (shapes.size > 60) shapes.clear(); // pictures come and go: keep the store small
+    shapes.set(key, c);
+  }
+  return c;
+}
+
 function clearArt(ctx: CanvasRenderingContext2D) {
   const h = window.innerHeight;
   const w = window.innerWidth;
@@ -66,7 +92,9 @@ function clearArt(ctx: CanvasRenderingContext2D) {
       y = b.top + (b.height - dh) / 2;
     }
     try {
-      ctx.drawImage(img, x - 1, y - 1, dw + 2, dh + 2);
+      const shape = shapeOf(img, dw + 2, dh + 2);
+      if (shape) ctx.drawImage(shape, x - 1, y - 1, dw + 2, dh + 2);
+      else ctx.clearRect(x - 2, y - 2, dw + 4, dh + 4);
     } catch {
       ctx.clearRect(x - 2, y - 2, dw + 4, dh + 4);
     }
@@ -84,7 +112,8 @@ export function SitePaint() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // soft paint needs no sharp pixels: a lighter canvas is much cheaper to redraw
+    const dpr = 1;
     const resize = () => {
       canvas.width = Math.round(window.innerWidth * dpr);
       canvas.height = Math.round(window.innerHeight * dpr);
