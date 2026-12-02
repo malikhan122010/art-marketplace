@@ -6,6 +6,7 @@ import { site } from "@/lib/site";
 import { BadgeCheck, Banknote, Brush, Package, Truck } from "lucide-react";
 import { ArtworkRow } from "@/components/artwork/ArtworkRow";
 import { ArtworkViewer } from "@/components/artwork/ArtworkViewer";
+import { NoteTaste } from "@/components/artwork/NoteTaste";
 import { PriceTag } from "@/components/artwork/PriceTag";
 import { PurchaseActions } from "@/components/artwork/PurchaseActions";
 import { InView, Reveal } from "@/components/motion/Reveal";
@@ -235,7 +236,9 @@ export default async function ArtworkPage({
                   slug={artwork.slug}
                   stock={detail.quantity}
                   soldOut={soldOut}
+                  category={artwork.category}
                 />
+                <NoteTaste category={artwork.category} />
               </div>
 
               <dl

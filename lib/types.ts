@@ -23,6 +23,8 @@ export interface ArtworkImage {
   width: number;
   height: number;
   alt: string;
+  /** See-through copy with the background removed (D76), used by the wall room. */
+  cutout?: { src: string; width: number; height: number };
 }
 
 export interface ArtistSummary {

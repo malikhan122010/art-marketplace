@@ -20,6 +20,7 @@ import { cn } from "@/lib/cn";
 import { Field, FormMessage } from "@/components/account/FormBits";
 import { TextArea } from "./ApplicationForm";
 import { SizeInput } from "./SizeInput";
+import { CutoutPanel, type CutoutValue } from "./CutoutPanel";
 
 /*
   ARTWORK FORM (Stage 8c): add or edit a listing.
@@ -58,6 +59,7 @@ export interface ArtworkDefaults {
     width: number;
     height: number;
     alt: string;
+    cutout?: CutoutValue | null;
   }[];
 }
 
@@ -153,6 +155,8 @@ type Photo = {
   alt: string;
   status: "done" | "uploading" | "error";
   error?: string;
+  /** see-through copy for the wall room (D76) */
+  cutout?: CutoutValue | null;
 };
 
 export function ArtworkForm({
@@ -320,6 +324,9 @@ export function ArtworkForm({
       width: p.width,
       height: p.height,
       alt: v.title,
+      ...(p.cutout
+        ? { cutout_path: p.cutout.path, cutout_width: p.cutout.width, cutout_height: p.cutout.height }
+        : {}),
     })),
   });
 
@@ -444,6 +451,14 @@ export function ArtworkForm({
           onChange={(e) => addPhotos(e.target.files)}
         />
         {err.images && <p className="text-sm text-madder">{err.images}</p>}
+        {main && main.path && v.category_slug !== "paintings" && v.category_slug !== "sketches" && (
+          <CutoutPanel
+            photoSrc={main.src}
+            photoKey={main.path}
+            value={main.cutout ?? null}
+            onChange={(c) => setPhotos((s) => s.map((x) => (x.id === main.id ? { ...x, cutout: c } : x)))}
+          />
+        )}
       </Card>
 
       <Card n={2} title="About the piece">

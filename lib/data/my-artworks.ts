@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { imageSrc } from "@/lib/data/artworks";
+import { publicStorageUrl } from "@/lib/storage-url";
 
 /*
   An artist's OWN listings (Stage 8c), read with their login: the database
@@ -47,11 +48,20 @@ export interface MyArtwork {
     width: number;
     height: number;
     alt: string;
+    cutout: PhotoCutout | null;
   }[];
 }
 
+/** A see-through copy of a photo (D76). */
+export interface PhotoCutout {
+  path: string;
+  src: string;
+  width: number;
+  height: number;
+}
+
 const FIELDS =
-  "id, slug, title, status, category_slug, craft, kind, medium, dimensions, materials, year, description, process, price_pkr, quantity, shipping_fee_pkr, dispatch_days, framing, cod_available, custom_orders, mat, palette, review_reasons, review_note, updated_at, artist:artist_profiles!artworks_artist_id_fkey!inner(user_id), images:artwork_images(src, storage_path, width, height, alt, sort_order)";
+  "id, slug, title, status, category_slug, craft, kind, medium, dimensions, materials, year, description, process, price_pkr, quantity, shipping_fee_pkr, dispatch_days, framing, cod_available, custom_orders, mat, palette, review_reasons, review_note, updated_at, artist:artist_profiles!artworks_artist_id_fkey!inner(user_id), images:artwork_images(src, storage_path, width, height, alt, sort_order, cutout_path, cutout_width, cutout_height)";
 
 function toMine(r: Record<string, unknown>): MyArtwork {
   const images = (
@@ -62,6 +72,9 @@ function toMine(r: Record<string, unknown>): MyArtwork {
       height: number;
       alt: string;
       sort_order: number;
+      cutout_path: string | null;
+      cutout_width: number | null;
+      cutout_height: number | null;
     }[]) ?? []
   )
     .sort((a, b) => a.sort_order - b.sort_order)
@@ -71,6 +84,10 @@ function toMine(r: Record<string, unknown>): MyArtwork {
       width: i.width,
       height: i.height,
       alt: i.alt,
+      cutout:
+        i.cutout_path && i.cutout_width && i.cutout_height
+          ? { path: i.cutout_path, src: publicStorageUrl("artworks", i.cutout_path), width: i.cutout_width, height: i.cutout_height }
+          : null,
     }));
   return {
     id: r.id as string,

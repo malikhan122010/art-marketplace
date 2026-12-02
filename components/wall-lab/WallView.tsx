@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Eye, Sofa as SofaIcon, Sparkles } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { PromotedTag } from "@/components/artwork/PromotedTag";
 import { TransitionLink } from "@/components/motion/TransitionLink";
 import { cn } from "@/lib/cn";
+import { hasTaste, noteTaste, readTaste, resetTaste, sortByTaste, type Taste } from "@/lib/taste";
 import { categoryNav } from "@/lib/navigation";
 import { formatPKR } from "@/lib/money";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -234,7 +235,18 @@ export function WallView({
   const [paint, setPaint] = useState<{ name: string; hex: string }>({ name: PAINTS[0][0], hex: PAINTS[0][1] });
   const [furniture, setFurniture] = useState(true);
 
-  const pieces = cat === "all" ? allPieces : allPieces.filter((a) => a.category === cat);
+  /* Explore only: the kinds of art this visitor likes come first (D77, read from their device once, before the first paint) */
+  const [taste, setTaste] = useState<Taste | null>(null);
+  useLayoutEffect(() => {
+    if (initialCat !== "all") {
+      noteTaste(initialCat, 1); // opening a category page
+      return;
+    }
+    const t = readTaste();
+    if (hasTaste(t)) setTaste(t); // eslint-disable-line react-hooks/set-state-in-effect -- read once on arrival
+  }, [initialCat]);
+  const ordered = useMemo(() => (taste ? sortByTaste(allPieces, taste) : allPieces), [allPieces, taste]);
+  const pieces = cat === "all" ? ordered : ordered.filter((a) => a.category === cat);
   const piece = pieces[Math.min(index, pieces.length - 1)];
   const fromArt = piece?.palette[0] ? paintFrom(piece.palette[0]) : null;
   const dark = luminance(paint.hex) < 0.22;
@@ -767,6 +779,7 @@ export function WallView({
                   disabled={count === 0}
                   aria-pressed={on}
                   onClick={() => {
+                    if (c.slug !== "all") noteTaste(c.slug, 1);
                     setCat(c.slug);
                     setIndex(0);
                     // keep the address in step, so a refresh or a shared link opens this tab
@@ -784,6 +797,26 @@ export function WallView({
             })}
           </div>
         </nav>
+
+        {/* "Sorted for you" note, with a way to undo it (Explore, All tab) */}
+        {taste && cat === "all" && (
+          <div data-no-drag className="absolute inset-x-0 top-[3.6rem] z-30 flex justify-center sm:top-[4.1rem]">
+            <p className={cn("flex items-center gap-2 rounded-full px-3 py-1 text-[0.6875rem] font-semibold text-ink/75", glass)}>
+              Showing more of what you like
+              <button
+                type="button"
+                onClick={() => {
+                  resetTaste();
+                  setTaste(null);
+                  setIndex(0);
+                }}
+                className="underline underline-offset-2 hover:text-ink"
+              >
+                Reset
+              </button>
+            </p>
+          </div>
+        )}
 
         {/* ---------- left rail ---------- */}
         <div data-no-drag className={cn("absolute top-1/2 left-3 z-30 flex -translate-y-1/2 flex-col gap-1 rounded-full p-1 sm:left-4", glass)}>

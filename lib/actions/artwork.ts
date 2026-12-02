@@ -46,7 +46,16 @@ export async function saveArtwork(
   }
 
   const mine = `${user.id}/`;
-  if (a.images.some((i) => !i.path.startsWith(mine) || i.path.includes(".."))) {
+  // a cut-out (D76) needs its size, and must be the artist's own upload too
+  for (const i of a.images) {
+    if (i.cutout_path && (!i.cutout_width || !i.cutout_height)) delete i.cutout_path;
+    if (!i.cutout_path) {
+      delete i.cutout_width;
+      delete i.cutout_height;
+    }
+  }
+  const paths = a.images.flatMap((i) => (i.cutout_path ? [i.path, i.cutout_path] : [i.path]));
+  if (paths.some((p) => !p.startsWith(mine) || p.includes(".."))) {
     return {
       message:
         "Some photos don't belong to your account. Please upload them again.",
@@ -54,7 +63,7 @@ export async function saveArtwork(
   }
   const supabase = await createClient();
   const found = await Promise.all(
-    a.images.map((i) => supabase.storage.from("artworks").exists(i.path)),
+    paths.map((p) => supabase.storage.from("artworks").exists(p)),
   );
   if (found.some((r) => !r.data))
     return {

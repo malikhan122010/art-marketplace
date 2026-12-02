@@ -37,7 +37,8 @@ export async function getWallPieces(): Promise<WallPiece[]> {
   // promoted pieces (a paid boost is running, D75) come first; otherwise the usual order
   const ordered = [...all.filter((a) => a.promoted), ...all.filter((a) => !a.promoted)];
   return ordered.map((a) => {
-    const ratio = a.image.width / a.image.height;
+    const shape = a.image.cutout ?? a.image;
+    const ratio = shape.width / shape.height;
     const read = realSize(a.dimensions, a.image, a.category);
     const standing = a.category === "sculpture";
     // typical size when unknown: 12 in tall for sculpture, 20 in on the long side otherwise
@@ -57,7 +58,10 @@ export async function getWallPieces(): Promise<WallPiece[]> {
       sizeKnown: read !== null,
       mat: a.mat,
       palette: a.palette,
-      image: { src: cutout(a.image.src), width: a.image.width, height: a.image.height, alt: a.image.alt },
+      // an artist's own cut-out (D76) first, then the sample cut-outs, else the photo itself
+      image: a.image.cutout
+        ? { src: a.image.cutout.src, width: a.image.cutout.width, height: a.image.cutout.height, alt: a.image.alt }
+        : { src: cutout(a.image.src), width: a.image.width, height: a.image.height, alt: a.image.alt },
       ...(a.promoted ? { promoted: true } : {}),
     };
   });

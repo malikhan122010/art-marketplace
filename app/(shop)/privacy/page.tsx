@@ -83,6 +83,17 @@ export default function PrivacyPage() {
           ),
         },
         {
+          id: "for-you",
+          heading: "Showing more of what you like",
+          body: (
+            <p>
+              Your browser remembers which kinds of art you look at, save or add to your bag (for example &ldquo;sculpture&rdquo;),
+              so Explore can show those first. This stays on your own device: it is never sent to us and we can&rsquo;t see it.
+              Press &ldquo;Reset&rdquo; on Explore, or clear your browser&rsquo;s site data, to forget it.
+            </p>
+          ),
+        },
+        {
           id: "messages",
           heading: "Messages we send",
           body: (

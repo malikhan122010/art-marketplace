@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // ready-made browser engine for photo cut-outs (onnxruntime-web, D76), not our code
+    "public/ort/**",
   ]),
 ]);
 

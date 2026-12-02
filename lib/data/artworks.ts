@@ -53,7 +53,7 @@ const CATEGORY_FIELDS =
 const ARTIST_FIELDS =
   "id, slug, name, city, discipline, bio, years_practising, custom_orders, commission_time, joined, story_quote, story, story_rank, featured_artwork_id, avatar_path, created_at";
 const ARTWORK_FIELDS =
-  "id, slug, title, category_slug, craft, medium, dimensions, price_pkr, mat, palette, kind, is_original, cod_available, custom_orders, year, description, process, materials, quantity, shipping_fee_pkr, dispatch_days, framing, listed_at, featured_rank, trending_rank, promoted_until, created_at, artist:artist_profiles!artworks_artist_id_fkey!inner(slug, name, city, cod_blocked), images:artwork_images(src, width, height, alt, kind, sort_order)";
+  "id, slug, title, category_slug, craft, medium, dimensions, price_pkr, mat, palette, kind, is_original, cod_available, custom_orders, year, description, process, materials, quantity, shipping_fee_pkr, dispatch_days, framing, listed_at, featured_rank, trending_rank, promoted_until, created_at, artist:artist_profiles!artworks_artist_id_fkey!inner(slug, name, city, cod_blocked), images:artwork_images(src, width, height, alt, kind, sort_order, cutout_path, cutout_width, cutout_height)";
 
 /** Uploaded photos are stored as "storage:<path>" (set by the database); turn that into the public address. */
 export function imageSrc(src: string): string {
@@ -112,6 +112,9 @@ async function loadCatalog(): Promise<Catalog> {
             width: main.width,
             height: main.height,
             alt: main.alt,
+            ...(main.cutout_path && main.cutout_width && main.cutout_height
+              ? { cutout: { src: publicStorageUrl("artworks", main.cutout_path), width: main.cutout_width, height: main.cutout_height } }
+              : {}),
           }
         : {
             src: "/samples/dawn-over-hunza.svg",

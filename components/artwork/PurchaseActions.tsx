@@ -1,5 +1,6 @@
 "use client";
 
+import { noteTaste } from "@/lib/taste";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Check, Heart } from "lucide-react";
@@ -23,11 +24,14 @@ export function PurchaseActions({
   slug,
   stock,
   soldOut,
+  category,
 }: {
   artworkId: string;
   slug: string;
   stock: number;
   soldOut: boolean;
+  /** for "what this visitor likes" on their device (D77) */
+  category?: string;
 }) {
   const router = useRouter();
   const bag = useBag();
@@ -44,7 +48,9 @@ export function PurchaseActions({
   }, [note]);
 
   async function onHeart() {
+    const wasSaved = saved;
     const ok = await toggleWishlist(artworkId);
+    if (ok && !wasSaved) noteTaste(category, 4);
     if (!ok) setNote("Couldn't update your wishlist. Please try again.");
   }
 
@@ -58,10 +64,14 @@ export function PurchaseActions({
       return;
     }
     addToBag(slug, stock);
+    noteTaste(category, 5);
     setNote("Added to your bag.");
   }
   function buyNow() {
-    if (!inBag) addToBag(slug, stock);
+    if (!inBag) {
+      addToBag(slug, stock);
+      noteTaste(category, 5);
+    }
     router.push("/bag");
   }
 

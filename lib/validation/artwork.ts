@@ -28,6 +28,10 @@ const photo = z.object({
   width: z.number().int().min(50).max(6000),
   height: z.number().int().min(50).max(6000),
   alt: z.string().max(300).default(""),
+  // the see-through copy for the wall room (D76), optional
+  cutout_path: z.string().min(3).max(300).optional(),
+  cutout_width: z.number().int().min(50).max(6000).optional(),
+  cutout_height: z.number().int().min(50).max(6000).optional(),
 });
 
 export const artworkSchema = z
