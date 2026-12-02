@@ -250,94 +250,100 @@ export function WallView({
     return () => ro.disconnect();
   }, []);
 
-  const go = useCallback(
-    (d: number) => setIndex((i) => (i + d + pieces.length) % pieces.length),
-    [pieces.length],
-  );
-
   /*
     CHANGING PIECE, SMOOTHLY: the pieces travel instead of popping.
-    After every change we remember where each card and the big piece were on
-    screen. On the next change, the card you picked grows from its place into
-    the big spot, the old big piece shrinks back into its new card place, and
-    cards coming into view slide in from the side you are moving towards.
-    Cards that only move along slide with their CSS transition (same curve).
-    Transform and opacity only, all on one easing curve.
+    Right before a change we measure where every card and the big piece are
+    on screen at that moment (even mid-drag or mid-animation). After the
+    change, each one travels from there to its new place: the card you
+    picked grows into the big spot, the old big piece shrinks into its card
+    place, cards slide along, and new cards come in from the side you're
+    heading to. Transform and opacity only, all on one easing curve.
   */
-  const lastRects = useRef<{ cat: string; index: number; main: string; rects: Map<string, DOMRect> } | null>(null);
+  const dragLayerRef = useRef<HTMLDivElement>(null);
+  const snap = useRef<{ cat: string; index: number; main: string; rects: Map<string, DOMRect> } | null>(null);
+  const measure = useCallback(() => {
+    const rects = new Map<string, DOMRect>();
+    const scene = sceneRef.current;
+    if (!scene) return rects;
+    const o = scene.getBoundingClientRect();
+    const rel = (r: DOMRect) => new DOMRect(r.left - o.left, r.top - o.top, r.width, r.height);
+    scene.querySelectorAll<HTMLElement>("[data-card]").forEach((el) => rects.set(el.dataset.card!, rel(el.getBoundingClientRect())));
+    const art = artRef.current;
+    if (art?.dataset.main) rects.set(art.dataset.main, rel(art.getBoundingClientRect()));
+    return rects;
+  }, []);
+
+  /** show piece i, travelling from wherever everything is right now */
+  const jump = useCallback(
+    (i: number) => {
+      const n = pieces.length;
+      if (!n) return;
+      const next = ((i % n) + n) % n;
+      if (next === index) return;
+      snap.current = { cat, index, main: pieces[index]?.slug ?? "", rects: measure() };
+      if (dragLayerRef.current) dragLayerRef.current.style.transform = "";
+      setIndex(next);
+    },
+    [pieces, index, cat, measure],
+  );
+  const go = useCallback((d: number) => jump(index + d), [jump, index]);
+
   useLayoutEffect(() => {
     const scene = sceneRef.current;
-    if (!scene) return;
-    const origin = scene.getBoundingClientRect();
-    const rel = (r: DOMRect) => new DOMRect(r.left - origin.left, r.top - origin.top, r.width, r.height);
-    const art = artRef.current;
-    const cardEls = Array.from(scene.querySelectorAll<HTMLElement>("[data-card]"));
-    const prev = lastRects.current;
+    const prev = snap.current;
+    snap.current = null;
+    if (!scene || !prev || prev.cat !== cat || prev.index === index || prefersReducedMotion()) return;
     const n = pieces.length;
+    const o = scene.getBoundingClientRect();
+    const rel = (r: DOMRect) => new DOMRect(r.left - o.left, r.top - o.top, r.width, r.height);
+    const step = (index - prev.index + n) % n;
+    const dir = step <= n / 2 ? 1 : -1; // 1 = moving to the next pieces
+    const timing = { duration: 620, easing: EASE_SLIDE };
 
-    if (prev && prev.cat === cat && prev.index !== index && n > 1 && !prefersReducedMotion()) {
-      const step = (index - prev.index + n) % n;
-      const dir = step <= n / 2 ? 1 : -1; // 1 = moving to the next pieces
-      const timing = { duration: 680, easing: EASE_SLIDE };
-
-      // the big piece: grow out of the card that was clicked, or slide in
-      if (art && piece) {
-        const to = rel(art.getBoundingClientRect());
-        const from = prev.rects.get(piece.slug);
-        if (from && to.width > 0) {
-          const k = Math.min(from.width / to.width, from.height / to.height);
-          const dx = from.left + (from.width - to.width * k) / 2 - to.left;
-          const dy = from.top + (from.height - to.height * k) / 2 - to.top;
-          art.animate(
-            [
-              { transformOrigin: "0 0", transform: `translate(${dx}px, ${dy}px) scale(${k})`, opacity: 0.85 },
-              { transformOrigin: "0 0", transform: "none", opacity: 1 },
-            ],
-            timing,
-          );
-        } else {
-          art.animate(
-            [
-              { transform: `translateX(${dir * 90}px) scale(.94)`, opacity: 0 },
-              { transform: "none", opacity: 1 },
-            ],
-            timing,
-          );
-        }
-      }
-
-      // the cards that just appeared
-      for (const el of cardEls) {
-        const slug = el.dataset.card!;
-        if (prev.rects.has(slug) && slug !== prev.main) continue; // was a card already: CSS slides it
-        const to = rel(el.getBoundingClientRect());
-        const final = el.style.transform;
-        const endOpacity = Number(el.style.opacity || 1);
-        const from = slug === prev.main ? prev.rects.get(slug) : undefined;
-        const s = to.width / CARD_W[1];
-        el.animate(
-          from
-            ? [
-                // the old big piece shrinks back into its card place
-                { transform: `translate3d(${from.left}px, ${from.top}px, 0) scale(${from.width / CARD_W[1]})`, opacity: 0.6 },
-                { transform: final, opacity: endOpacity },
-              ]
-            : [
-                { transform: `translate3d(${to.left + dir * 70}px, ${to.top}px, 0) scale(${s * 0.9})`, opacity: 0 },
-                { transform: final, opacity: endOpacity },
-              ],
+    // the big piece: grow out of its card (where it was a moment ago), or slide in
+    const art = artRef.current;
+    if (art && piece) {
+      const to = rel(art.getBoundingClientRect());
+      const from = prev.rects.get(piece.slug);
+      if (from && to.width > 0) {
+        const k = Math.min(from.width / to.width, from.height / to.height);
+        const dx = from.left + (from.width - to.width * k) / 2 - to.left;
+        const dy = from.top + (from.height - to.height * k) / 2 - to.top;
+        art.animate(
+          [
+            { transformOrigin: "0 0", transform: `translate(${dx}px, ${dy}px) scale(${k})`, opacity: 0.85 },
+            { transformOrigin: "0 0", transform: "none", opacity: 1 },
+          ],
           timing,
         );
+      } else {
+        art.animate([{ transform: `translateX(${dir * 90}px) scale(.94)`, opacity: 0 }, { transform: "none", opacity: 1 }], timing);
       }
     }
 
-    // remember where everything is now, for the next change
-    const rects = new Map<string, DOMRect>();
-    for (const el of cardEls) rects.set(el.dataset.card!, rel(el.getBoundingClientRect()));
-    if (art && piece) rects.set(piece.slug, rel(art.getBoundingClientRect()));
-    lastRects.current = { cat, index, main: piece?.slug ?? "", rects };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-measure when the room is sized; animate only on a change of piece
-  }, [index, cat, box?.w, box?.h, furniture]);
+    // every card: from where it was (its old card place, the big spot, or off to the side)
+    scene.querySelectorAll<HTMLElement>("[data-card]").forEach((el) => {
+      const slug = el.dataset.card!;
+      el.getAnimations().forEach((a) => {
+        if (!(a instanceof CSSTransition)) a.cancel();
+      });
+      const final = el.style.transform;
+      const endOpacity = Number(el.style.opacity || 1);
+      const to = rel(el.getBoundingClientRect());
+      const from = prev.rects.get(slug);
+      const start = from
+        ? `translate3d(${from.left}px, ${from.top}px, 0) scale(${from.width / CARD_W[1]})`
+        : `translate3d(${to.left + dir * 70}px, ${to.top}px, 0) scale(${(to.width / CARD_W[1]) * 0.9})`;
+      el.animate(
+        [
+          { transform: start, opacity: from ? (slug === prev.main ? 0.6 : endOpacity) : 0 },
+          { transform: final, opacity: endOpacity },
+        ],
+        timing,
+      );
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the piece changes
+  }, [index, cat]);
 
   /* keep the chosen piece's thumbnail in view in the strip */
   useEffect(() => {
@@ -371,22 +377,97 @@ export function WallView({
     return () => window.removeEventListener("keydown", onKey);
   }, [go]);
 
-  /* swipe the room to change piece */
-  const swipe = useRef<{ x: number; y: number } | null>(null);
-  const swiped = useRef(false);
-  const onPointerDown = (e: React.PointerEvent) => {
-    swipe.current = { x: e.clientX, y: e.clientY };
-    swiped.current = false;
-  };
-  const onPointerUp = (e: React.PointerEvent) => {
-    const s = swipe.current;
-    swipe.current = null;
-    if (!s) return;
-    const dx = e.clientX - s.x;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - s.y)) {
-      swiped.current = true;
-      go(dx < 0 ? 1 : -1);
-    }
+  /*
+    DRAG TO ROLL (like the homepage ring): the cards and the big piece follow
+    the mouse or finger, and every time you drag one card's width the next
+    piece rolls in, so a long drag rolls through several pieces one by one.
+    Let go: a flick or a part-way drag rolls one more; a tiny drag springs
+    back. The room never stays pushed aside: releasing the button anywhere,
+    leaving the window or losing the pointer all end the drag. A drag never
+    opens a piece. Tabs, tools, the thumbnail strip and the bottom bar
+    (data-no-drag) work as normal.
+  */
+  const justDragged = useRef(false);
+  const [dragging, setDragging] = useState(false);
+  const goRef = useRef(go);
+  useEffect(() => {
+    goRef.current = go;
+  }, [go]);
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.pointerType === "mouse" && e.button !== 0) || pieces.length < 2) return;
+    if ((e.target as Element).closest("[data-no-drag]")) return;
+    const scene = e.currentTarget;
+    const layer = dragLayerRef.current;
+    const stepPx = scene.clientWidth < 768 ? 110 : 170; // drag this far to roll one piece
+    const startY = e.clientY;
+    let anchor = e.clientX; // where the current roll started
+    let offset = 0;
+    let drag = false;
+    let done = false;
+    let last = { x: e.clientX, t: performance.now() };
+    let v = 0; // px per ms, for flicks
+    justDragged.current = false;
+    const show = (x: number) => {
+      if (layer) layer.style.transform = x ? `translate3d(${x}px, 0, 0)` : "";
+    };
+
+    const end = (ev?: PointerEvent) => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      window.removeEventListener("blur", cancelAll);
+      scene.removeEventListener("lostpointercapture", cancelAll);
+      if (!drag) return;
+      justDragged.current = true; // swallow the click that follows
+      setDragging(false);
+      const roll =
+        !!ev && ev.type !== "pointercancel" && (Math.abs(offset) > stepPx * 0.4 || (Math.abs(v) > 0.45 && Math.abs(offset) > 12));
+      if (roll) {
+        goRef.current(offset < 0 ? 1 : -1);
+      } else {
+        const from = layer?.style.transform;
+        show(0);
+        if (layer && from && !prefersReducedMotion())
+          layer.animate([{ transform: from }, { transform: "none" }], { duration: 380, easing: EASE_SLIDE });
+      }
+      show(0);
+    };
+    const move = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
+      if (ev.pointerType === "mouse" && ev.buttons === 0) return end(ev); // button released somewhere we didn't hear
+      offset = ev.clientX - anchor;
+      if (!drag) {
+        if (Math.abs(offset) < 8 || Math.abs(offset) < Math.abs(ev.clientY - startY)) return;
+        drag = true;
+        setDragging(true);
+        try {
+          scene.setPointerCapture(ev.pointerId);
+        } catch {}
+      }
+      const now = performance.now();
+      v = (ev.clientX - last.x) / Math.max(1, now - last.t);
+      last = { x: ev.clientX, t: now };
+      if (Math.abs(offset) >= stepPx) {
+        // dragged a full card: roll to the next piece and start counting again
+        show(offset * 0.85); // measured where it is now...
+        goRef.current(offset < 0 ? 1 : -1); // ...then the pieces travel on from there
+        anchor = ev.clientX;
+        offset = 0;
+        return;
+      }
+      show(offset * 0.85);
+    };
+    const up = (ev: PointerEvent) => {
+      if (ev.pointerId === e.pointerId) end(ev);
+    };
+    const cancelAll = () => end();
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    window.addEventListener("blur", cancelAll);
+    scene.addEventListener("lostpointercapture", cancelAll);
   };
 
   if (!piece) return null;
@@ -432,8 +513,18 @@ export function WallView({
       <div
         ref={sceneRef}
         onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        className="relative size-full touch-pan-y overflow-hidden select-none sm:rounded-[1.75rem]"
+        onDragStart={(e) => e.preventDefault()}
+        onClickCapture={(e) => {
+          if (justDragged.current) {
+            e.preventDefault();
+            e.stopPropagation();
+            justDragged.current = false;
+          }
+        }}
+        className={cn(
+          "relative size-full touch-pan-y overflow-hidden select-none sm:rounded-[1.75rem]",
+          dragging ? "cursor-grabbing" : "cursor-grab",
+        )}
       >
         {/* ---------- the room ---------- */}
         <div
@@ -549,6 +640,8 @@ export function WallView({
               />
             )}
 
+            {/* the cards, the big piece and its label move together while dragging */}
+            <div ref={dragLayerRef} className="absolute inset-0 z-20 will-change-transform">
             {/* the floating glass cards */}
             {cards.map(({ a, i, side, k }) => {
               const c = cardBox(side, k);
@@ -556,7 +649,7 @@ export function WallView({
                 <button
                   key={a.slug}
                   type="button"
-                  onClick={() => setIndex(i)}
+                  onClick={() => jump(i)}
                   aria-label={`Hang ${a.title}, ${formatPKR(a.price)}`}
                   data-paint-frame
                   data-card={a.slug}
@@ -604,6 +697,7 @@ export function WallView({
             <div
               ref={artRef}
               key={piece.slug}
+              data-main={piece.slug}
               className="absolute z-20"
               style={{ left: p.art.left, bottom: p.art.bottom, width: p.art.width, height: p.art.height }}
             >
@@ -611,11 +705,6 @@ export function WallView({
                 href={`/artwork/${piece.slug}`}
                 aria-label={`Open ${piece.title}, ${formatPKR(piece.price)}`}
                 draggable={false}
-                // a swipe that starts on the piece changes piece; it doesn't open it
-                onClick={(e) => {
-                  if (swiped.current) e.preventDefault();
-                  swiped.current = false;
-                }}
                 className="block size-full cursor-pointer rounded-sm transition-transform duration-500 ease-out hover:scale-[1.015] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink motion-reduce:transition-none"
               >
               {piece.size.standing ? (
@@ -661,11 +750,12 @@ export function WallView({
               <p className="font-display text-[1rem] leading-tight font-semibold">{piece.title}</p>
               <p className={cn("text-[0.8125rem] font-bold tabular-nums", soft)}>{formatPKR(piece.price)}</p>
             </div>
+            </div>
           </>
         )}
 
         {/* ---------- glass tabs: the six worlds ---------- */}
-        <nav aria-label="Categories" className="absolute inset-x-0 top-3 z-30 flex justify-center px-3 sm:top-4">
+        <nav data-no-drag aria-label="Categories" className="absolute inset-x-0 top-3 z-30 flex justify-center px-3 sm:top-4">
           <div ref={tabsRef} className={cn("relative flex max-w-full gap-0.5 overflow-x-auto rounded-full p-1 [scrollbar-width:none]", glass)}>
             {TABS.map((c) => {
               const count = c.slug === "all" ? allPieces.length : allPieces.filter((a) => a.category === c.slug).length;
@@ -696,7 +786,7 @@ export function WallView({
         </nav>
 
         {/* ---------- left rail ---------- */}
-        <div className={cn("absolute top-1/2 left-3 z-30 flex -translate-y-1/2 flex-col gap-1 rounded-full p-1 sm:left-4", glass)}>
+        <div data-no-drag className={cn("absolute top-1/2 left-3 z-30 flex -translate-y-1/2 flex-col gap-1 rounded-full p-1 sm:left-4", glass)}>
           <button
             type="button"
             onClick={() => setFurniture((f) => !f)}
@@ -752,13 +842,13 @@ export function WallView({
 
         {/* phone: the pieces as a glass strip */}
         {phone && (
-          <div ref={stripRef} className="absolute inset-x-0 bottom-[8.5rem] z-30 flex gap-2 overflow-x-auto px-3 py-1 [scrollbar-width:none]">
+          <div ref={stripRef} data-no-drag className="absolute inset-x-0 bottom-[8.5rem] z-30 flex gap-2 overflow-x-auto px-3 py-1 [scrollbar-width:none]">
             {pieces.map((a, i) => (
               <button
                 key={a.slug}
                 type="button"
                 data-i={i}
-                onClick={() => setIndex(i)}
+                onClick={() => jump(i)}
                 aria-label={`${a.title}, ${formatPKR(a.price)}`}
                 aria-current={i === index}
                 data-paint-frame
@@ -780,6 +870,7 @@ export function WallView({
 
         {/* ---------- glass bar: piece, size, wall colour ---------- */}
         <div
+          data-no-drag
           className={cn(
             "absolute inset-x-3 bottom-3 z-30 mx-auto flex max-w-3xl flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl px-3 py-2.5 sm:bottom-5 sm:flex-nowrap sm:px-4",
             GLASS,
