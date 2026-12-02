@@ -111,7 +111,7 @@ export function SixWorlds({ categories }: { categories: World[] }) {
                     className="rv mt-4 text-sm text-studio-muted"
                     style={D(700)}
                   >
-                    <span className="font-display text-base text-studio-ink italic">
+                    <span className="font-display text-base text-studio-ink">
                       {c.cover.title}
                     </span>{" "}
                     by {c.cover.artist.name}, {c.cover.artist.city}

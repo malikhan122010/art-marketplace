@@ -110,7 +110,7 @@ async function OrderContent({ params }: { params: PageProps<"/account/orders/[id
                   const r = myReviews.find((x) => x.artworkId === i.artworkId);
                   return (
                     <li key={i.slug} className="pt-4 first:pt-0">
-                      <p className="font-display text-lg italic">{i.title}</p>
+                      <p className="font-display text-lg">{i.title}</p>
                       <ReviewForm
                         orderId={o.id}
                         artworkId={i.artworkId!}

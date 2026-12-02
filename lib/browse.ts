@@ -121,6 +121,9 @@ export function applyFilters(
   );
   if (rank && (!f.sort || f.sort === "featured"))
     result.sort((a, b) => rank.get(a.slug)! - rank.get(b.slug)!);
+  // promoted pieces (a paid boost is running, D75) first in the default order; searches keep relevance
+  if (!rank && (!f.sort || f.sort === "featured"))
+    result.sort((a, b) => Number(!!b.promoted) - Number(!!a.promoted));
   if (f.sort === "newest")
     result.sort((a, b) => b.listedAt.localeCompare(a.listedAt));
   if (f.sort === "price-asc") result.sort((a, b) => a.pricePKR - b.pricePKR);

@@ -43,7 +43,7 @@ export function StudioHero({ category, count }: { category: Category & { cover: 
             sizes="(min-width: 1024px) 40vw, 90vw"
           />
           <p className="mt-4 text-sm text-studio-muted">
-            <span className="font-display text-base text-studio-ink italic">{category.cover.title}</span> by{" "}
+            <span className="font-display text-base text-studio-ink">{category.cover.title}</span> by{" "}
             {category.cover.artist.name}, {category.cover.artist.city}
           </p>
         </div>

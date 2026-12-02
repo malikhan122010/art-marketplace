@@ -64,9 +64,14 @@ async function Content({
             Each piece is checked by our team before it goes live.
           </p>
         </div>
-        <Button href="/dashboard/artworks/new" variant="accent">
-          Add artwork
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button href="/dashboard/boosts" variant="outline">
+            Boost a piece
+          </Button>
+          <Button href="/dashboard/artworks/new" variant="accent">
+            Add artwork
+          </Button>
+        </div>
       </div>
 
       {saved && (

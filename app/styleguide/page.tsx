@@ -260,7 +260,7 @@ export default async function StyleguidePage() {
               sizes="(min-width: 1024px) 40vw, 90vw"
             />
             <p className="mt-4 text-sm text-ink/60">
-              <span className="font-display text-base text-ink italic">
+              <span className="font-display text-base text-ink">
                 {dawn.title}
               </span>{" "}
               — {dawn.artist.name}, {dawn.artist.city}

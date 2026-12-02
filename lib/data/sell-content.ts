@@ -102,7 +102,7 @@ export function sellCodSteps(rate: number) {
   ];
 }
 
-export function sellFaqs(rate: number) {
+export function sellFaqs(rate: number, boost?: { price: number; days: number }) {
   const pct = formatRate(rate);
   const example = formatPKR(commissionOn(10000, rate));
   return [
@@ -130,6 +130,14 @@ export function sellFaqs(rate: number) {
       q: "Can I take custom orders?",
       a: "Yes. Switch on custom orders in your profile, set your usual turnaround time, and buyers can send you requests.",
     },
+    ...(boost
+      ? [
+          {
+            q: "Can I pay to show my work first?",
+            a: `Yes, with a boost (optional). For ${formatPKR(boost.price)}, one piece shows first in its category and on Explore for ${boost.days} days, with a small "Promoted" tag so buyers know it's a paid spot. Pay on Easypaisa from your dashboard and it starts once we've confirmed the payment.`,
+          },
+        ]
+      : []),
     {
       q: "How long does verification take?",
       a: "Usually a few working days. If we need anything else, we'll get in touch with you directly.",

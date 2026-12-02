@@ -256,7 +256,7 @@ export function CheckoutForm({
                       </span>
                     </span>
                     <span className="min-w-0 flex-1 text-sm">
-                      <span className="block truncate font-display italic">{l.title}</span>
+                      <span className="block truncate font-display">{l.title}</span>
                       {l.qty > 1 && <span className="text-ink/60">× {l.qty}</span>}
                     </span>
                     <span className="text-sm tabular-nums">{formatPKR(l.pricePKR * l.qty)}</span>

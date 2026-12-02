@@ -54,6 +54,8 @@ export interface Artwork {
   listedAt: string;
   /** Only for Handmade Crafts: which craft it is (filterable). */
   craft?: CraftType;
+  /** A paid boost is running (D75): shown first in its category and on Explore, tagged "Promoted". */
+  promoted?: boolean;
 }
 
 export interface Category {

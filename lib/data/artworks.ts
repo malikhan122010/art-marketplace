@@ -53,7 +53,7 @@ const CATEGORY_FIELDS =
 const ARTIST_FIELDS =
   "id, slug, name, city, discipline, bio, years_practising, custom_orders, commission_time, joined, story_quote, story, story_rank, featured_artwork_id, avatar_path, created_at";
 const ARTWORK_FIELDS =
-  "id, slug, title, category_slug, craft, medium, dimensions, price_pkr, mat, palette, kind, is_original, cod_available, custom_orders, year, description, process, materials, quantity, shipping_fee_pkr, dispatch_days, framing, listed_at, featured_rank, trending_rank, created_at, artist:artist_profiles!artworks_artist_id_fkey!inner(slug, name, city, cod_blocked), images:artwork_images(src, width, height, alt, kind, sort_order)";
+  "id, slug, title, category_slug, craft, medium, dimensions, price_pkr, mat, palette, kind, is_original, cod_available, custom_orders, year, description, process, materials, quantity, shipping_fee_pkr, dispatch_days, framing, listed_at, featured_rank, trending_rank, promoted_until, created_at, artist:artist_profiles!artworks_artist_id_fkey!inner(slug, name, city, cod_blocked), images:artwork_images(src, width, height, alt, kind, sort_order)";
 
 /** Uploaded photos are stored as "storage:<path>" (set by the database); turn that into the public address. */
 export function imageSrc(src: string): string {
@@ -137,6 +137,9 @@ async function loadCatalog(): Promise<Catalog> {
         })),
       featuredRank: w.featured_rank,
       trendingRank: w.trending_rank,
+      // a running paid boost (D75); the catalogue refreshes at least hourly, so an
+      // ended boost drops off within the hour (and at once after any admin change)
+      promoted: !!w.promoted_until && Date.parse(w.promoted_until) > Date.now(),
       createdAt: w.created_at,
       detail: {
         kind: w.kind as ArtworkKind,

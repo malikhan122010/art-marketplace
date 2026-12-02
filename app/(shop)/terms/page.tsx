@@ -65,6 +65,7 @@ export default function TermsPage() {
                 "The price and stock are checked again when you place the order; the price you see at checkout is the price you pay.",
                 <>You can pay online or, on eligible pieces, by Cash on Delivery. See <TransitionLink href="/help/cash-on-delivery" className={link}>Cash on Delivery</TransitionLink>.</>,
                 "Online orders are held for 30 minutes while you pay; unpaid orders are cancelled automatically.",
+                "Some pieces are marked \"Promoted\": the artist paid for them to be shown first in their category and on Explore. It doesn't change the price, the checks we make or your protections.",
               ]}
             />
           ),

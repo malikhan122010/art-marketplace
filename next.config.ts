@@ -33,6 +33,8 @@ const nextConfig: NextConfig = {
         destination: "/category/crafts?craft=woodwork",
         permanent: true,
       },
+      /* the wall room prototype is now Explore and every category page (D71) */
+      { source: "/wall-lab", destination: "/explore", permanent: true },
     ];
   },
   /* Safety headers on every page (Stage 7d): no showing our pages inside

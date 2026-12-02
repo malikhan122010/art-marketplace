@@ -17,6 +17,9 @@ export interface PlatformSettings {
   commissionRate: number;
   /** Most a buyer can pay in cash for one artist's part of an order (D43). */
   codMaxPKR: number;
+  /** What a boost costs and how long it runs (D75). */
+  boostPricePKR: number;
+  boostDays: number;
 }
 
 export async function getPlatformSettings(): Promise<PlatformSettings> {
@@ -26,7 +29,7 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
   if (offlineMode()) return sampleSettings;
   const { data, error } = await createPublicClient()
     .from("platform_settings")
-    .select("commission_rate, cod_max_pkr")
+    .select("commission_rate, cod_max_pkr, boost_price_pkr, boost_days")
     .eq("id", 1)
     .single();
   if (error)
@@ -34,5 +37,7 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
   return {
     commissionRate: Number(data.commission_rate),
     codMaxPKR: Number(data.cod_max_pkr),
+    boostPricePKR: Number(data.boost_price_pkr),
+    boostDays: Number(data.boost_days),
   };
 }

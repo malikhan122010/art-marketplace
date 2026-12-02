@@ -59,7 +59,7 @@ export function sampleCatalog() {
 }
 
 /** Defaults from the database migrations (platform_settings). */
-export const sampleSettings = { commissionRate: 0.05, codMaxPKR: 25000 };
+export const sampleSettings = { commissionRate: 0.02, codMaxPKR: 25000, boostPricePKR: 500, boostDays: 7 };
 
 /** Simple word match for search while offline (the real search runs in the database). */
 export function sampleSearch(q: string) {

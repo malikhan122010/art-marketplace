@@ -71,7 +71,7 @@ export function Hero({ main, side }: { main: Artwork; side: [Artwork, Artwork] }
             ))}
           </div>
           <p data-hero-art className="col-span-2 text-sm text-ink/60">
-            <span className="font-display text-base text-ink italic">{main.title}</span> by {main.artist.name},{" "}
+            <span className="font-display text-base text-ink">{main.title}</span> by {main.artist.name},{" "}
             {main.artist.city}
           </p>
         </div>

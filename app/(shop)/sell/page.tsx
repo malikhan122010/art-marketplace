@@ -96,7 +96,7 @@ const FEATURED = [
 ];
 
 export default async function SellPage() {
-  const { commissionRate: rate } = await getPlatformSettings();
+  const { commissionRate: rate, boostPricePKR, boostDays } = await getPlatformSettings();
   const pct = formatRate(rate);
   const [heroMain, heroA, heroB] = await Promise.all([
     getArtworkBySlug("dawn-over-hunza"),
@@ -110,7 +110,7 @@ export default async function SellPage() {
       piece: (await getArtworkBySlug(f.work))!,
     })),
   );
-  const faqs = sellFaqs(rate);
+  const faqs = sellFaqs(rate, { price: boostPricePKR, days: boostDays });
   const codSteps = sellCodSteps(rate);
 
   return (

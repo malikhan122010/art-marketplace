@@ -4,6 +4,7 @@ import { ArtworkFrame } from "./ArtworkFrame";
 import { PriceTag } from "./PriceTag";
 import { HoverTilt } from "@/components/motion/HoverTilt";
 import { cn } from "@/lib/cn";
+import { PromotedTag } from "./PromotedTag";
 
 /*
   ArtworkCard — artwork on its mat, with a "museum label" underneath.
@@ -37,6 +38,7 @@ export function ArtworkCard({
               <span className="title-line">{artwork.title}</span>
             </TransitionLink>
           </h3>
+          {artwork.promoted && <PromotedTag className="mt-1.5" />}
           <p className="mt-1.5 text-[0.9375rem] text-current/70">
             {artwork.artist.name}
             <span className="text-current/90"> · {artwork.artist.city}</span>

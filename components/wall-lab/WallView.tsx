@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Eye, Sofa as SofaIcon, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { PromotedTag } from "@/components/artwork/PromotedTag";
 import { TransitionLink } from "@/components/motion/TransitionLink";
 import { cn } from "@/lib/cn";
 import { categoryNav } from "@/lib/navigation";
@@ -36,6 +37,8 @@ export interface WallPiece {
   mat: "ivory" | "stone" | "charcoal";
   palette: string[];
   image: { src: string; width: number; height: number; alt: string };
+  /** a paid boost is running (D75): listed first, tagged "Promoted" */
+  promoted?: boolean;
 }
 
 const PAINTS: [string, string][] = [
@@ -69,6 +72,10 @@ const TABS = [
 ];
 
 /* furniture and room, in inches */
+/* glass card widths by distance from the big piece (1 = nearest) */
+const CARD_W = [0, 200, 172, 148];
+/* one curve for every slide in the room: quick start, long soft landing */
+const EASE_SLIDE = "cubic-bezier(.22,1,.36,1)";
 const SOFA = { w: 84, h: 32 }; // a 7 ft sofa
 const CONSOLE = { w: 48, h: 30 };
 const FLOOR_IN = 12; // floor showing below the wall
@@ -77,11 +84,15 @@ const LABEL_PX = 64; // room kept for the label under a hanging piece
 const TOP_PX = 64; // room kept for the glass tabs
 
 /** sketches sit on solid white cards: their paper shouldn't look see-through */
-const SOLID = "bg-white ring-1 ring-ink/10 shadow-[0_12px_32px_-14px_rgb(30_20_10/0.45)]";
 const GLASS =
   // a light blur: a strong one is redrawn for every card on every frame they move
   // (phones: none at all, like the header, so the card strip scrolls smoothly)
-  "bg-white/60 ring-1 ring-white/70 backdrop-blur-sm max-sm:bg-white/75 max-sm:backdrop-blur-none shadow-[0_12px_32px_-14px_rgb(30_20_10/0.45)]";
+  "bg-white/30 ring-1 ring-white/60 backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.55),0_12px_32px_-14px_rgb(30_20_10/0.45)] max-sm:bg-white/55 max-sm:backdrop-blur-none";
+/* on a dark wall the glass is more frosted, so dark text on it stays readable */
+const GLASS_DARK_WALL =
+  "bg-white/65 ring-1 ring-white/50 backdrop-blur-md shadow-[inset_0_1px_0_rgb(255_255_255/0.5),0_12px_32px_-14px_rgb(0_0_0/0.55)] max-sm:bg-white/80 max-sm:backdrop-blur-none";
+/* small glass bits inside the room (selected tab, size chip, "Hang it") */
+const GLASS_CHIP = "bg-white/45 ring-1 ring-white/70 backdrop-blur-md shadow-[inset_0_1px_0_rgb(255_255_255/0.6)]";
 
 function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace("#", "");
@@ -227,6 +238,7 @@ export function WallView({
   const piece = pieces[Math.min(index, pieces.length - 1)];
   const fromArt = piece?.palette[0] ? paintFrom(piece.palette[0]) : null;
   const dark = luminance(paint.hex) < 0.22;
+  const glass = dark ? GLASS_DARK_WALL : GLASS;
 
   useLayoutEffect(() => {
     const el = sceneRef.current;
@@ -243,18 +255,92 @@ export function WallView({
     [pieces.length],
   );
 
-  /* a new piece is hung: it settles onto the wall */
-  useEffect(() => {
-    const el = artRef.current;
-    if (el && !prefersReducedMotion()) {
-      el.animate(
-        [
-          { opacity: 0, transform: "translateY(-14px) scale(.98)" },
-          { opacity: 1, transform: "none" },
-        ],
-        { duration: 560, easing: "cubic-bezier(.2,.8,.2,1)" },
-      );
+  /*
+    CHANGING PIECE, SMOOTHLY: the pieces travel instead of popping.
+    After every change we remember where each card and the big piece were on
+    screen. On the next change, the card you picked grows from its place into
+    the big spot, the old big piece shrinks back into its new card place, and
+    cards coming into view slide in from the side you are moving towards.
+    Cards that only move along slide with their CSS transition (same curve).
+    Transform and opacity only, all on one easing curve.
+  */
+  const lastRects = useRef<{ cat: string; index: number; main: string; rects: Map<string, DOMRect> } | null>(null);
+  useLayoutEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    const origin = scene.getBoundingClientRect();
+    const rel = (r: DOMRect) => new DOMRect(r.left - origin.left, r.top - origin.top, r.width, r.height);
+    const art = artRef.current;
+    const cardEls = Array.from(scene.querySelectorAll<HTMLElement>("[data-card]"));
+    const prev = lastRects.current;
+    const n = pieces.length;
+
+    if (prev && prev.cat === cat && prev.index !== index && n > 1 && !prefersReducedMotion()) {
+      const step = (index - prev.index + n) % n;
+      const dir = step <= n / 2 ? 1 : -1; // 1 = moving to the next pieces
+      const timing = { duration: 680, easing: EASE_SLIDE };
+
+      // the big piece: grow out of the card that was clicked, or slide in
+      if (art && piece) {
+        const to = rel(art.getBoundingClientRect());
+        const from = prev.rects.get(piece.slug);
+        if (from && to.width > 0) {
+          const k = Math.min(from.width / to.width, from.height / to.height);
+          const dx = from.left + (from.width - to.width * k) / 2 - to.left;
+          const dy = from.top + (from.height - to.height * k) / 2 - to.top;
+          art.animate(
+            [
+              { transformOrigin: "0 0", transform: `translate(${dx}px, ${dy}px) scale(${k})`, opacity: 0.85 },
+              { transformOrigin: "0 0", transform: "none", opacity: 1 },
+            ],
+            timing,
+          );
+        } else {
+          art.animate(
+            [
+              { transform: `translateX(${dir * 90}px) scale(.94)`, opacity: 0 },
+              { transform: "none", opacity: 1 },
+            ],
+            timing,
+          );
+        }
+      }
+
+      // the cards that just appeared
+      for (const el of cardEls) {
+        const slug = el.dataset.card!;
+        if (prev.rects.has(slug) && slug !== prev.main) continue; // was a card already: CSS slides it
+        const to = rel(el.getBoundingClientRect());
+        const final = el.style.transform;
+        const endOpacity = Number(el.style.opacity || 1);
+        const from = slug === prev.main ? prev.rects.get(slug) : undefined;
+        const s = to.width / CARD_W[1];
+        el.animate(
+          from
+            ? [
+                // the old big piece shrinks back into its card place
+                { transform: `translate3d(${from.left}px, ${from.top}px, 0) scale(${from.width / CARD_W[1]})`, opacity: 0.6 },
+                { transform: final, opacity: endOpacity },
+              ]
+            : [
+                { transform: `translate3d(${to.left + dir * 70}px, ${to.top}px, 0) scale(${s * 0.9})`, opacity: 0 },
+                { transform: final, opacity: endOpacity },
+              ],
+          timing,
+        );
+      }
     }
+
+    // remember where everything is now, for the next change
+    const rects = new Map<string, DOMRect>();
+    for (const el of cardEls) rects.set(el.dataset.card!, rel(el.getBoundingClientRect()));
+    if (art && piece) rects.set(piece.slug, rel(art.getBoundingClientRect()));
+    lastRects.current = { cat, index, main: piece?.slug ?? "", rects };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-measure when the room is sized; animate only on a change of piece
+  }, [index, cat, box?.w, box?.h, furniture]);
+
+  /* keep the chosen piece's thumbnail in view in the strip */
+  useEffect(() => {
     const strip = stripRef.current;
     const thumb = strip?.querySelector<HTMLElement>(`[data-i="${index}"]`);
     if (strip && thumb) {
@@ -327,7 +413,6 @@ export function WallView({
       cards.push({ a: pieces[i], i, side: -1, k });
     }
   }
-  const CARD_W = [0, 200, 172, 148];
   const cardBox = (side: 1 | -1, k: number) => {
     if (!p || !box) return { left: 0, top: 0, width: 0, height: 0 };
     const gap = Math.max(p.art.width / 2 + 44, 150);
@@ -474,9 +559,10 @@ export function WallView({
                   onClick={() => setIndex(i)}
                   aria-label={`Hang ${a.title}, ${formatPKR(a.price)}`}
                   data-paint-frame
+                  data-card={a.slug}
                   className={cn(
-                    "group absolute top-0 left-0 z-10 flex flex-col rounded-2xl p-2 text-left transition-[transform,translate,opacity,background-color] duration-500 hover:-translate-y-1 hover:bg-white/70 motion-reduce:transition-none",
-                    a.category === "sketches" ? SOLID : GLASS,
+                    "group absolute top-0 left-0 z-10 flex flex-col rounded-2xl p-2 text-left transition-[transform,translate,opacity,background-color] duration-[680ms] ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-1 hover:bg-white/70 motion-reduce:transition-none",
+                    glass,
                   )}
                   // moved and sized with transform only: sliding cards never re-measure the page
                   style={{
@@ -498,11 +584,13 @@ export function WallView({
                       className="absolute inset-1.5 h-[calc(100%-0.75rem)] w-[calc(100%-0.75rem)] object-contain"
                     />
                   </span>
-                  <span className="mt-1.5 truncate text-[0.6875rem] font-semibold text-ink/75">{a.title}</span>
+                  {a.promoted && <PromotedTag className="mt-1.5 self-start" small />}
+                  <span className={cn("truncate text-[0.6875rem] font-semibold text-ink/75", a.promoted ? "mt-0.5" : "mt-1.5")}>{a.title}</span>
                   <span className="text-[0.875rem] font-bold text-ink tabular-nums">{formatPKR(a.price)}</span>
                   <span
                     className={cn(
-                      "absolute -top-4 -right-4 grid size-14 place-items-center rounded-full bg-white text-[0.5625rem] font-bold tracking-wider text-ink uppercase shadow-lg transition-all duration-300",
+                      "absolute -top-4 -right-4 grid size-14 place-items-center rounded-full text-[0.5625rem] font-bold tracking-wider text-ink uppercase shadow-lg transition-all duration-300",
+                      GLASS_CHIP,
                       side === 1 && k === 1 ? "scale-100 opacity-100" : "scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100",
                     )}
                   >
@@ -569,6 +657,7 @@ export function WallView({
                   : { left: box.w / 2, top: box.h - p.art.bottom + Math.min(20, Math.max(10, 1.6 * p.artPpi)) }
               }
             >
+              {piece.promoted && <PromotedTag className="mb-1" tone={dark ? "light" : "dark"} />}
               <p className="font-display text-[1rem] leading-tight font-semibold">{piece.title}</p>
               <p className={cn("text-[0.8125rem] font-bold tabular-nums", soft)}>{formatPKR(piece.price)}</p>
             </div>
@@ -577,7 +666,7 @@ export function WallView({
 
         {/* ---------- glass tabs: the six worlds ---------- */}
         <nav aria-label="Categories" className="absolute inset-x-0 top-3 z-30 flex justify-center px-3 sm:top-4">
-          <div ref={tabsRef} className={cn("relative flex max-w-full gap-0.5 overflow-x-auto rounded-full p-1 [scrollbar-width:none]", GLASS)}>
+          <div ref={tabsRef} className={cn("relative flex max-w-full gap-0.5 overflow-x-auto rounded-full p-1 [scrollbar-width:none]", glass)}>
             {TABS.map((c) => {
               const count = c.slug === "all" ? allPieces.length : allPieces.filter((a) => a.category === c.slug).length;
               const on = cat === c.slug;
@@ -595,7 +684,7 @@ export function WallView({
                   }}
                   className={cn(
                     "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition",
-                    on ? "bg-white text-ink shadow-sm" : "text-ink/70 hover:text-ink",
+                    on ? `text-ink ${GLASS_CHIP}` : "text-ink/70 hover:text-ink",
                     count === 0 && "cursor-not-allowed opacity-40",
                   )}
                 >
@@ -607,14 +696,14 @@ export function WallView({
         </nav>
 
         {/* ---------- left rail ---------- */}
-        <div className={cn("absolute top-1/2 left-3 z-30 flex -translate-y-1/2 flex-col gap-1 rounded-full p-1 sm:left-4", GLASS)}>
+        <div className={cn("absolute top-1/2 left-3 z-30 flex -translate-y-1/2 flex-col gap-1 rounded-full p-1 sm:left-4", glass)}>
           <button
             type="button"
             onClick={() => setFurniture((f) => !f)}
             aria-pressed={furniture}
             aria-label="Show sofa and plants"
             title="Show sofa and plants"
-            className={cn("grid size-9 place-items-center rounded-full transition", furniture ? "bg-ink text-paper" : "text-ink/70 hover:bg-white")}
+            className={cn("grid size-9 place-items-center rounded-full transition", furniture ? "bg-ink text-paper" : "text-ink/70 hover:bg-white/50")}
           >
             <SofaIcon size={16} aria-hidden />
           </button>
@@ -624,7 +713,7 @@ export function WallView({
               onClick={() => setPaint({ name: "From the artwork", hex: fromArt })}
               aria-label="Paint the wall a colour from this artwork"
               title="Wall colour from the artwork"
-              className={cn("grid size-9 place-items-center rounded-full transition", paint.hex === fromArt ? "bg-ink text-paper" : "text-ink/70 hover:bg-white")}
+              className={cn("grid size-9 place-items-center rounded-full transition", paint.hex === fromArt ? "bg-ink text-paper" : "text-ink/70 hover:bg-white/50")}
             >
               <Sparkles size={16} aria-hidden />
             </button>
@@ -633,7 +722,7 @@ export function WallView({
             href={`/artwork/${piece.slug}`}
             aria-label="Open this piece"
             title="Open this piece"
-            className="grid size-9 place-items-center rounded-full text-ink/70 transition hover:bg-white"
+            className="grid size-9 place-items-center rounded-full text-ink/70 transition hover:bg-white/50"
           >
             <Eye size={16} aria-hidden />
           </TransitionLink>
@@ -646,7 +735,7 @@ export function WallView({
               type="button"
               onClick={() => go(-1)}
               aria-label="Previous piece"
-              className={cn("absolute top-1/2 left-20 z-30 grid size-9 -translate-y-1/2 place-items-center rounded-full text-ink transition hover:bg-white", GLASS)}
+              className={cn("absolute top-1/2 left-20 z-30 grid size-9 -translate-y-1/2 place-items-center rounded-full text-ink transition hover:bg-white/50", glass)}
             >
               <ChevronLeft size={16} aria-hidden />
             </button>
@@ -654,7 +743,7 @@ export function WallView({
               type="button"
               onClick={() => go(1)}
               aria-label="Next piece"
-              className={cn("absolute top-1/2 right-5 z-30 grid size-9 -translate-y-1/2 place-items-center rounded-full text-ink transition hover:bg-white", GLASS)}
+              className={cn("absolute top-1/2 right-5 z-30 grid size-9 -translate-y-1/2 place-items-center rounded-full text-ink transition hover:bg-white/50", glass)}
             >
               <ChevronRight size={16} aria-hidden />
             </button>
@@ -675,7 +764,7 @@ export function WallView({
                 data-paint-frame
                 className={cn(
                   "flex w-[6.25rem] shrink-0 flex-col rounded-xl p-1.5 text-left transition",
-                  a.category === "sketches" ? SOLID : GLASS,
+                  glass,
                   i === index && "ring-2 ring-ink",
                 )}
               >
@@ -683,6 +772,7 @@ export function WallView({
                   <Image src={a.image.src} alt="" width={a.image.width} height={a.image.height} sizes="100px" className="absolute inset-1 h-[calc(100%-0.5rem)] w-[calc(100%-0.5rem)] object-contain" />
                 </span>
                 <span className="mt-1 text-[0.6875rem] font-bold text-ink tabular-nums">{formatPKR(a.price)}</span>
+                {a.promoted && <PromotedTag className="mt-0.5 self-start" small />}
               </button>
             ))}
           </div>
@@ -709,7 +799,7 @@ export function WallView({
 
           <div className="shrink-0">
             <p className="text-[0.625rem] font-semibold tracking-wide text-ink/60 uppercase">{piece.sizeKnown ? "Real size" : "Size"}</p>
-            <p className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-ink tabular-nums shadow-sm">
+            <p className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold text-ink tabular-nums", GLASS_CHIP)}>
               {piece.sizeKnown ? formatInches(piece.size) : "Not listed"}
             </p>
           </div>

@@ -185,7 +185,7 @@ export default async function ArtworkPage({
               </p>
               <h1
                 aria-label={artwork.title}
-                className="rv-words text-display-xl mt-4 text-balance italic"
+                className="rv-words text-display-xl mt-4 text-balance"
                 style={D(100)}
               >
                 <Words text={artwork.title} />

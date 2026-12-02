@@ -17,7 +17,7 @@ export const customBriefSchema = z
       .trim()
       .min(20, "Please describe your idea in a few sentences (at least 20 characters).")
       .max(2000, "Please keep it under 2,000 characters."),
-    size_text: z.string().trim().max(80).default(""),
+    size_text: z.string().trim().min(1, "Add the size, or tick \"Not sure\" so the artist can suggest one.").max(80),
     budget_min: money.default(""),
     budget_max: money.default(""),
     wanted_by: z

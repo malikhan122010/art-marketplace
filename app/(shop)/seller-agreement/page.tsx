@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 /* SELLER AGREEMENT (Stage 13a, draft per D54). Rate and COD limit come from platform_settings. */
 export default async function SellerAgreementPage() {
-  const { commissionRate, codMaxPKR } = await getPlatformSettings();
+  const { commissionRate, codMaxPKR, boostPricePKR, boostDays } = await getPlatformSettings();
   const rate = formatRate(commissionRate);
   return (
     <LegalPage
@@ -101,6 +101,20 @@ export default async function SellerAgreementPage() {
                 <>Our commission is <strong>{rate}</strong> of the price of each completed sale (shipping not included). Each order keeps the rate in force when it was placed.</>,
                 "There are no listing or monthly fees.",
                 "Refunded orders don't count.",
+              ]}
+            />
+          ),
+        },
+        {
+          id: "boosts",
+          heading: "Boosts (optional paid placement)",
+          body: (
+            <Points
+              items={[
+                <>A boost shows one of your pieces first in its category and on Explore for <strong>{boostDays} days</strong>, for <strong>{formatPKR(boostPricePKR)}</strong> (the price shown when you boost).</>,
+                "Boosted pieces carry a \"Promoted\" tag so buyers know it is a paid spot. A boost changes where a piece is shown, not how it is checked or sold.",
+                "You pay by Easypaisa to the account shown on your dashboard and enter the transaction ID. The boost starts once we have found the payment; if we can't find it, we tell you why.",
+                "A boost can't be paused or moved to another piece. If your piece is taken down for breaking these rules, the boost is not refunded; if we remove it by mistake, we refund it or add the days back.",
               ]}
             />
           ),

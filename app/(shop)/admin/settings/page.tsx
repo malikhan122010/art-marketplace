@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { CodLimitForm, PaymentDetailsForm } from "@/components/admin/CodSettingsForms";
 import { CommissionForm } from "@/components/admin/CommissionForm";
+import { BoostSettingsForm } from "@/components/admin/BoostsReview";
 import { toLocalPhone } from "@/components/shop/OrderBits";
 import { getAdminOverview } from "@/lib/data/admin";
 import { getPaymentDetails } from "@/lib/data/commission";
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/* SETTINGS: commission rate (Stage 9), Cash on Delivery limit and payment details (Stage 10d). */
+/* SETTINGS: commission rate (Stage 9), boost price and length (D75), Cash on Delivery limit and payment details (Stage 10d). */
 export default function AdminSettingsPage() {
   return (
     <AdminShell path="/admin/settings" title="Settings">
@@ -20,6 +21,7 @@ export default function AdminSettingsPage() {
         return (
           <div className="grid gap-6">
             <CommissionForm currentRate={o.commissionRate} />
+            <BoostSettingsForm price={o.boostPricePKR} days={o.boostDays} />
             <CodLimitForm current={o.codMaxPKR} />
             <PaymentDetailsForm
               initial={{

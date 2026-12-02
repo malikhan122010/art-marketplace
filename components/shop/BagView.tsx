@@ -206,7 +206,7 @@ export function BagView() {
                           <TransitionLink
                             href={`/artwork/${l.slug}`}
                             transition={{ label: l.title, variant: "artwork" }}
-                            className="font-display text-lg leading-snug italic hover:underline"
+                            className="font-display text-lg leading-snug hover:underline"
                           >
                             {l.title}
                           </TransitionLink>

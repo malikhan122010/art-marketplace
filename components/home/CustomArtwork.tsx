@@ -60,7 +60,7 @@ export function CustomArtwork({ example }: { example: Artwork }) {
           <div className="wash-pista-garden texture-grain rounded-[2px] p-6 sm:p-10">
             <ArtworkFrame image={example.image} mat={example.mat} stageRatio={4 / 5} sizes="(min-width: 1024px) 38vw, 90vw" />
             <p className="mt-5 text-sm text-ink/65">
-              Commissioned: <span className="font-display text-base text-ink italic">{example.title}</span> by{" "}
+              Commissioned: <span className="font-display text-base text-ink">{example.title}</span> by{" "}
               {example.artist.name}, {example.artist.city}
             </p>
           </div>

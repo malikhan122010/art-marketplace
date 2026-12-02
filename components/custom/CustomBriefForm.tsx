@@ -1,20 +1,30 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Field, FormMessage } from "@/components/account/FormBits";
 import { TextArea } from "@/components/dashboard/ApplicationForm";
 import { CityPicker } from "@/components/dashboard/CityPicker";
 import { PhotoPicker } from "@/components/custom/PhotoPicker";
+import { SizePicker } from "@/components/custom/SizePicker";
 import { Button } from "@/components/ui/Button";
 import { createCustomRequest, type CustomResult } from "@/lib/actions/custom";
 
 /*
-  THE BRIEF (Stage 11c). What the buyer would like, roughly how big, a budget
+  THE BRIEF (Stage 11c). What the buyer would like, how big (SizePicker, D73), a budget
   range, a date if there is one, and up to 3 reference photos. The artist
   replies with a quote.
 */
-export function CustomBriefForm({ artist, city }: { artist: { slug: string; name: string }; city: string }) {
+export function CustomBriefForm({
+  artist,
+  city,
+  minDate,
+}: {
+  artist: { slug: string; name: string };
+  city: string;
+  /** earliest "needed by" date (YYYY-MM-DD), worked out on the server */
+  minDate: string;
+}) {
   const router = useRouter();
   const [f, setF] = useState({ title: "", brief: "", size_text: "", budget_min: "", budget_max: "", wanted_by: "", ship_city: city });
   const [refs, setRefs] = useState<{ path: string; preview: string }[]>([]);
@@ -22,6 +32,7 @@ export function CustomBriefForm({ artist, city }: { artist: { slug: string; name
   const [pending, start] = useTransition();
   const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
   const err = result.errors ?? {};
+  const setSize = useCallback((v: string) => setF((x) => ({ ...x, size_text: v })), []);
 
   function send(e: React.FormEvent) {
     e.preventDefault();
@@ -32,7 +43,6 @@ export function CustomBriefForm({ artist, city }: { artist: { slug: string; name
     });
   }
 
-  const [minDate] = useState(() => new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10));
 
   return (
     <form onSubmit={send} noValidate className="grid gap-6 rounded-[0.75rem] bg-paper p-6 ring-1 ring-ink/8 sm:p-8">
@@ -47,7 +57,7 @@ export function CustomBriefForm({ artist, city }: { artist: { slug: string; name
         max={2000}
       />
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Size (optional)" value={f.size_text} onChange={(e) => set("size_text")(e.target.value)} error={err.size_text} hint="e.g. 24 × 36 in, or 16 in round" maxLength={80} />
+        <SizePicker onChange={setSize} error={err.size_text} />
         <Field label="Needed by (optional)" type="date" min={minDate} value={f.wanted_by} onChange={(e) => set("wanted_by")(e.target.value)} error={err.wanted_by} />
         <Field label="Budget from (Rs, optional)" inputMode="numeric" value={f.budget_min} onChange={(e) => set("budget_min")(e.target.value.replace(/[^\d]/g, ""))} error={err.budget_min} maxLength={8} />
         <Field label="Budget up to (Rs, optional)" inputMode="numeric" value={f.budget_max} onChange={(e) => set("budget_max")(e.target.value.replace(/[^\d]/g, ""))} error={err.budget_max} maxLength={8} />

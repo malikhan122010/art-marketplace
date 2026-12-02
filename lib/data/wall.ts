@@ -34,7 +34,9 @@ const cutout = (src: string) => (CUTOUTS.has(src) ? src.replace("/samples/", "/s
 
 export async function getWallPieces(): Promise<WallPiece[]> {
   const all = await getArtworks();
-  return all.map((a) => {
+  // promoted pieces (a paid boost is running, D75) come first; otherwise the usual order
+  const ordered = [...all.filter((a) => a.promoted), ...all.filter((a) => !a.promoted)];
+  return ordered.map((a) => {
     const ratio = a.image.width / a.image.height;
     const read = realSize(a.dimensions, a.image, a.category);
     const standing = a.category === "sculpture";
@@ -56,6 +58,7 @@ export async function getWallPieces(): Promise<WallPiece[]> {
       mat: a.mat,
       palette: a.palette,
       image: { src: cutout(a.image.src), width: a.image.width, height: a.image.height, alt: a.image.alt },
+      ...(a.promoted ? { promoted: true } : {}),
     };
   });
 }

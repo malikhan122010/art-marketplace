@@ -44,7 +44,7 @@ export function AuthShell({
               sizes="40vw"
             />
             <figcaption className="mt-4 text-sm text-ink/60">
-              <span className="font-display text-base text-ink italic">
+              <span className="font-display text-base text-ink">
                 {artwork.title}
               </span>{" "}
               by {artwork.artist.name}, {artwork.artist.city}

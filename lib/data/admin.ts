@@ -22,6 +22,7 @@ export async function getAdminOverview() {
     paymentsToCheck,
     disputedProblems,
     refusalsToReview,
+    boostsToCheck,
   ] = await Promise.all([
     count(
       supabase
@@ -58,7 +59,7 @@ export async function getAdminOverview() {
     ),
     supabase
       .from("platform_settings")
-      .select("commission_rate, cod_max_pkr, updated_at")
+      .select("commission_rate, cod_max_pkr, boost_price_pkr, boost_days, updated_at")
       .eq("id", 1)
       .single(),
     count(
@@ -79,6 +80,12 @@ export async function getAdminOverview() {
         .select("id", { count: "exact", head: true })
         .eq("status", "reported"),
     ),
+    count(
+      supabase
+        .from("artwork_boosts")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "submitted"),
+    ),
   ]);
   return {
     pendingApplications: apps,
@@ -89,6 +96,9 @@ export async function getAdminOverview() {
     accounts,
     commissionRate: Number(settings.data?.commission_rate ?? 0),
     codMaxPKR: Number(settings.data?.cod_max_pkr ?? 0),
+    boostPricePKR: Number(settings.data?.boost_price_pkr ?? 0),
+    boostDays: Number(settings.data?.boost_days ?? 0),
+    boostsToCheck,
     paymentsToCheck,
     disputedProblems,
     refusalsToReview,
@@ -245,6 +255,9 @@ const ACTION_LABELS: Record<string, string> = {
   refusal_confirmed: "Confirmed a refused COD parcel",
   refusal_dismissed: "Dismissed a refused COD parcel",
   cod_phone_reset: "Reset a number's COD refusals",
+  boost_approve: "Approved a boost",
+  boost_reject: "Rejected a boost",
+  boost_settings_changed: "Changed boost price / length",
 };
 
 /** The admin log, newest first, in plain words. */

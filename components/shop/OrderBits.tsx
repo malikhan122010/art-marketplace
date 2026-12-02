@@ -43,7 +43,7 @@ export function OrderItems({ items, size = 20 }: { items: OrderView["items"]; si
             )}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-display text-lg leading-snug italic">{i.title}</span>
+            <span className="block font-display text-lg leading-snug">{i.title}</span>
             {i.qty > 1 && <span className="text-sm text-ink/60">× {i.qty}</span>}
           </span>
           <span className="tabular-nums">{formatPKR(i.price * i.qty)}</span>

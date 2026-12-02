@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { CustomBriefForm } from "@/components/custom/CustomBriefForm";
 import { TransitionLink } from "@/components/motion/TransitionLink";
 import { Button } from "@/components/ui/Button";
@@ -12,6 +13,11 @@ export const metadata: Metadata = {
   title: "Request a custom piece",
   robots: { index: false },
 };
+
+/** YYYY-MM-DD, n days from now (only call at request time, after connection()) */
+function daysFromToday(n: number) {
+  return new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+}
 
 /* SEND A BRIEF (Stage 11c). Needs a login; the artist comes from ?artist=slug. */
 export default function NewCustomRequestPage({ searchParams }: PageProps<"/custom/new">) {
@@ -30,6 +36,9 @@ export default function NewCustomRequestPage({ searchParams }: PageProps<"/custo
 }
 
 async function Content({ searchParams }: { searchParams: PageProps<"/custom/new">["searchParams"] }) {
+  // this page is always personal: render it at request time, before anything reads the clock
+  // (the Supabase login check does, too)
+  await connection();
   const { artist: raw } = await searchParams;
   const slug = typeof raw === "string" ? raw : "";
   await requireUser(`/custom/new?artist=${encodeURIComponent(slug)}`);
@@ -47,6 +56,8 @@ async function Content({ searchParams }: { searchParams: PageProps<"/custom/new"
   }
   const addresses = await getMyAddresses();
   const city = (addresses.find((a) => a.isDefault) ?? addresses[0])?.city ?? "";
+  // earliest "needed by" date: 3 days from today
+  const minDate = daysFromToday(3);
   return (
     <>
       <p className="text-eyebrow mt-6 text-ink/60">Custom request</p>
@@ -56,7 +67,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/custom/new"
         {artist.commissionTime ? ` · usually takes ${artist.commissionTime}` : ""}
       </p>
       <div className="mt-8">
-        <CustomBriefForm artist={{ slug: artist.slug, name: artist.name }} city={city} />
+        <CustomBriefForm artist={{ slug: artist.slug, name: artist.name }} city={city} minDate={minDate} />
       </div>
     </>
   );

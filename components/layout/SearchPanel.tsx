@@ -189,7 +189,7 @@ export function SearchPanel({
                                 />
                               </span>
                               <span className="min-w-0">
-                                <span className="block truncate font-display text-lg italic">
+                                <span className="block truncate font-display text-lg">
                                   {a.title}
                                 </span>
                                 <span className="block truncate text-sm text-ink/60">
